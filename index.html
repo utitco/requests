@@ -2701,7 +2701,7 @@ const OXC=['#1F5A43','#5C9479','#A9C7B6','#D9E5DD','#7B8580'];
 function oxCount(v,dec){return `<span class="num" data-count="${v}" data-dec="${dec||0}">${fN(v,dec||0)}</span>`}
 function oxDonut(parts,tot){if(!tot)return '';let off=0;const C=2*Math.PI*42;return `<svg class="ox-donut" viewBox="0 0 100 100" role="img" aria-label="${L('التوزيع حسب الشركة','Split by company')}"><circle cx="50" cy="50" r="42" class="ox-dbg"/>${parts.map((p,i)=>{const len=p[1]/tot*C,el=`<circle cx="50" cy="50" r="42" stroke="${OXC[i%OXC.length]}" stroke-dasharray="${Math.max(0,len-1.2)} ${C}" stroke-dashoffset="${-off}" style="--i:${i}"/>`;off+=len;return el}).join('')}</svg>`}
 function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR=t=>t>=a&&t<b,today=iso(now());
- const T=exToday(),actE=allEmps().filter(e=>e.active!==false),act=S.exCo?actE.filter(e=>e.co===S.exCo).length:actE.length;
+ const T=exToday(),actE=allEmps().filter(e=>e.active!==false),act=actE.length;
  const coF=S.exCo||'',P=PAY.ready?PAY.reqs.filter(r=>r.status!=='cancelled'&&(!coF||r.co===coF)):[],paidAll=P.filter(r=>r.status==='paid'),paid=paidAll.filter(r=>inR(r.paidAt||0)),pend=P.filter(r=>r.status==='pending'),appr=P.filter(r=>r.status==='approved');
  const isS=r=>(r.cur||'SAR')==='SAR',sar=rs=>rs.filter(isS).reduce((s,r)=>s+(+r.amount||0),0),other=rs=>{const m=exSum(rs.filter(r=>!isS(r)));return Object.keys(m).map(c=>`<span class="num">${fN(Math.round(m[c]))}</span> ${esc(c)}`).join(' · ')};
  const grpBy=(rs,f)=>{const m={};rs.forEach(r=>{const k=f(r);(m[k]=m[k]||[]).push(r)});return Object.entries(m)};
@@ -2755,7 +2755,7 @@ function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR
    <div class="ox-stats">
     <button data-act="ox-d" data-k="pay-pend"><span>${meAppr?L('بانتظار موافقتك','Awaiting your approval'):L('بانتظار الموافقة','Awaiting approval')}</span><b>${oxCount(Math.round(sar(pend)))} <small>${L('ر.س','SAR')}</small></b><em><span class="num">${pend.length}</span> ${L('طلب',pl(pend.length,'request','requests'))}</em></button>
     <button data-act="ox-d" data-k="pay-appr"><span>${L('موافق عليه بانتظار التحويل','Approved, not yet transferred')}</span><b>${oxCount(Math.round(sar(appr)))} <small>${L('ر.س','SAR')}</small></b><em><span class="num">${appr.length}</span> ${L('طلب',pl(appr.length,'request','requests'))}</em></button>
-    <button data-act="ox-d" data-k="emp-co"><span>${L('الموظفون حسب العقود','Active employees')}</span><b>${oxCount(act)}</b><em>${T?`<span class="num">${T.present}</span> ${L('حاضر اليوم','in today')}`:L('الحضور يُحمَّل…','Loading attendance…')}</em></button>
+    <button data-act="ox-d" data-k="att-pres"><span>${L('على رأس العمل','Active employees')}</span><b>${oxCount(act)}</b><em>${T?`<span class="num">${T.present}</span> ${L('حاضر اليوم','in today')}`:L('الحضور يُحمَّل…','Loading attendance…')}</em></button>
    </div></div>
  </section>
  ${alerts.length?`<section class="ox-alerts rv" style="--i:1"><h3>${L('يحتاج قرارك أو انتباهك','Needs your attention')}</h3><ul>${alerts.map(x=>`<li class="${x[0]}"><i></i><button data-act="ox-d" data-k="${x[2]}">${esc(x[1])}</button></li>`).join('')}</ul></section>`:''}
