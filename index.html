@@ -1043,6 +1043,24 @@ html[dir=ltr] #demo-badge{padding:8px 8px 8px 14px}html[dir=rtl] #demo-badge{pad
 #demo-badge b{display:block;font-size:13px}#demo-badge small{display:block;font-size:12px;opacity:.75}
 #demo-badge button{border:0;border-radius:8px;background:#F4F6F4;color:#1C1F1D;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;cursor:pointer}
 .db-dot{width:8px;height:8px;border-radius:50%;background:#E9A23B;box-shadow:0 0 0 0 rgba(233,162,59,.6);animation:oxPulse 2s ease-out infinite}
+/* email tools */
+.ml-st{display:inline-block;vertical-align:middle;margin-inline-start:8px;font-size:12.5px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--ink-3);border:1px solid var(--line)}
+.ml-st.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.ml-st.off{color:var(--warn,#9A6700);border-color:color-mix(in srgb,var(--warn,#9A6700) 35%,transparent);background:color-mix(in srgb,var(--warn,#9A6700) 8%,transparent)}
+.inv textarea{width:100%;min-height:260px;resize:vertical;font:inherit;line-height:1.8}
+.inv .tl-w input{max-width:none;width:100%}.inv .tl-w{width:100%}
+.inv code{font-family:inherit;letter-spacing:0;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.inv-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.inv-list{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px}
+.inv-list label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 8px;border-radius:6px;font-size:14px}
+.inv-list label:hover{background:var(--bg)}
+.inv-list bdi{grid-column:2;justify-self:start;color:var(--ink-3);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+.inv-list small{grid-column:3;grid-row:1/3;font-size:12px}.inv-ok{color:var(--ok)}
+.inv-prev{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.inv-ph{display:flex;flex-direction:column;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-3)}.inv-ph b{color:var(--ink);font-size:14px}
+.inv-pb{background:#F4F4F1;color:#1C1F1D;max-height:640px;overflow:auto}.inv-pb a{pointer-events:none}
+.inv-cf{border:1px solid var(--brand);background:var(--brand-soft);border-radius:8px;padding:12px 14px}.inv-cf p{margin:0 0 10px}
+.tl .inv-pb li{display:list-item;padding:0;gap:0;position:static;grid-template-columns:none}.tl .inv-pb li::before,.tl .inv-pb li::after{display:none;content:none}
 </style>
 </head>
 <body>
@@ -3193,6 +3211,141 @@ function toolsBox(){const nR=(S.reqs||[]).length,nP=PAY.ready?PAY.reqs.length:0,
 {const __sp=settingsPanel;settingsPanel=function(){return (realOwner()&&!S.as?toolsBox():'')+__sp()}}
 Object.assign(ACT,{'demo-start':()=>demoStart(),'demo-end':()=>demoEnd(),'rst-open':()=>{S.rst={};renderApp()},'rst-cancel':()=>{S.rst=null;renderApp()},'rst-go':()=>resetRun()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demoBadge);else setTimeout(demoBadge,0);
+
+/* ===== Email: notifications + invitations (via the utit-mail worker → Microsoft Graph) ===== */
+const MAIL_URL=String((window.UTI_CONFIG||{}).mailUrl||'https://utit-mail.hamad-d85.workers.dev').replace(/\/$/,'');
+const SITE_URL='https://utitco.github.io/requests/';
+const MAIL={health:null};
+const mailOK=k=>!!k&&/^[^@\s]+@[^@\s]+$/.test(k)&&!isStaffKey(k)&&!noAcc(k)&&String(k).toLowerCase().endsWith('@'+DOMAIN);
+const mNm=k=>{const e=emp(k);return e.ar||e.en||k};
+const mFirst=k=>mNm(k).split(' ')[0];
+const mAmt=(a,c)=>fN(+a||0,2)+' '+((c||'SAR')==='SAR'?'ر.س':c);
+const mDate=t=>t?new Date(t).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'}):'';
+function mailHTML(o){const C='#1F5A43',E=s=>esc(s==null?'':s);
+ const rows=(o.rows||[]).filter(r=>r[1]!==''&&r[1]!=null).map(r=>`<tr><td style="padding:7px 0;color:#6B716C;width:120px;vertical-align:top;font-size:14px">${E(r[0])}</td><td style="padding:7px 0;color:#1C1F1D;font-weight:600;font-size:14px">${E(r[1])}</td></tr>`).join('');
+ const paras=(o.paras||[]).map(p=>p.li?`<ul style="margin:0 0 12px;padding-right:20px;padding-left:0">${p.li.map(x=>`<li style="margin:0 0 4px">${x}</li>`).join('')}</ul>`:`<p style="margin:0 0 12px">${p}</p>`).join('');
+ return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"></head><body style="margin:0;padding:0;background:#F4F4F1">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F4F1"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" style="max-width:560px;background:#FFFFFF;border:1px solid #E4E4DF;border-radius:10px;font-family:Tahoma,'Segoe UI',Arial,sans-serif">
+<tr><td style="padding:18px 26px;border-bottom:3px solid ${C};text-align:right"><span style="font-size:17px;font-weight:700;color:${C};font-family:Arial,sans-serif" dir="ltr">UTiTCo</span><span style="color:#6B716C;font-size:13px">&nbsp;·&nbsp;نظام الطلبات الداخلية</span></td></tr>
+<tr><td style="padding:24px 26px 8px;font-size:15px;line-height:1.9;color:#1C1F1D;text-align:right">
+${o.hi?`<p style="margin:0 0 8px">${E(o.hi)}</p>`:''}
+${o.title?`<p style="margin:0 0 14px;font-size:18px;font-weight:700;color:${C}">${E(o.title)}</p>`:''}
+${paras}
+${rows?`<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid #EEEEEA;border-bottom:1px solid #EEEEEA;margin:4px 0 18px">${rows}</table>`:''}
+${o.btn===false?'':`<p style="margin:0 0 20px"><a href="${SITE_URL}" style="display:inline-block;background:${C};color:#FFFFFF;text-decoration:none;padding:11px 24px;border-radius:6px;font-weight:700;font-size:15px">${E(o.btn||'افتح النظام')}</a></p>`}
+</td></tr>
+<tr><td style="padding:14px 26px;border-top:1px solid #EEEEEA;color:#8A8F8A;font-size:12px;line-height:1.7;text-align:right">${o.foot!=null?o.foot:'رسالة آلية من نظام الطلبات الداخلية، لا تحتاج رد.'}</td></tr>
+</table></td></tr></table></body></html>`}
+async function mailSend(msgs,self){
+ if(CFG.mock){window.__mails=(window.__mails||[]).concat(msgs.map(m=>Object.assign({self:!!self},m)));return {from:self?S.user:'(system)',results:msgs.map(m=>({to:m.to,ok:true}))}}
+ const u=firebase.auth().currentUser;if(!u)throw new Error('signed out');
+ const t=await u.getIdToken();
+ const r=await fetch(MAIL_URL+'/send',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({msgs,self:!!self})});
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status,results:j.results});
+ return j}
+function notify(to,subject,o){try{if(S.as||!mailOK(to)||to===S.user)return;
+  mailSend([{to,subject,html:mailHTML(Object.assign({hi:'مرحباً '+mFirst(to)+'،'},o))}]).catch(e=>console.warn('[mail]',e.message))}catch(e){console.warn('[mail]',e)}}
+/* --- notification messages --- */
+const mType=r=>TYPES[r.type]?TYPES[r.type].ar:'طلب';
+function mReqRows(r,extra){return [['رقم الطلب',r.ref],['مقدّم الطلب',mNm(r.emp)],['النوع',mType(r)],['التفاصيل',(()=>{try{return summary(r,'ar')}catch(e){return ''}})()],['تاريخ الطلب',mDate(r.at)]].concat(extra||[])}
+function mNewReq(r,to,prev){notify(to,`طلب ${mType(r)} بانتظار موافقتك — ${r.ref}`,{title:'طلب جديد بانتظار موافقتك',paras:[prev?`اعتمده ${esc(mNm(prev))}، ووصل لك للمرحلة التالية.`:`رفع ${esc(mNm(r.emp))} طلب ${esc(mType(r))}، وهو الآن عندك للمراجعة.`],rows:mReqRows(r),btn:'راجع الطلب'})}
+function mPayRows(r,extra){return [['رقم الطلب',r.ref],['مقدّم الطلب',mNm(r.emp)],['المورد',r.supName],['المبلغ',mAmt(r.amount,r.cur)],['الشركة',payCoName(r.co,'ar')],['رقم الفاتورة',r.invNo],['الاستحقاق',r.due?mDate(new Date(r.due).getTime()):''],['الغرض',r.reason]].concat(extra||[])}
+function mailWrap(){if(!BE||BE.__mail)return;BE.__mail=1;
+ if(typeof BE.addRequest==='function'){const o=BE.addRequest;BE.addRequest=async function(r){const id=await o.apply(BE,arguments);try{if(r&&r.pendingWith)mNewReq(r,r.pendingWith)}catch(e){}return id}}
+ if(typeof BE.payCreate==='function'){const o=BE.payCreate;BE.payCreate=async function(d){const id=await o.apply(BE,arguments);try{if(d&&d.appr&&d.status==='pending')notify(d.appr,`طلب سداد بانتظار موافقتك — ${d.ref}`,{title:'طلب سداد جديد بانتظار موافقتك',paras:[`رفع ${esc(mNm(d.emp))} طلب سداد، وهو الآن عندك للموافقة.`],rows:mPayRows(d),btn:'راجع الطلب'})}catch(e){}return id}}
+ if(typeof BE.payUpdate==='function'){const o=BE.payUpdate;BE.payUpdate=async function(id,p,act){const before=(PAY.reqs||[]).find(x=>x.id===id),res=await o.apply(BE,arguments);
+  try{const r=Object.assign({},before||{},p||{});
+   if(act==='edit'&&r.status==='pending'&&r.appr)notify(r.appr,`طلب سداد معدّل بانتظار موافقتك — ${r.ref}`,{title:'طلب سداد أُعيد إرساله',paras:[`عدّل ${esc(mNm(r.emp))} طلب السداد وأعاد إرساله للموافقة.`],rows:mPayRows(r),btn:'راجع الطلب'});
+   else if(act==='approve'){notify(r.emp,`تمت الموافقة على طلب السداد ${r.ref}`,{title:'تمت الموافقة على طلبك',paras:['وافق '+esc(mNm(r.decBy||S.user))+' على طلب السداد، وهو الآن بانتظار التحويل من المالية.'],rows:mPayRows(r)});
+    const py=pcfg().payer;if(py)notify(py,`طلب سداد معتمد بانتظار التحويل — ${r.ref}`,{title:'طلب سداد جاهز للتحويل',paras:['اعتُمد هذا الطلب وينتظر التحويل.'],rows:mPayRows(r,[['اعتمده',mNm(r.decBy||S.user)]]),btn:'سجّل التحويل'})}
+   else if(act==='reject')notify(r.emp,`رُفض طلب السداد ${r.ref}`,{title:'رُفض طلب السداد',paras:['رفض '+esc(mNm(r.decBy||S.user))+' طلب السداد. تقدر تعدّله وتعيد إرساله من النظام.'],rows:mPayRows(r,[['سبب الرفض',r.decNote]]),btn:'افتح الطلب'});
+   else if(act==='paid')notify(r.emp,`تم تحويل مبلغ طلب السداد ${r.ref}`,{title:'تم التحويل',paras:['حُوّل مبلغ طلب السداد للمورد.'],rows:mPayRows(r,[['تاريخ التحويل',r.trDate?mDate(new Date(r.trDate).getTime()):mDate(r.paidAt)],['مرجع الحوالة',r.trRef]])})
+  }catch(e){console.warn('[mail]',e)}return res}}}
+{const __aw=audWrap;audWrap=function(){__aw.apply(this,arguments);try{mailWrap()}catch(e){console.warn(e)}}}
+{const __dc=decide;decide=async function(r,ok,note){const res=await __dc.apply(this,arguments);
+ try{if(res){const r2=Object.assign({},r,res.p);
+  if(!ok)notify(r.emp,`رُفض طلبك ${r.ref}`,{title:`رُفض طلب ${mType(r)}`,paras:[`رفض ${esc(mNm(S.user))} طلبك.`],rows:mReqRows(r2,[['سبب الرفض',note||'']]),btn:'افتح الطلب'});
+  else if(res.next&&res.next.by)mNewReq(r2,res.next.by,S.user);
+  else if(r2.status==='approved')notify(r.emp,`اعتُمد طلبك ${r.ref}`,{title:`اعتُمد طلب ${mType(r)}`,paras:['اكتملت كل موافقات طلبك.'+(r.type==='letter'?' تقدر تطبع الخطاب من النظام.':'')],rows:mReqRows(r2),btn:'افتح الطلب'})}}
+ catch(e){console.warn('[mail]',e)}return res}}
+
+/* --- owner tools: email status + invitations --- */
+const INV_K='uti.inv.sent';
+const invSent=()=>{try{return JSON.parse(localStorage.getItem(INV_K)||'{}')}catch(e){return {}}};
+const invMark=ks=>{try{const m=invSent(),t=Date.now();ks.forEach(k=>m[k]=t);localStorage.setItem(INV_K,JSON.stringify(m))}catch(e){}};
+function invDefault(){const me=mNm(S.user);return {subj:'دعوة لاستخدام نظام الطلبات الداخلية',body:`السلام عليكم {الاسم الأول}،
+
+أطلقنا نظام الطلبات الداخلية للشركة، ومن خلاله تقدر:
+- ترفع طلبات الإجازة والسلف والخطابات والمشتريات وتتابعها خطوة بخطوة
+- ترفع طلبات سداد الفواتير
+- تتابع حضورك اليومي
+
+الدخول من الرابط: {الرابط}
+اضغط «الدخول بحساب Google» واختر بريد العمل: {البريد}
+
+لأي استفسار تواصل معي.
+
+تحياتي،
+${me}`}}
+function invFill(t,k){return String(t).replace(/\{الاسم الأول\}/g,mFirst(k)).replace(/\{الاسم\}/g,mNm(k)).replace(/\{البريد\}/g,k).replace(/\{الرابط\}/g,SITE_URL)}
+function invHTML(body,k){const lines=invFill(body,k).split(/\r?\n/),paras=[];let ul=null,buf=[];
+ const lk=s=>esc(s).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" style="color:#1F5A43;font-weight:700" dir="ltr">${u}</a>`).replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g,'<span dir="ltr">$1</span>');
+ const flush=()=>{if(buf.length){paras.push(buf.map(lk).join('<br>'));buf=[]}if(ul){paras.push({li:ul});ul=null}};
+ lines.forEach(l=>{const t=l.trim();if(!t){flush();return}if(/^[-•*]\s+/.test(t)){if(buf.length){paras.push(buf.map(lk).join('<br>'));buf=[]}(ul=ul||[]).push(lk(t.replace(/^[-•*]\s+/,'')))}else{if(ul){paras.push({li:ul});ul=null}buf.push(t)}});flush();
+ return mailHTML({paras,btn:'افتح النظام',foot:'أُرسلت هذه الدعوة من نظام الطلبات الداخلية لشركة UTiTCo.'})}
+function invRecips(){return Object.values(S.emps).filter(e=>e.active!==false&&mailOK(e.key)).sort((a,b)=>mNm(a.key).localeCompare(mNm(b.key),'ar'))}
+function mailBox(){const I=S.inv=S.inv||Object.assign({sel:null,step:'',done:null,err:'',prev:false},invDefault()),rs=invRecips(),sent=invSent();
+ if(!I.sel)I.sel=new Set(rs.map(e=>e.key).filter(k=>!sent[k]&&k!==S.user));
+ const n=[...I.sel].filter(k=>rs.some(e=>e.key===k)).length,H=MAIL.health,busy=I.step==='sending',P=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ if(H===null&&!CFG.mock){MAIL.health='…';fetch(MAIL_URL+'/health').then(r=>r.json()).then(j=>{MAIL.health=j.configured?'on':'off';renderApp()}).catch(()=>{MAIL.health='down';renderApp()})}
+ const hs=CFG.mock?['on',L('وضع تجريبي: الرسائل لا تُرسل فعلاً','Preview mode: nothing is actually sent')]:H==='on'?['on',L('مفعّل · الإشعارات تُرسل تلقائياً','On · notifications are sent automatically')]:H==='off'?['off',L('ينتظر ربط Microsoft 365 (خطوات الإعداد في دليل التسليم، القسم 22)','Waiting for the Microsoft 365 link (setup steps: handover guide, section 22)')]:H==='down'?['off',L('خدمة الإرسال غير منشورة بعد','The mail service is not deployed yet')]:['',L('جارٍ الفحص…','Checking…')];
+ const first=[...I.sel][0]||(rs[0]||{}).key||S.user;
+ return `<section class="tl">
+ <div class="tl-card"><div class="tl-ic">${P('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>')}</div><div class="tl-b"><h3>${L('إشعارات الإيميل','Email notifications')} <span class="ml-st ${hs[0]}">${esc(hs[1])}</span></h3>
+  <p>${L('توصل تلقائياً: للمعتمد لما يوصله طلب جديد، وللموظف لما يُعتمد طلبه أو يُرفض أو يتحوّل مبلغه، وللمالية لما يُعتمد طلب سداد وينتظر التحويل.','Sent automatically: to the approver when a request arrives, to the employee when it is approved, rejected or paid, and to finance when a payment request is approved.')}</p>
+  ${I.test?`<p class="${I.test.ok?'tl-ok':'err'}">${esc(I.test.msg)}</p>`:''}</div>
+  <button class="btn" type="button" data-act="mail-test"${H==='on'||CFG.mock?'':' disabled'}>${L('أرسل إيميل تجريبي لي','Send me a test email')}</button></div>
+ <div class="tl-card"><div class="tl-ic">${P('<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>')}</div><div class="tl-b"><h3>${L('دعوة الموظفين بالإيميل','Invite employees by email')}</h3>
+  <p>${L('اكتب الدعوة مرة وحدة، وتوصل لكل موظف باسمه من بريدك','Write the invitation once; each employee gets it by name from your mailbox')} <bdi class="num">${esc(S.user)}</bdi>.</p>
+  <div class="tl-form inv">
+   <label class="tl-w">${L('العنوان','Subject')}<input type="text" id="inv-subj" value="${esc(I.subj)}" maxlength="150"${busy?' disabled':''}></label>
+   <label class="tl-w">${L('نص الرسالة','Message')}<textarea id="inv-body" rows="14"${busy?' disabled':''}>${esc(I.body)}</textarea></label>
+   <p class="note">${L('يتبدّل تلقائياً لكل موظف:','Filled in for each person:')} <code>{الاسم}</code> <code>{الاسم الأول}</code> <code>{البريد}</code> <code>{الرابط}</code> · ${L('السطر اللي يبدأ بـ - يصير نقطة.','Lines starting with - become bullets.')}</p>
+   <div class="inv-hd"><b>${L('المستلمون','Recipients')} (<span class="num">${n}</span> ${L('من','of')} <span class="num">${rs.length}</span>)</b>
+    <span class="tl-row"><button class="lnk" type="button" data-act="inv-all">${L('الكل','All')}</button><button class="lnk" type="button" data-act="inv-new">${L('اللي ما وصلتهم دعوة','Not invited yet')}</button><button class="lnk" type="button" data-act="inv-none">${L('لا أحد','None')}</button></span></div>
+   <div class="inv-list">${rs.map(e=>`<label><input type="checkbox" data-inv="${esc(e.key)}"${I.sel.has(e.key)?' checked':''}${busy?' disabled':''}><span>${esc(mNm(e.key))}</span><bdi class="num">${esc(e.key)}</bdi>${sent[e.key]?`<small class="inv-ok">${L('أُرسلت','Sent')} ${esc(iso(sent[e.key]))}</small>`:''}${I.done&&I.done[e.key]===false?`<small class="err">${L('فشل','Failed')}</small>`:''}</label>`).join('')||`<p class="note">${L('لا يوجد موظفون بإيميل الشركة.','No employees with a company email.')}</p>`}</div>
+   ${I.prev?`<div class="inv-prev"><div class="inv-ph"><span>${L('معاينة لـ','Preview for')} ${esc(mNm(first))}</span><b>${esc(invFill(I.subj,first))}</b></div><div class="inv-pb" dir="rtl">${(h=>h.slice(h.indexOf('>',h.indexOf('<body'))+1,h.lastIndexOf('</body>')))(invHTML(I.body,first))}</div></div>`:''}
+   ${I.err?`<p class="err">${esc(I.err)}</p>`:''}${I.msg?`<p class="${busy?'note ld':'tl-ok'}">${esc(I.msg)}</p>`:''}
+   ${I.step==='confirm'?`<div class="inv-cf"><p>${L(`بترسل <b class="num">${n}</b> رسالة من بريدك ${esc(S.user)}، كل وحدة باسم صاحبها. متأكد؟`,`This sends <b class="num">${n}</b> emails from ${esc(S.user)}, one per person. Go ahead?`)}</p><div class="tl-row"><button class="btn" type="button" data-act="inv-cancel">${L('إلغاء','Cancel')}</button><button class="btn pri" type="button" data-act="inv-go">${L('نعم، أرسل','Yes, send')}</button></div></div>`
+   :`<div class="tl-row"><button class="btn" type="button" data-act="inv-prev">${I.prev?L('إخفاء المعاينة','Hide preview'):L('معاينة','Preview')}</button><button class="btn pri" type="button" data-act="inv-ask"${!n||busy||!(H==='on'||CFG.mock)?' disabled':''}>${L('إرسال الدعوات','Send invitations')} · <span class="num">${n}</span></button></div>`}
+  </div></div></div></section>`}
+async function invGo(){const I=S.inv,rs=invRecips().map(e=>e.key).filter(k=>I.sel.has(k));I.step='sending';I.err='';I.done={};let ok=0,bad=0;
+ const msgs=rs.map(k=>({to:k,subject:invFill(I.subj,k),html:invHTML(I.body,k)}));
+ try{for(let i=0;i<msgs.length;i+=10){const part=msgs.slice(i,i+10);I.msg=L(`جارٍ الإرسال… ${ok+bad} من ${msgs.length}`,`Sending… ${ok+bad} of ${msgs.length}`);renderApp();
+   let j;try{j=await mailSend(part,true)}catch(e){j={results:(e.results||[]).concat(part.slice((e.results||[]).length).map(m=>({to:m.to,ok:false})))};if(e.status===401||e.status===403||e.status===503){I.err=L('تعذّر الإرسال: ','Could not send: ')+e.message;break}}
+   const good=j.results.filter(x=>x.ok).map(x=>x.to);invMark(good);j.results.forEach(x=>{I.done[x.to]=!!x.ok;x.ok?ok++:bad++});
+   if(i+10<msgs.length){I.msg=L(`أُرسلت ${ok} من ${msgs.length}… (ننتظر قليلاً بين كل دفعة حسب حدود Microsoft)`,`Sent ${ok} of ${msgs.length}… (pausing between batches for Microsoft limits)`);renderApp();await new Promise(r=>setTimeout(r,21000))}}
+  logA('إرسال دعوات بالإيميل',ok+' مرسلة'+(bad?' · '+bad+' فشلت':''))}
+ catch(e){console.error(e);I.err=L('توقف الإرسال: ','Sending stopped: ')+e.message}
+ I.step='';I.msg=L(`انتهى: وصلت ${ok} دعوة`,`Done: ${ok} sent`)+(bad?L(` · فشلت ${bad} (معلّمة بالأحمر)`,` · ${bad} failed (marked red)`):'');I.sel=new Set(Object.keys(I.done).filter(k=>!I.done[k]));renderApp()}
+Object.assign(ACT,{
+ 'inv-all':()=>{S.inv.sel=new Set(invRecips().map(e=>e.key));renderApp()},
+ 'inv-none':()=>{S.inv.sel=new Set();renderApp()},
+ 'inv-new':()=>{const s=invSent();S.inv.sel=new Set(invRecips().map(e=>e.key).filter(k=>!s[k]&&k!==S.user));renderApp()},
+ 'inv-prev':()=>{S.inv.prev=!S.inv.prev;renderApp()},
+ 'inv-ask':()=>{if(!S.inv.subj.trim()||!S.inv.body.trim()){S.inv.err=L('اكتب العنوان والنص.','Write a subject and message.');renderApp();return}S.inv.err='';S.inv.step='confirm';renderApp()},
+ 'inv-cancel':()=>{S.inv.step='';renderApp()},
+ 'inv-go':()=>invGo(),
+ 'mail-test':async()=>{const I=S.inv;I.test={ok:true,msg:L('جارٍ الإرسال…','Sending…')};renderApp();
+  try{const j=await mailSend([{to:S.user,subject:'رسالة تجريبية من نظام الطلبات',html:mailHTML({hi:'مرحباً '+mFirst(S.user)+'،',title:'الإيميل شغّال',paras:['هذي رسالة تجريبية. إذا وصلتك، فإشعارات النظام تُرسل بشكل صحيح.'],rows:[['أُرسلت في',new Date().toLocaleString('ar-SA-u-ca-gregory-nu-latn')]]})}]);
+   const r=j.results&&j.results[0];I.test=r&&r.ok?{ok:true,msg:L('أُرسلت. شيّك بريدك ','Sent. Check your inbox ')+(j.from?'('+L('من ','from ')+j.from+')':'')}:{ok:false,msg:L('لم تُرسل: ','Not sent: ')+((r&&r.error)||'')}}
+  catch(e){I.test={ok:false,msg:L('لم تُرسل: ','Not sent: ')+e.message}}renderApp()}});
+document.addEventListener('input',ev=>{const t=ev.target;if(!S.inv||!t)return;if(t.id==='inv-subj')S.inv.subj=t.value;else if(t.id==='inv-body')S.inv.body=t.value});
+document.addEventListener('change',ev=>{const t=ev.target;if(!S.inv||!t||!t.dataset||!t.dataset.inv)return;t.checked?S.inv.sel.add(t.dataset.inv):S.inv.sel.delete(t.dataset.inv);const b=document.querySelector('[data-act="inv-ask"] .num');renderApp()});
+{const __sp2=settingsPanel;settingsPanel=function(){const h=__sp2();return realOwner()&&!S.as&&!isDemo()?h.replace(/^(<section class="tl">[\s\S]*?<\/section>)/,'$1'+mailBox()):h}}
+if(CFG.mock)window.__mailT={decide:(...a)=>decide(...a),buildStages:(...a)=>buildStages(...a),PAY:()=>PAY};
 
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){audAct(el);f(el,ev)}});
 document.addEventListener('change',ev=>{const t=ev.target;
