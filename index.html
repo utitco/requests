@@ -1046,6 +1046,7 @@ html[dir=ltr] #demo-badge{padding:8px 8px 8px 14px}html[dir=rtl] #demo-badge{pad
 /* email tools */
 .ml-st{display:inline-block;vertical-align:middle;margin-inline-start:8px;font-size:12.5px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--ink-3);border:1px solid var(--line)}
 .ml-st.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.ml-st.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:color-mix(in srgb,var(--bad) 8%,transparent);white-space:normal}
 .ml-st.off{color:var(--warn,#9A6700);border-color:color-mix(in srgb,var(--warn,#9A6700) 35%,transparent);background:color-mix(in srgb,var(--warn,#9A6700) 8%,transparent)}
 .inv textarea{width:100%;min-height:260px;resize:vertical;font:inherit;line-height:1.8}
 .inv .tl-w input{max-width:none;width:100%}.inv .tl-w{width:100%}
@@ -3215,7 +3216,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* ===== Email: notifications + invitations (via the utit-mail worker → Gmail SMTP) ===== */
 const MAIL_URL=String((window.UTI_CONFIG||{}).mailUrl||'https://utit-mail.hamad-d85.workers.dev').replace(/\/$/,'');
 const SITE_URL='https://utitco.github.io/requests/';
-const MAIL={health:null};
+const MAIL={health:null,auth:null};
+async function mailCheck(){if(CFG.mock||MAIL.auth==='…')return;MAIL.auth='…';try{const u=firebase.auth().currentUser;if(!u)throw new Error('signed out');const t=await u.getIdToken();
+ const j=await fetch(MAIL_URL+'/check',{method:'POST',headers:{Authorization:'Bearer '+t}}).then(r=>r.json());MAIL.auth=j.ok?'ok':(j.error&&/not configured/.test(j.error)?'':'fail');MAIL.authErr=j.error||''}
+ catch(e){MAIL.auth='';MAIL.authErr=e.message}
+ if(MAIL.auth==='fail')toast(L('تنبيه: إرسال الإيميل متوقف، Google رفض كلمة مرور التطبيق. التفاصيل في الإعدادات.','Warning: email sending is stopped — Google rejected the app password. See Settings.'));renderApp()}
+setInterval(()=>{try{if(MAIL.auth===null&&S.user&&!CFG.mock&&realOwner()&&!S.as&&window.firebase&&firebase.auth().currentUser)mailCheck()}catch(e){}},4000);
 const mailOK=k=>!!k&&/^[^@\s]+@[^@\s]+$/.test(k)&&!isStaffKey(k)&&!noAcc(k)&&String(k).toLowerCase().endsWith('@'+DOMAIN);
 const mNm=k=>{const e=emp(k);return e.ar||e.en||k};
 const mFirst=k=>mNm(k).split(' ')[0];
@@ -3325,7 +3331,7 @@ function mailBox(){const I=S.inv=S.inv||Object.assign({sel:null,step:'',done:nul
  if(!I.sel)I.sel=new Set(rs.map(e=>e.key).filter(k=>!sent[k]&&k!==S.user));
  const n=[...I.sel].filter(k=>rs.some(e=>e.key===k)).length,H=MAIL.health,busy=I.step==='sending',P=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
  if(H===null&&!CFG.mock){MAIL.health='…';fetch(MAIL_URL+'/health').then(r=>r.json()).then(j=>{MAIL.health=j.configured?'on':'off';renderApp()}).catch(()=>{MAIL.health='down';renderApp()})}
- const hs=CFG.mock?['on',L('وضع تجريبي: الرسائل لا تُرسل فعلاً','Preview mode: nothing is actually sent')]:H==='on'?['on',L('مفعّل · الإشعارات تُرسل تلقائياً','On · notifications are sent automatically')]:H==='off'?['off',L('ينتظر «كلمة مرور التطبيق» من حساب Google (الخطوات في دليل التسليم، القسم 22)','Waiting for a Google app password (steps: handover guide, section 22)')]:H==='down'?['off',L('خدمة الإرسال غير منشورة بعد','The mail service is not deployed yet')]:['',L('جارٍ الفحص…','Checking…')];
+ const hs=CFG.mock?['on',L('وضع تجريبي: الرسائل لا تُرسل فعلاً','Preview mode: nothing is actually sent')]:H==='on'&&MAIL.auth==='fail'?['bad',L('متوقف: Google رفض كلمة مرور التطبيق. أنشئ كلمة جديدة من myaccount.google.com/apppasswords وحدّث SMTP_PASS في Cloudflare (utit-mail)','Stopped: Google rejected the app password. Create a new one and update SMTP_PASS in Cloudflare (utit-mail)')]:H==='on'?['on',L('مفعّل · الإشعارات تُرسل تلقائياً','On · notifications are sent automatically')]:H==='off'?['off',L('ينتظر «كلمة مرور التطبيق» من حساب Google (الخطوات في دليل التسليم، القسم 22)','Waiting for a Google app password (steps: handover guide, section 22)')]:H==='down'?['off',L('خدمة الإرسال غير منشورة بعد','The mail service is not deployed yet')]:['',L('جارٍ الفحص…','Checking…')];
  const first=[...I.sel][0]||(rs[0]||{}).key||S.user;
  return `<section class="tl">
  <div class="tl-card"><div class="tl-ic">${P('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>')}</div><div class="tl-b"><h3>${L('إشعارات الإيميل','Email notifications')} <span class="ml-st ${hs[0]}">${esc(hs[1])}</span></h3>
