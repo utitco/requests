@@ -718,6 +718,8 @@ body:has(.ox-dr-wrap){overflow:hidden}
 @keyframes oxUp{from{transform:translateY(100%)}to{transform:none}}
 @keyframes oxDown{to{transform:translateY(100%)}}
 .ox-dsum>div{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.ox-sc{display:block}
+.ox-segs{display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:100%}.ox-cos button{font-size:13px}
+@media (max-width:900px){.ox-segs{align-items:stretch;width:100%}.ox-segs .ox-seg{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.ox-segs .ox-seg button{flex:none}}
 td.num small{display:block;color:var(--ink-3);font-size:13px;font-family:inherit}
 /* ===== Redesign 2026-12 (approved): warm white + company green, IBM Plex AR/EN, grouped sidebar ===== */
 :root{
@@ -1001,6 +1003,24 @@ html[dir=rtl] .gs-up i{--org:right}
 .gs-week .now{color:var(--ink);font-weight:600}
 @media (max-width:900px){.glogo{width:84px}}
 @media (prefers-reduced-motion:reduce){.gs-reqs li{opacity:1;transform:none}.gs-up i,.gs-file em{transform:none}}
+/* admin tools + demo badge */
+.tl{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.tl-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.tl-ic{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}.tl-ic svg{width:20px;height:20px}
+.tl-danger .tl-ic{background:color-mix(in srgb,var(--bad) 10%,transparent);color:var(--bad)}
+.tl-b h3{margin:0 0 4px;font-size:16px}.tl-b>p{margin:0;color:var(--ink-2);font-size:14px;max-width:62ch}
+.tl-form{display:flex;flex-direction:column;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.tl-form label{display:flex;align-items:center;gap:8px;font-size:14px}
+.tl-form .tl-w{flex-direction:column;align-items:flex-start;gap:6px;font-weight:500}.tl-w input{max-width:240px}
+.tl-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn.danger-fill{background:var(--bad);border-color:var(--bad);color:#fff}.btn.danger-fill:hover:not(:disabled){filter:brightness(.92)}
+.tl-ok{margin:10px 0 0;color:var(--ok);font-weight:600}
+@media (max-width:700px){.tl-card{grid-template-columns:44px minmax(0,1fr)}.tl-card>.btn{grid-column:1/-1}}
+#demo-badge{position:fixed;z-index:50;inset-inline-end:16px;bottom:calc(16px + var(--tabbar,0px));display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:#1C1F1D;color:#F4F6F4;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);animation:fadeUp .4s var(--ease) both}
+html[dir=ltr] #demo-badge{padding:8px 8px 8px 14px}html[dir=rtl] #demo-badge{padding:8px 14px 8px 8px}
+#demo-badge b{display:block;font-size:13px}#demo-badge small{display:block;font-size:12px;opacity:.75}
+#demo-badge button{border:0;border-radius:8px;background:#F4F6F4;color:#1C1F1D;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;cursor:pointer}
+.db-dot{width:8px;height:8px;border-radius:50%;background:#E9A23B;box-shadow:0 0 0 0 rgba(233,162,59,.6);animation:oxPulse 2s ease-out infinite}
 </style>
 </head>
 <body>
@@ -1020,6 +1040,7 @@ window.UTI_CONFIG={
  }
 };
 </script>
+<script>try{if(localStorage.getItem('uti.demo')==='1'&&localStorage.getItem('uti.mock.user')){var u=localStorage.getItem('uti.mock.user');window.UTI_CONFIG.mock={user:u,data:{}};window.UTI_CONFIG.owner=u;window.UTI_DEMO=1}}catch(e){}</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -2652,12 +2673,13 @@ function exToday(){const d=iso(now());attLoad(false,d,d);if(!ATT.key.endsWith('|
  const st=allEmps().filter(e=>attPinOf(e)&&e.active!==false).map(e=>[e,dayStat(e,d,pinsPunch(e,grp))]),c=k=>st.filter(x=>x[1].st===k);
  return {present:c('ok').length+c('extra').length,pres:c('ok').concat(c('extra')),late:c('late'),absent:c('absent'),leave:c('leave'),wait:c('wait').length,tot:st.length}}
 const pl=(n,one,many)=>n===1?one:many;
+const OXCO={utit:['العالمية','Universal'],nahj:['نهج التفوق','Nahj Altafawoq'],anwa:['أنواع التقنية','Anwa'],kayan:['الكيان المتميز','Al Kayan']};
 const OXC=['#1F5A43','#5C9479','#A9C7B6','#D9E5DD','#7B8580'];
 function oxCount(v,dec){return `<span class="num" data-count="${v}" data-dec="${dec||0}">${fN(v,dec||0)}</span>`}
 function oxDonut(parts,tot){if(!tot)return '';let off=0;const C=2*Math.PI*42;return `<svg class="ox-donut" viewBox="0 0 100 100" role="img" aria-label="${L('التوزيع حسب الشركة','Split by company')}"><circle cx="50" cy="50" r="42" class="ox-dbg"/>${parts.map((p,i)=>{const len=p[1]/tot*C,el=`<circle cx="50" cy="50" r="42" stroke="${OXC[i%OXC.length]}" stroke-dasharray="${Math.max(0,len-1.2)} ${C}" stroke-dashoffset="${-off}" style="--i:${i}"/>`;off+=len;return el}).join('')}</svg>`}
 function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR=t=>t>=a&&t<b,today=iso(now());
  const T=exToday(),act=allEmps().filter(e=>e.active!==false).length;
- const P=PAY.ready?PAY.reqs.filter(r=>r.status!=='cancelled'):[],paidAll=P.filter(r=>r.status==='paid'),paid=paidAll.filter(r=>inR(r.paidAt||0)),pend=P.filter(r=>r.status==='pending'),appr=P.filter(r=>r.status==='approved');
+ const coF=S.exCo||'',P=PAY.ready?PAY.reqs.filter(r=>r.status!=='cancelled'&&(!coF||r.co===coF)):[],paidAll=P.filter(r=>r.status==='paid'),paid=paidAll.filter(r=>inR(r.paidAt||0)),pend=P.filter(r=>r.status==='pending'),appr=P.filter(r=>r.status==='approved');
  const isS=r=>(r.cur||'SAR')==='SAR',sar=rs=>rs.filter(isS).reduce((s,r)=>s+(+r.amount||0),0),other=rs=>{const m=exSum(rs.filter(r=>!isS(r)));return Object.keys(m).map(c=>`<span class="num">${fN(Math.round(m[c]))}</span> ${esc(c)}`).join(' · ')};
  const grpBy=(rs,f)=>{const m={};rs.forEach(r=>{const k=f(r);(m[k]=m[k]||[]).push(r)});return Object.entries(m)};
  const tot=sar(paid);
@@ -2667,7 +2689,7 @@ function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR
  else if(p==='pm'){pr=[new Date(y,mo-2,1).getTime(),new Date(y,mo-1,1).getTime()];prL=L('عن الشهر الذي قبله','vs the month before')}
  else if(p==='y'){pr=[new Date(y-1,0,1).getTime(),new Date(y-1,mo,d.getDate()).getTime()];prL=L('عن نفس الفترة من العام الماضي','vs the same period last year')}
  const prev=pr?sar(paidAll.filter(r=>(r.paidAt||0)>=pr[0]&&(r.paidAt||0)<pr[1])):0,delta=pr&&prev>0?Math.round((tot-prev)/prev*100):null;
- const perL={m:L('هذا الشهر','this month'),pm:L('الشهر الماضي','last month'),y:L('هذه السنة','this year'),all:L('منذ البداية','all time')}[p];
+ const perL={m:L('هذا الشهر','this month'),pm:L('الشهر الماضي','last month'),y:L('هذه السنة','this year'),all:L('منذ البداية','all time')}[p]+(coF?' · '+L(OXCO[coF][0],OXCO[coF][1]):'');
  // requesters
  const reqP=P.filter(r=>inR(r.at)||(r.status==='paid'&&inR(r.paidAt||0)));
  const byEmp=grpBy(reqP,r=>r.emp).map(([k,rs])=>{const pd=rs.filter(r=>r.status==='paid'&&inR(r.paidAt||0));return {k,n:rs.length,pd:pd.length,amt:sar(pd),oth:other(pd),open:sar(rs.filter(r=>r.status==='pending'||r.status==='approved'))}}).sort((x,y)=>y.amt-x.amt||y.n-x.n);
@@ -2698,7 +2720,8 @@ function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR
  return `<div class="ox">
  <section class="ox-hero rv" style="--i:0">
   <div class="ox-top"><div class="ox-hi"><span>${g}${L('، ',', ')}${esc(first)}</span><b>${fG(now())}</b><small>${fH(now())}</small></div>
-   <div class="ox-seg" role="group" aria-label="${L('الفترة','Period')}">${EXP.map(x=>`<button class="${p===x[0]?'on':''}" data-act="ex-p" data-p="${x[0]}" aria-pressed="${p===x[0]}">${L(x[1],x[2])}</button>`).join('')}</div></div>
+   <div class="ox-segs"><div class="ox-seg" role="group" aria-label="${L('الفترة','Period')}">${EXP.map(x=>`<button class="${p===x[0]?'on':''}" data-act="ex-p" data-p="${x[0]}" aria-pressed="${p===x[0]}">${L(x[1],x[2])}</button>`).join('')}</div>
+   <div class="ox-seg ox-cos" role="group" aria-label="${L('الشركة','Company')}">${[['',L('كل الشركات','All companies')]].concat(Object.keys(OXCO).map(k=>[k,L(OXCO[k][0],OXCO[k][1])])).map(x=>`<button class="${coF===x[0]?'on':''}" data-act="ex-co" data-co="${x[0]}" aria-pressed="${coF===x[0]}">${x[1]}</button>`).join('')}</div></div></div>
   <div class="ox-main">
    <div class="ox-big"><span class="ox-lbl">${L('إجمالي المحوَّل','Total transferred')} · ${perL}</span>
     <button class="ox-fig" data-act="ox-d" data-k="pay-paid" aria-label="${L('تفاصيل التحويلات','Transfer details')}">${PAY.ready?oxCount(Math.round(tot)):'…'}<small>${L('ر.س','SAR')}</small></button>
@@ -2719,7 +2742,7 @@ function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR
   ${card(7,'',L('الحضور اليوم','Attendance today'),'',T?`<div class="ox-mini">${[[L('حاضر','In'),T.present,'ok','att-pres'],[L('متأخر','Late'),T.late.length,'warn','att-late'],[L('غائب','Absent'),T.absent.length,'bad','att-abs'],[L('إجازة','Leave'),lvToday.length,'','att-lv']].map(x=>`<button class="${x[2]}" data-act="ox-d" data-k="${x[3]}"><b class="num">${x[1]}</b><span>${x[0]}</span></button>`).join('')}</div>`:`<p class="ox-empty ld">${L('جارٍ التحميل…','Loading…')}</p>`)}
   ${card(8,'',L('الطلبات الداخلية','Internal requests'),'',`<div class="ox-mini">${[[L('قيد المراجعة','In review'),rPend.length,'','req-pend'],[L('متأخرة','Overdue'),rLate.length,rLate.length?'bad':'','req-late'],[L('مقدّمة','Submitted'),rMon.length,'','req-mon'],[L('معتمدة','Approved'),rMon.filter(r=>r.status==='approved').length,'ok','req-ok']].map(x=>`<button class="${x[2]}" data-act="ox-d" data-k="${x[3]}"><b class="num">${x[1]}</b><span>${x[0]}</span></button>`).join('')}</div>`)}
  </div>${oxDrawer({T,lvToday,P,paidAll,paid,pend,appr,rPend,rLate,rMon,months,inR,sar,other,perL,mFmt})}</div>`}
-Object.assign(ACT,{'ex-p':el=>{S.exP=el.dataset.p;renderApp()}});
+Object.assign(ACT,{'ex-co':el=>{S.exCo=el.dataset.co||'';renderApp()},'ex-p':el=>{S.exP=el.dataset.p;renderApp()}});
 
 let OXLAST=null;
 function oxDrawer(c){const k=S.oxD;if(!k){OXLAST=null;return ''}
@@ -2865,16 +2888,103 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
   let ind=nav.querySelector('.s-ind');if(!ind){ind=document.createElement('div');ind.className='s-ind';ind.setAttribute('aria-hidden','true');nav.prepend(ind)}nav.classList.add('has-ind');
   const top=sel.offsetTop,h=sel.offsetHeight;ind.style.top=top+'px';ind.style.height=h+'px';
   if(!RM&&T.ind!==null&&T.ind!==top&&ind.animate)ind.animate([{transform:`translateY(${T.ind-top}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)'});T.ind=top}
- function after(){try{const p=document.getElementById('panel'),changed=S.tab!==T.tab||S.exP!==T.exP;
+ function after(){try{const p=document.getElementById('panel'),changed=S.tab!==T.tab||S.exP!==T.exP||S.exCo!==T.exCo;
   if(p&&changed){const ph=document.querySelector('.phead');[p,ph].forEach(x=>{if(x){x.classList.add('enter');setTimeout(()=>x.isConnected&&x.classList.remove('enter'),900)}})}
   const ox=document.querySelector('.ox');if(ox&&!changed)ox.classList.add('noanim');
   if(p){p.querySelectorAll('.kpi b.num, [data-count]').forEach(b=>{const raw=(b.dataset.count!=null?b.dataset.count:b.textContent).replace(/,/g,'').trim(),n=parseFloat(raw);if(!/^-?[\d.]+$/.test(raw))return;const lbl=(b.closest('.kpi,.ox-stats>*,.ox-big')||{}).textContent||'',key=S.tab+'|'+(S.exP||'')+'|'+lbl.slice(0,40);const prev=V.get(key);V.set(key,n);if(changed||prev===undefined?n>0:prev!==n)count(b,n,changed||prev===undefined?0:prev)})}
-  if(p){T.tab=S.tab;T.exP=S.exP}
+  if(p){T.tab=S.tab;T.exP=S.exP;T.exCo=S.exCo}
   navInd();
   const g=document.querySelector('.gcard');if(g&&!T.gate){T.gate=true;g.classList.add('enter')}}catch(e){}}
  function afterOv(){try{const o=document.getElementById('ov'),m=S.modal,k=m?(m.kind+'|'+(m.id||m.type||'')):null;if(o&&k&&k!==T.ov){o.classList.add('enter');setTimeout(()=>o.classList.remove('enter'),600)}T.ov=k}catch(e){}}
  const go=()=>{const a=document.getElementById('app'),o=document.getElementById('ov');if(a)new MutationObserver(after).observe(a,{childList:true});if(o)new MutationObserver(afterOv).observe(o,{childList:true});after();addEventListener('resize',()=>{T.ind=null;navInd()})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
+
+/* ===== أدوات مدير النظام: العرض التجريبي + تصفير الطلبات ===== */
+const DEMO_KEYS=['uti.demo','uti.mock.v1','uti-mock-pay','uti.mock.user'];
+const isDemo=()=>!!window.UTI_DEMO;
+function demoRand(seed){let s=seed||7;return ()=>{s=(s*9301+49297)%233280;return s/233280}}
+function demoBuild(){
+ const me=S.user,rnd=demoRand(11),pick=a=>a[Math.floor(rnd()*a.length)],DAYMS=864e5,t0=now();
+ const deny=/^(idNo|iban|mobile|phone|birth|passport|bankName|acct|nat|staffH|aliases)$/i,emps={};
+ Object.values(S.emps).forEach(e=>{if(e.active===false||noAcc(e.key))return;const o={};Object.keys(e).forEach(k=>{if(k!=='key'&&!deny.test(k))o[k]=e[k]});emps[e.key]=o});
+ const company=Object.assign({},CO);delete company.stamp;
+ const keys=Object.keys(emps).filter(k=>!isStaffKey(k));
+ const pc=Object.assign({},PAY.cfg||{}),appr=pc.approver||R.ceo||me,payer=pc.payer||R.fin||me;pc.approver=appr;pc.payer=payer;if(!pc.backup)pc.backup=me;if(!pc.archive)pc.archive=[];
+ const known=[me,payer,R.hr,R.fin,(pc.archive||[])[0],(pc.archive||[])[1]].filter(k=>k&&emps[k]&&k!==appr);
+ const others=keys.filter(k=>!known.includes(k)&&k!==appr);
+ const people=[...new Set(known.concat(others.sort(()=>rnd()-.5).slice(0,6)))];
+ const dt=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+ /* internal requests, routed by the real approval settings */
+ const reqs=[];let n=0;
+ const mk=(type,key,d,age,prog)=>{const e=Object.assign({key},emps[key]);const st=buildStages(type,e);if(st.some(s=>!s.by))return;const at=t0-age*DAYMS-Math.round(rnd()*5)*36e5;
+  let k=0;st.forEach((s,i)=>{if(prog==='approved'||(prog==='rejected'&&i===0)||(prog==='p1'&&i===0)){s.decision=prog==='rejected'?'rejected':'approved';s.at=at+(i+1)*(2+Math.round(rnd()*20))*36e5;s.note=prog==='rejected'?L('نعتذر، الوقت غير مناسب حالياً.','Sorry, the timing does not work right now.'):'';k=s.at}});
+  const pend=st.find(s=>!s.decision),r={id:'demo-r'+(++n),ref:'UTI-'+new Date().getFullYear()+'-'+String(n).padStart(4,'0'),type,emp:key,empMgr:type==='letter'?'':(e.mgr||''),at,d,stages:st,approvers:[...new Set(st.map(s=>s.by))],snap:null,serial:null,demo:true};
+  if(prog==='rejected')Object.assign(r,{status:'rejected',closedAt:k,pendingWith:null});else if(!pend||prog==='approved')Object.assign(r,{status:'approved',closedAt:k||at,pendingWith:null});else Object.assign(r,{status:'pending',closedAt:null,pendingWith:pend.by});
+  reqs.push(r)};
+ const lv=(f,len,kind)=>({kind:kind||'annual',from:dt(t0+f*DAYMS),to:dt(t0+(f+len-1)*DAYMS),sub:'',reason:''});
+ const plan=[['leave',lv(7,3),0,'pending'],['letter',{to:'',salary:false,lang:'ar'},0,'pending'],['advance',{amount:5000,months:5,reason:L('ظروف عائلية','Family matter')},1,'p1'],['purchase',{items:[{name:L('شاشة 27 بوصة','27-inch monitor'),qty:2,price:850}],supplier:'',why:L('لقسم التقنية','For the IT team')},1,'pending'],
+  ['leave',lv(-1,2,'sick'),2,'approved'],['leave',lv(14,5),3,'approved'],['letter',{to:'',salary:false,lang:'en'},4,'approved'],['advance',{amount:3000,months:3,reason:''},5,'approved'],['leave',lv(20,2,'emergency'),3,'pending'],
+  ['purchase',{items:[{name:L('طابعة مكتبية','Office printer'),qty:1,price:1450}],supplier:'',why:''},6,'approved'],['leave',lv(-12,4),25,'approved'],['letter',{to:'',salary:false,lang:'ar'},12,'approved'],['advance',{amount:8000,months:12,reason:''},9,'rejected'],
+  ['leave',lv(30,7),4,'p1'],['purchase',{items:[{name:L('كراسي مكتب','Office chairs'),qty:4,price:600}],supplier:'',why:''},2,'p1'],['leave',lv(-30,3),40,'approved']];
+ plan.forEach((p,i)=>mk(p[0],people[i%people.length],p[1],p[2],p[3]));
+ /* payment requests */
+ const SUP=[[L('مورّد أجهزة الحاسب','Computer hardware supplier'),'local'],[L('مورّد أثاث مكتبي','Office furniture supplier'),'local'],[L('مزوّد خدمة الإنترنت','Internet provider'),'local'],[L('مطبعة','Printing house'),'local'],[L('مورّد مستلزمات مكتبية','Office supplies'),'local'],['Overseas electronics supplier','intl']];
+ const pay={};let pn=0;
+ const mp=(key,co,s,amt,age,st)=>{const at=t0-age*DAYMS-Math.round(rnd()*8)*36e5,ap=key===appr?(pc.backup||me):appr,intl=s[1]==='intl',id='demo-p'+(++pn);
+  const o={ref:'PAY-'+new Date().getFullYear()+'-'+String(pn).padStart(4,'0'),emp:key,appr:ap,co,kind:s[1],supName:s[0],invNo:'INV-'+(1000+pn*7),invDate:dt(at-DAYMS),amount:amt,cur:intl?'USD':'SAR',due:'',reason:L('مشتريات للتشغيل','Operating purchase'),benName:intl?'':s[0],bankName:intl?'Overseas bank':L('بنك تجريبي','Sample bank'),iban:'',status:'pending',at,files:[],hist:[{a:'submit',by:key,at}],demo:true};
+  if(st!=='pending'){const d=at+(3+Math.round(rnd()*20))*36e5;Object.assign(o,{status:st==='rejected'?'rejected':'approved',decBy:ap,decAt:d,decNote:st==='rejected'?L('المبلغ أعلى من عرض السعر المعتمد.','Higher than the approved quote.'):''});o.hist.push({a:st==='rejected'?'reject':'approve',by:ap,at:d,note:o.decNote})
+   if(st==='paid'){const p=o.decAt+(4+Math.round(rnd()*30))*36e5;Object.assign(o,{status:'paid',paidBy:payer,paidAt:Math.min(p,t0-36e5),trDate:dt(p),trRef:'TR'+(52000+pn*13),trNote:''});o.hist.push({a:'paid',by:payer,at:o.paidAt,note:''})}}
+  pay[id]=o};
+ const COS=['utit','utit','nahj','anwa','kayan','utit','nahj'];
+ for(let i=0;i<26;i++){const age=i<3?i*0.3:i<5?1+i*.5:Math.round(4+(i-5)*7.5+rnd()*5),st=i<3?'pending':i<5?'approved':i===9||i===17?'rejected':'paid';mp(people[(i*3)%people.length],COS[i%COS.length],SUP[i%SUP.length],SUP[i%SUP.length][1]==='intl'?Math.round(1500+rnd()*6000):Math.round((800+rnd()*24000)/50)*50,age,st)}
+ /* attendance for the last 7 days, from the people who have a fingerprint number */
+ const att={rows:{},dev:{DEMO:{name:L('جهاز تجريبي','Sample device'),allowed:true,last:t0}},users:{}},ac=Object.assign({},ATT_DEF,S.attCfg||{});
+ for(let back=6;back>=0;back--){const day=new Date(t0-back*DAYMS);if(!ac.days.includes(day.getDay()))continue;const d=dt(day.getTime());
+  keys.forEach(k=>{const pin=attPinOf(emps[k]);if(!pin||rnd()<.12)return;const late=rnd()<.15,mins=hm(ac.start)-20+Math.round(rnd()*(late?60:25))+(late?20:0);if(back===0&&mins>new Date().getHours()*60+new Date().getMinutes())return;
+   const t=d+' '+p2(Math.floor(mins/60))+':'+p2(mins%60)+':00';att.rows['DEMO_'+pin+'_'+t.replace(/\D/g,'')]={sn:'DEMO',d,pin,t};
+   if(back>0){const o=hm(ac.end)+Math.round(rnd()*40),t2=d+' '+p2(Math.floor(o/60))+':'+p2(o%60)+':00';att.rows['DEMO_'+pin+'_'+t2.replace(/\D/g,'')]={sn:'DEMO',d,pin,t:t2}}})}
+ const M={emps,sal:{},reqs,routing:Object.assign({},R),company,n,hr:{files:{},docs:{},parts:{},reps:{},notes:{}},att,attcfg:S.attCfg||null};
+ return {M,P:{cfg:pc,reqs:pay,parts:{},inv:{},sup:{},n:pn},me}}
+function demoStart(){try{const x=demoBuild();if(!BE.mock)logA('فتح العرض التجريبي','');setTimeout(()=>{localStorage.setItem('uti.mock.v1',JSON.stringify(x.M));localStorage.setItem('uti-mock-pay',JSON.stringify(x.P));localStorage.setItem('uti.mock.user',x.me);localStorage.setItem('uti.demo','1');location.reload()},400)}
+ catch(e){console.error(e);toast(L('تعذّر تجهيز العرض التجريبي.','Could not prepare the demo.'))}}
+function demoEnd(){DEMO_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}
+function demoBadge(){if(!isDemo()||document.getElementById('demo-badge'))return;const b=document.createElement('div');b.id='demo-badge';b.setAttribute('role','status');
+ b.innerHTML=`<span class="db-dot"></span><div><b>${L('عرض تجريبي','Demo')}</b><small>${L('بيانات وهمية في متصفحك فقط','Sample data, in this browser only')}</small></div><button type="button" data-act="demo-end">${L('إنهاء','Exit')}</button>`;document.body.appendChild(b)}
+
+/* --- reset (live data only) --- */
+async function resetRun(){const st=S.rst;if(!st||st.busy)return;const box=document.getElementById('rst-word');if(!box||box.value.trim()!==L('تصفير','RESET')){st.err=L('اكتب الكلمة كما هي للتأكيد.','Type the word exactly to confirm.');renderApp();return}
+ const opt={req:document.getElementById('rst-req').checked,pay:document.getElementById('rst-pay').checked,num:document.getElementById('rst-num').checked};if(!opt.req&&!opt.pay&&!opt.num){st.err=L('اختر شيئاً واحداً على الأقل.','Pick at least one item.');renderApp();return}
+ st.busy=true;st.err='';const say=t=>{st.msg=t;renderApp()};
+ try{const db=firebase.firestore(),del=async refs=>{for(let i=0;i<refs.length;i+=400){const b=db.batch();refs.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}};
+  say(L('جارٍ أخذ نسخة احتياطية…','Taking a backup…'));
+  const qr=opt.req?await db.collection('requests').get():null,qp=opt.pay?await db.collection('payreqs').get():null,bk={at:new Date().toISOString(),requests:{},payreqs:{}};
+  if(qr)qr.forEach(d=>{bk.requests[d.id]=d.data()});if(qp)qp.forEach(d=>{bk.payreqs[d.id]=d.data()});
+  await saveFile('UTiTCo-backup-before-reset-'+iso(now())+'.json',new Blob([JSON.stringify(bk,null,1)],{type:'application/json'}));
+  if(qr){say(L('جارٍ حذف الطلبات الداخلية…','Deleting internal requests…'));await del(qr.docs.map(d=>d.ref))}
+  if(qp){say(L('جارٍ حذف طلبات السداد ومرفقاتها…','Deleting payment requests and attachments…'));for(const d of qp.docs){const ps=await d.ref.collection('parts').get();await del(ps.docs.map(x=>x.ref))}await del(qp.docs.map(d=>d.ref));
+   const inv=await db.collection('payinv').get();await del(inv.docs.map(d=>d.ref))}
+  if(opt.num){say(L('جارٍ إعادة الترقيم…','Restarting numbering…'));const y=new Date().getFullYear();await del([db.collection('counters').doc(String(y)),db.collection('counters').doc('pay'+y)])}
+  logA('تصفير الطلبات',(qr?qr.size+' طلب داخلي':'')+(qp?' · '+qp.size+' طلب سداد':'')+(opt.num?' · إعادة الترقيم':''));
+  S.rst={done:true,msg:L(`تم. حُذف ${qr?qr.size:0} طلب داخلي و${qp?qp.size:0} طلب سداد، ونزلت نسخة احتياطية في جهازك.`,`Done. Deleted ${qr?qr.size:0} internal and ${qp?qp.size:0} payment requests; a backup file was downloaded.`)};renderApp()}
+ catch(e){console.error(e);st.busy=false;st.err=e&&e.code==='permission-denied'?L('الصلاحيات لا تسمح بالحذف. راجع قواعد Firebase.','Permissions do not allow this. Check the Firebase rules.'):L('توقف التصفير قبل أن يكتمل. ما حُذف لا يرجع، والباقي ما زال موجوداً. حاول مرة أخرى.','The reset stopped part-way. Deleted items are gone; the rest is still there. Try again.');renderApp()}}
+function toolsBox(){const nR=(S.reqs||[]).length,nP=PAY.ready?PAY.reqs.length:0,st=S.rst;
+ return `<section class="tl">
+  <div class="tl-card"><div class="tl-ic">${NAVI.dash}</div><div class="tl-b"><h3>${L('عرض تجريبي','Demo mode')}</h3><p>${L('نسخة من النظام بأسماء الموظفين الحقيقية وطلبات وفواتير وحضور وهمية. تقدر تدخل بحساب أي موظف وتوافق وتحوّل وتشوف لوحة الإدارة. كل شيء يبقى في متصفحك ولا يوصل لقاعدة البيانات ولا يشوفه أحد غيرك.','A copy of the system with your real employee names and sample requests, invoices and attendance. Use any account, approve, transfer and see the leadership dashboard. Everything stays in this browser; nothing reaches the database or anyone else.')}</p></div>
+   <button class="btn pri" type="button" data-act="demo-start"${isDemo()?' disabled':''}>${isDemo()?L('أنت داخل العرض','You are in the demo'):L('افتح العرض التجريبي','Open the demo')}</button></div>
+  ${isDemo()?'':`<div class="tl-card tl-danger"><div class="tl-ic">${P('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>')}</div><div class="tl-b"><h3>${L('بداية جديدة: تصفير الطلبات','Fresh start: clear requests')}</h3><p>${L('يحذف الطلبات القديمة عشان تبدأون من جديد. الموظفون والحضور والملفات والإعدادات وسجل العمليات تبقى كما هي.','Deletes old requests so you can start over. Employees, attendance, files, settings and the activity log stay.')}</p>
+   ${st&&st.done?`<p class="tl-ok">${esc(st.msg)}</p>`:st?`<div class="tl-form">
+    <label><input type="checkbox" id="rst-req" checked> ${L('الطلبات الداخلية','Internal requests')} (<span class="num">${nR}</span>)</label>
+    <label><input type="checkbox" id="rst-pay" checked> ${L('طلبات السداد ومرفقاتها','Payment requests and attachments')} (<span class="num">${nP}</span>)</label>
+    <label><input type="checkbox" id="rst-num" checked> ${L('يبدأ الترقيم من جديد (0001)','Restart numbering (0001)')}</label>
+    <p class="note">${L('قبل الحذف ينزل ملف نسخة احتياطية في جهازك تلقائياً. الحذف نهائي.','A backup file downloads first. Deleting is permanent.')}</p>
+    <label class="tl-w">${L('للتأكيد اكتب: تصفير','To confirm, type: RESET')}<input type="text" id="rst-word" autocomplete="off"${st.busy?' disabled':''}></label>
+    ${st.err?`<p class="err">${esc(st.err)}</p>`:''}${st.msg&&st.busy?`<p class="note ld">${esc(st.msg)}</p>`:''}
+    <div class="tl-row"><button class="btn" type="button" data-act="rst-cancel"${st.busy?' disabled':''}>${L('إلغاء','Cancel')}</button><button class="btn danger-fill" type="button" data-act="rst-go"${st.busy?' disabled':''}>${L('احذف نهائياً','Delete permanently')}</button></div></div>`:''}</div>
+   ${st?'':`<button class="btn danger" type="button" data-act="rst-open">${L('تصفير الطلبات…','Clear requests…')}</button>`}</div>`}
+ </section>`}
+{const __sp=settingsPanel;settingsPanel=function(){return (realOwner()&&!S.as?toolsBox():'')+__sp()}}
+Object.assign(ACT,{'demo-start':()=>demoStart(),'demo-end':()=>demoEnd(),'rst-open':()=>{S.rst={};renderApp()},'rst-cancel':()=>{S.rst=null;renderApp()},'rst-go':()=>resetRun()});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demoBadge);else setTimeout(demoBadge,0);
 
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){audAct(el);f(el,ev)}});
 document.addEventListener('change',ev=>{const t=ev.target;
