@@ -2116,7 +2116,7 @@ function payOcrNote(m){const o=m.ocr;if(!o)return '';if(o.st==='busy')return `<p
 
 /* --- detail --- */
 function payDetOv(m){const r=PAY.reqs.find(x=>x.id===m.id);if(!r){S.modal=null;return ''}const x=`<button type="button" class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button>`,intl=r.kind==='intl';
- const kv=p=>`<dl class="kv">${p.filter(Boolean).map(z=>`<dt>${z[0]}</dt><dd>${z[1]}</dd>`).join('')}</dl>`,t=v=>esc(v||'—'),n=v=>`<span class="num" dir="ltr">${esc(v||'—')}</span>`;
+ const kv=p=>`<dl class="kv">${p.filter(Boolean).map(z=>`<dt>${z[0]}</dt><dd>${z[1]}</dd>`).join('')}</dl>`,t=v=>`<bdi>${esc(v||'—')}</bdi>`,n=v=>`<span class="num" dir="ltr">${esc(v||'—')}</span>`;
  const evs={submit:L('رفع الطلب','Submitted'),resubmit:L('عدّل الطلب وأرسله مرة ثانية','Edited and resent'),approve:L('وافق','Approved'),reject:L('رفض','Rejected'),paid:L('سجّل التحويل','Recorded the transfer'),cancel:L('ألغى الطلب','Cancelled')};
  const fl=(r.files||[]);
  return `<div class="ov" data-act="close-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pd-t"><div class="sh-h"><h2 id="pd-t">${L('طلب سداد','Payment request')} <span class="num">${esc(r.ref)}</span></h2>${x}</div><div class="sh-b">
