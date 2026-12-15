@@ -730,7 +730,8 @@ body:has(.ox-dr-wrap){overflow:hidden}
 .ox-pt>div{padding:14px 16px;display:flex;flex-direction:column;gap:2px;border-inline-start:1px solid var(--line);min-width:0;animation:oxIn .5s var(--ease) both;animation-delay:calc(.15s + var(--k)*60ms)}
 .ox-pt>div:first-child{border-inline-start:0}
 .ox-pt span{font-size:13px;color:var(--ink-2)}.ox-pt b{font-size:20px;font-weight:600;font-family:var(--f-head);line-height:1.35}.ox-pt b .num{font-size:24px}.ox-pt small{font-size:13px;color:var(--ink-3);line-height:1.5}
-.ox-rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ox-rk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ox-rf{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}.ox-fl{display:flex;flex-direction:column;gap:4px;min-width:0;flex:0 1 220px}.ox-fl span{font-size:13px;color:var(--ink-3)}.ox-fl select{width:100%}
 .ox-rk button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
 .ox-rk button b{font-size:14px;font-weight:600}.ox-rk button small{font-size:13px;color:var(--ink-3)}
 .ox-rk button:hover{border-color:var(--line-2)}
@@ -738,7 +739,7 @@ body:has(.ox-dr-wrap){overflow:hidden}
 .ox-rb{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .ox-rb .btn svg{width:16px;height:16px}
 @media (max-width:1100px){.ox-pt{grid-template-columns:repeat(3,minmax(0,1fr))}.ox-pt>div:nth-child(4){border-inline-start:0}.ox-pt>div:nth-child(n+4){border-top:1px solid var(--line)}}
-@media (max-width:900px){.ox-rk{grid-template-columns:repeat(2,minmax(0,1fr))}.ox-full{grid-column:auto}}
+@media (max-width:900px){.ox-rk{grid-template-columns:repeat(2,minmax(0,1fr))}.ox-fl{flex:1 1 160px}.ox-full{grid-column:auto}}
 @media (max-width:560px){.ox-pt{grid-template-columns:repeat(2,minmax(0,1fr))}.ox-pt>div{border-inline-start:0!important;border-top:1px solid var(--line)}.ox-pt>div:nth-child(-n+2){border-top:0}.ox-pt>div:nth-child(even){border-inline-start:1px solid var(--line)!important}.ox-rb .btn{flex:1;justify-content:center}}
 .ox-cg{display:flex;flex-direction:column;gap:8px;margin-top:8px}.ox-cg details{border:1px solid var(--line);border-radius:8px;padding:0 12px}.ox-cg summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none}.ox-cg summary::-webkit-details-marker{display:none}.ox-cg summary b{font-size:14px;font-weight:600}.ox-cg summary .num{font-weight:600;font-size:16px;background:var(--brand-soft);color:var(--brand-ink);border-radius:99px;padding:0 10px}.ox-cg details[open] summary{border-bottom:1px solid var(--line)}.ox-cg .ox-dl li>*{padding:8px 2px}
 td.num small{display:block;color:var(--ink-3);font-size:13px;font-family:inherit}
@@ -2768,7 +2769,7 @@ function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR
   ${card(6,'',L('من نفّذ التحويلات','Who made the transfers'),'',byPayer.length?`<ol class="ox-list">${byPayer.map(x=>`<li data-act="ox-d" data-k="payer:${esc(x[0])}" tabindex="0" role="button"><span>${esc(x[0]==='—'?'—':nm(emp(x[0])))}</span><small><span class="num">${x[2]}</span> ${L('حوالة',pl(x[2],'transfer','transfers'))}</small><b class="num">${fN(Math.round(x[1]))}</b></li>`).join('')}</ol>`:empty(L('لا توجد تحويلات في هذه الفترة.','No transfers in this period.')))}
   ${card(7,'',L('حضور اليوم','Attendance today'),'',T?`<div class="ox-mini">${[[L('حاضر','In'),T.present,'ok','att-pres'],[L('متأخر','Late'),T.late.length,'warn','att-late'],[L('غائب','Absent'),T.absent.length,'bad','att-abs'],[L('إجازة','Leave'),lvToday.length,'','att-lv']].map(x=>`<button class="${x[2]}" data-act="ox-d" data-k="${x[3]}"><b class="num">${x[1]}</b><span>${x[0]}</span></button>`).join('')}</div>`:`<p class="ox-empty ld">${L('جارٍ التحميل…','Loading…')}</p>`)}
   ${card(8,'',L('الطلبات الداخلية','Internal requests'),'',`<div class="ox-mini">${[[L('قيد المراجعة','In review'),rPend.length,'','req-pend'],[L('متأخرة','Overdue'),rLate.length,rLate.length?'bad':'','req-late'],[L('مقدّمة','Submitted'),rMon.length,'','req-mon'],[L('معتمدة','Approved'),rMon.filter(r=>r.status==='approved').length,'ok','req-ok']].map(x=>`<button class="${x[2]}" data-act="ox-d" data-k="${x[3]}"><b class="num">${x[1]}</b><span>${x[0]}</span></button>`).join('')}</div>`)}
- ${oxReportCard(c0)}
+ ${oxReportCard()}
  </div>${oxDrawer({T,lvToday,P,paidAll,paid,pend,appr,rPend,rLate,rMon,months,inR,sar,other,perL,mFmt})}</div>`}
 Object.assign(ACT,{'ex-co':el=>{S.exCo=el.dataset.co||'';renderApp()},'ex-p':el=>{S.exP=el.dataset.p;renderApp()}});
 
@@ -2826,60 +2827,168 @@ function oxPerf(c){const dec=c.P.filter(r=>r.decAt&&c.inR(r.decAt)),paid=c.paid,
   [L('نسبة الرفض','Rejection rate'),dec.length?`<span class="num">${Math.round(rej.length/dec.length*100)}</span>%`:'—',`<span class="num">${rej.length}</span> ${L('من','of')} <span class="num">${dec.length}</span> ${L('قرار','decisions')}`]];
  return `<section class="ox-perf rv" style="--i:2"><header><h3>${L('مؤشرات الأداء','Performance')}</h3><p class="ox-hint">${L('سرعة الإجراءات وقيم الحوالات في الفترة المختارة.','How fast requests move, and transfer values, in the selected period.')}</p></header><div class="ox-pt">${it.map((x,i)=>`<div style="--k:${i}"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div></section>`}
 
-/* --- reports for review: Excel / PDF --- */
-const OXREP=[['sum','ملخص الإدارة','Management summary','الأرقام والتحليلات في هذه الصفحة','The figures and analysis on this page'],['paid','التحويلات المنفّذة','Completed transfers','كل حوالة: المورد والمبلغ والتاريخ والمرجع','Each transfer: supplier, amount, date, reference'],['pay','كل طلبات السداد','All payment requests','بكل حالاتها، مع المعتمد والقرار','All statuses, with approver and decision'],['req','الطلبات الداخلية','Internal requests','الإجازات والخطابات والسلف والمشتريات','Leave, letters, advances, purchases']];
-function oxReportCard(c){const k=S.oxRep||'sum',busy=S.oxRepBusy;
- return `<section class="ox-card ox-full ox-rep rv" style="--i:9"><header><div><h3>${L('التقارير والمراجعة','Reports for review')}</h3><p class="ox-hint">${L('نزّل تقريراً للطباعة أو المراجعة. يتبع الفترة والشركة المختارتين أعلى الصفحة:','Download a report to print or review. It follows the period and company chosen at the top:')} <b>${esc(c.perL)}</b></p></div></header>
+/* --- reports for review: Excel / PDF (v2) --- */
+const OXREP=[
+ ['full','التقرير الشامل','Full report','كل شيء في ملف واحد: الحركة الشهرية، الشركات، كل موظف وحركاته، المورّدون، وما يحتاج متابعة','Everything in one file: monthly activity, companies, each employee and their transactions, suppliers, follow-ups'],
+ ['emp','كشف موظف','Employee statement','حركات موظف واحد المالية وطلباته الداخلية والشركات التي رفع لها','One employee: payment requests, internal requests and the companies they filed for'],
+ ['sum','ملخص الإدارة','Management summary','صفحة مختصرة بالأرقام الرئيسية','A short page with the key figures'],
+ ['pay','طلبات السداد','Payment requests','كل طلب بحالته ومورّده ومعتمده','Every request with status, supplier and approver'],
+ ['paid','التحويلات المنفّذة','Completed transfers','كل حوالة: المورد والمبلغ والتاريخ والمرجع','Each transfer: supplier, amount, date, reference'],
+ ['req','الطلبات الداخلية','Internal requests','الإجازات والخطابات والسلف والمشتريات','Leave, letters, advances, purchases']];
+function oxRPs(){const y=new Date().getFullYear();return [['m','هذا الشهر','This month'],['pm','الشهر الماضي','Last month'],['q','هذا الربع','This quarter'],['y','سنة '+y,'Year '+y],['py','سنة '+(y-1),'Year '+(y-1)],['all','منذ البداية','All time']]}
+function oxRange(p){const d=new Date(),y=d.getFullYear(),mo=d.getMonth();
+ if(p==='q')return [new Date(y,mo-mo%3,1).getTime(),Infinity];if(p==='py')return [new Date(y-1,0,1).getTime(),new Date(y,0,1).getTime()];return exRange(p)}
+const oxRK=()=>S.oxRep||'full',oxRP=()=>S.oxRP||'y',oxRC=()=>S.oxRC!=null?S.oxRC:(S.exCo||'');
+function oxRepEmps(){const seen=new Set(),out=[];(PAY.reqs||[]).forEach(r=>seen.add(r.emp));(S.reqs||[]).forEach(r=>seen.add(r.emp));
+ Object.values(S.emps).forEach(e=>{if(e.active!==false||seen.has(e.key))out.push(e)});seen.forEach(k=>{if(k&&!S.emps[k])out.push(ghost(k))});
+ return out.sort((a,b)=>nm(a).localeCompare(nm(b),S.lang))}
+function oxReportCard(){const k=oxRK(),busy=S.oxRepBusy,needE=k==='emp'&&!S.oxRE;
+ const sel=(id,lab,opts,v)=>`<label class="ox-fl"><span>${lab}</span><select id="${id}">${opts.map(o=>`<option value="${esc(o[0])}"${String(v)===String(o[0])?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+ return `<section class="ox-card ox-full ox-rep rv" style="--i:9"><header><div><h3>${L('التقارير والمراجعة','Reports for review')}</h3><p class="ox-hint">${L('اختر نوع التقرير والفترة، ثم نزّله Excel للمراجعة أو PDF للطباعة.','Pick a report and a period, then download it as Excel to review or PDF to print.')}</p></div></header>
   <div class="ox-rk" role="radiogroup" aria-label="${L('نوع التقرير','Report type')}">${OXREP.map(x=>`<button role="radio" aria-checked="${k===x[0]}" class="${k===x[0]?'on':''}" data-act="ox-rep" data-k="${x[0]}"><b>${L(x[1],x[2])}</b><small>${L(x[3],x[4])}</small></button>`).join('')}</div>
-  <div class="ox-rb"><button class="btn pri" data-act="ox-xlsx"${busy?' disabled':''}>${IC.dl||''}${L('تنزيل Excel','Download Excel')}</button><button class="btn" data-act="ox-pdf"${busy?' disabled':''}>${IC.dl||''}${L('تنزيل PDF للطباعة','Download PDF to print')}</button>${busy?`<span class="note ld">${L('جارٍ تجهيز التقرير…','Preparing the report…')}</span>`:''}</div></section>`}
-let OXC0=null;
-function oxRepData(){const p=S.exP||'m',[a,b]=exRange(p),inR=t=>t>=a&&t<b,coF=S.exCo||'';const P=(PAY.reqs||[]).filter(r=>r.status!=='cancelled'&&(!coF||r.co===coF));
- const perL={m:L('هذا الشهر','This month'),pm:L('الشهر الماضي','Last month'),y:L('هذه السنة','This year'),all:L('منذ البداية','All time')}[p]+(coF?' · '+L(OXCO[coF][0],OXCO[coF][1]):' · '+L('كل الشركات','All companies'));
- const paid=P.filter(r=>r.status==='paid'&&inR(r.paidAt||0)),inP=P.filter(r=>inR(r.at)||(r.status==='paid'&&inR(r.paidAt||0))),reqs=(S.reqs||[]).filter(r=>inR(r.at));
- const isS=r=>(r.cur||'SAR')==='SAR',sar=rs=>rs.filter(isS).reduce((s,r)=>s+(+r.amount||0),0);
- const g=(rs,f)=>{const m={};rs.forEach(r=>{const k=f(r);(m[k]=m[k]||[]).push(r)});return Object.entries(m)};
- const byEmp=g(inP,r=>r.emp).map(([k,rs])=>{const pd=rs.filter(r=>r.status==='paid'&&inR(r.paidAt||0));return [nm(emp(k)),rs.length,pd.length,sar(pd)]}).sort((x,y)=>y[3]-x[3]);
- const byCo=PAYCO.map(c=>[payCoName(c[0]),paid.filter(r=>r.co===c[0]).length,sar(paid.filter(r=>r.co===c[0]))]).filter(x=>x[1]);
- const bySup=g(paid,r=>(r.supName||'—').trim()).map(([k,rs])=>[k,rs.length,sar(rs)]).sort((x,y)=>y[2]-x[2]).slice(0,10);
- const tot=sar(paid),pend=P.filter(r=>r.status==='pending'),appr=P.filter(r=>r.status==='approved');
- return {perL,paid,inP,reqs,tot,byEmp,byCo,bySup,pend,appr,sar,now:new Date()}}
+  <div class="ox-rf">${sel('ox-rp',L('الفترة','Period'),oxRPs().map(x=>[x[0],L(x[1],x[2])]),oxRP())}
+   ${k==='req'?'':sel('ox-rc',L('الشركة','Company'),[['',L('كل الشركات','All companies')]].concat(PAYCO.map(c=>[c[0],payCoName(c[0])])),oxRC())}
+   ${k==='emp'?sel('ox-re',L('الموظف','Employee'),[['',L('اختر الموظف…','Choose an employee…')]].concat(oxRepEmps().map(e=>[e.key,nm(e)])),S.oxRE||''):''}</div>
+  <div class="ox-rb"><button class="btn pri" data-act="ox-xlsx"${busy||needE?' disabled':''}>${IC.dl||''}${L('تنزيل Excel','Download Excel')}</button><button class="btn" data-act="ox-pdf"${busy||needE?' disabled':''}>${IC.dl||''}${L('تنزيل PDF للطباعة','Download PDF to print')}</button>${busy?`<span class="note ld">${L('جارٍ تجهيز التقرير…','Preparing the report…')}</span>`:needE?`<span class="note">${L('اختر الموظف أولاً.','Choose an employee first.')}</span>`:''}</div></section>`}
+document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.id)return;
+ if(t.id==='ox-rp'){S.oxRP=t.value;renderApp()}else if(t.id==='ox-rc'){S.oxRC=t.value;renderApp()}else if(t.id==='ox-re'){S.oxRE=t.value;renderApp()}});
+
 const oxStat=s=>(PAYST[s]||PAYST.pending)[S.lang==='ar'?0:1];
 const RQST={pending:['قيد المراجعة','In review'],approved:['معتمد','Approved'],rejected:['مرفوض','Rejected']};
-function oxRows(k,d){
- if(k==='paid')return {head:[L('رقم الطلب','Ref'),L('تاريخ التحويل','Paid on'),L('المورد','Supplier'),L('الشركة','Company'),L('مقدّم الطلب','Requested by'),L('المبلغ','Amount'),L('العملة','Currency'),L('مرجع الحوالة','Transfer ref'),L('نفّذها','Paid by')],rows:d.paid.slice().sort((a,b)=>a.paidAt-b.paidAt).map(r=>[r.ref,iso(r.paidAt),r.supName||'',L(...(OXCO[r.co]||[payCoName(r.co),payCoName(r.co)])),nm(emp(r.emp)),+r.amount||0,r.cur||'SAR',r.trRef||'',r.paidBy?nm(emp(r.paidBy)):''])};
- if(k==='pay')return {head:[L('رقم الطلب','Ref'),L('تاريخ الطلب','Requested'),L('المورد','Supplier'),L('رقم الفاتورة','Invoice'),L('الشركة','Company'),L('مقدّم الطلب','Requested by'),L('المبلغ','Amount'),L('العملة','Currency'),L('الحالة','Status'),L('المعتمد','Approver'),L('ملاحظة القرار','Decision note')],rows:d.inP.slice().sort((a,b)=>a.at-b.at).map(r=>[r.ref,iso(r.at),r.supName||'',r.invNo||'',L(...(OXCO[r.co]||[payCoName(r.co),payCoName(r.co)])),nm(emp(r.emp)),+r.amount||0,r.cur||'SAR',oxStat(r.status),r.decBy?nm(emp(r.decBy)):nm(emp(r.appr||'')),r.decNote||''])};
- if(k==='req')return {head:[L('رقم الطلب','Ref'),L('التاريخ','Date'),L('النوع','Type'),L('الموظف','Employee'),L('القسم','Department'),L('التفاصيل','Details'),L('الحالة','Status'),L('لدى','With')],rows:d.reqs.slice().sort((a,b)=>a.at-b.at).map(r=>{const c=cur(r);return [r.ref,iso(r.at),L(TYPES[r.type].ar,TYPES[r.type].en),nm(emp(r.emp)),dpt(emp(r.emp)),summary(r),L(...(RQST[r.status]||RQST.pending)),c&&c.by?nm(emp(c.by)):'']})};
- return null}
-async function oxXlsx(){const k=S.oxRep||'sum';S.oxRepBusy=1;renderApp();try{await loadXLSX();const X=window.XLSX,d=oxRepData(),wb=X.utils.book_new();wb.Workbook={Views:[{RTL:S.lang==='ar'}]};
-  const add=(name,aoa,w)=>{const ws=X.utils.aoa_to_sheet(aoa);ws['!cols']=(w||aoa[0].map(()=>18)).map(x=>({wch:x}));ws['!views']=[{RTL:S.lang==='ar'}];X.utils.book_append_sheet(wb,ws,name.slice(0,30))};
-  const title=[[coFull(S.lang)],[L(OXREP.find(x=>x[0]===k)[1],OXREP.find(x=>x[0]===k)[2])+' — '+d.perL],[L('تاريخ الإصدار: ','Issued: ')+d.now.toLocaleString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB')],[]];
-  if(k==='sum'){add(L('الملخص','Summary'),title.concat([[L('البند','Item'),L('القيمة','Value')],[L('إجمالي المحوّل (ر.س)','Total paid (SAR)'),Math.round(d.tot)],[L('عدد الحوالات','Transfers'),d.paid.length],[L('بانتظار الموافقة (ر.س)','Awaiting approval (SAR)'),Math.round(d.sar(d.pend))],[L('بانتظار التحويل (ر.س)','Awaiting transfer (SAR)'),Math.round(d.sar(d.appr))],[L('الطلبات الداخلية في الفترة','Internal requests in period'),d.reqs.length]]),[34,22]);
-   add(L('حسب الموظف','By employee'),title.concat([[L('الموظف','Employee'),L('عدد الطلبات','Requests'),L('المحوّلة','Paid'),L('المبلغ المحوّل (ر.س)','Paid (SAR)'),L('النسبة %','Share %')]],d.byEmp.map(x=>[x[0],x[1],x[2],Math.round(x[3]),d.tot?Math.round(x[3]/d.tot*100):0])),[30,14,12,20,12]);
-   add(L('حسب الشركة','By company'),title.concat([[L('الشركة','Company'),L('عدد الحوالات','Transfers'),L('المبلغ (ر.س)','Amount (SAR)')]],d.byCo.map(x=>[x[0],x[1],Math.round(x[2])])),[44,14,18]);
-   add(L('المورّدون','Suppliers'),title.concat([[L('المورد','Supplier'),L('عدد الحوالات','Transfers'),L('المبلغ (ر.س)','Amount (SAR)')]],d.bySup.map(x=>[x[0],x[1],Math.round(x[2])])),[40,14,18])}
-  else{const t=oxRows(k,d);add(L(OXREP.find(x=>x[0]===k)[1],OXREP.find(x=>x[0]===k)[2]),title.concat([t.head],t.rows),t.head.map((h,i)=>i===2||i===5?28:16))}
+const oxCoS=c=>OXCO[c]?L(OXCO[c][0],OXCO[c][1]):(c?payCoName(c):'—');
+const oxMoneyOf=rs=>{const m={};rs.forEach(r=>{const c=r.cur||'SAR';m[c]=(m[c]||0)+(+r.amount||0)});return m};
+const oxFx=m=>Object.keys(m).filter(c=>c!=='SAR'&&m[c]).map(c=>fN(Math.round(m[c]))+' '+c).join(' + ');
+const oxReqAmt=r=>{try{if(r.type==='advance')return +r.d.amount||0;if(r.type==='purchase')return pTotals(r.d).total||0}catch(e){}return 0};
+const oxDays=t=>Math.max(0,Math.floor((now()-t)/864e5));
+const oxMonL=(y,m)=>new Date(y,m,1).toLocaleDateString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{month:'long',year:'numeric'});
+
+function oxRepData(){const k=oxRK(),p=oxRP(),[a,b]=oxRange(p),inR=t=>t>=a&&t<b,coF=k==='req'?'':oxRC(),eF=k==='emp'?(S.oxRE||''):'';
+ const rp=oxRPs().find(x=>x[0]===p);
+ const perL=L(rp[1],rp[2])+' · '+(coF?payCoName(coF):L('كل الشركات','All companies'));
+ const P=(PAY.reqs||[]).filter(r=>r.status!=='cancelled'&&(!coF||r.co===coF)&&(!eF||r.emp===eF));
+ const inP=P.filter(r=>inR(r.at||0)||(r.status==='paid'&&inR(r.paidAt||0)));
+ const paid=P.filter(r=>r.status==='paid'&&inR(r.paidAt||0)),pend=P.filter(r=>r.status==='pending'),appr=P.filter(r=>r.status==='approved'),rej=inP.filter(r=>r.status==='rejected');
+ const reqs=(S.reqs||[]).filter(r=>inR(r.at||0)&&(!eF||r.emp===eF));
+ const isS=r=>(r.cur||'SAR')==='SAR',sar=rs=>rs.filter(isS).reduce((s,r)=>s+(+r.amount||0),0);
+ const fx=P.some(r=>!isS(r));
+ const g=(rs,f)=>{const m={};rs.forEach(r=>{const x=f(r);(m[x]=m[x]||[]).push(r)});return Object.entries(m)};
+ // months in range
+ let st=a;if(!isFinite(st)||st<=0){const ts=inP.map(r=>r.at||0).concat(reqs.map(r=>r.at||0)).filter(Boolean);st=ts.length?Math.min(...ts):Date.now()}
+ const endT=Math.min(b,Date.now()),months=[];let cd=new Date(new Date(st).getFullYear(),new Date(st).getMonth(),1);
+ while(cd.getTime()<=endT&&months.length<36){months.push([cd.getFullYear(),cd.getMonth()]);cd=new Date(cd.getFullYear(),cd.getMonth()+1,1)}
+ const mIn=(t,y,m)=>{if(!t)return false;const x=new Date(t);return x.getFullYear()===y&&x.getMonth()===m};
+ const cos=PAYCO.map(c=>c[0]).filter(c=>(!coF||c===coF)&&(inP.some(r=>r.co===c)||pend.some(r=>r.co===c)||appr.some(r=>r.co===c)));
+ const monthly=months.map(([y,m])=>{const pd=paid.filter(r=>mIn(r.paidAt,y,m));return {l:oxMonL(y,m),sub:inP.filter(r=>mIn(r.at,y,m)).length,n:pd.length,co:cos.map(c=>sar(pd.filter(r=>r.co===c))),tot:sar(pd),fx:oxFx(oxMoneyOf(pd.filter(r=>!isS(r)))),rq:reqs.filter(r=>mIn(r.at,y,m)).length}});
+ const byCo=cos.map(c=>{const ri=inP.filter(r=>r.co===c),pd=paid.filter(r=>r.co===c),op=pend.concat(appr).filter(r=>r.co===c);return {c,name:payCoName(c),n:ri.length,np:pd.length,sar:sar(pd),fx:oxFx(oxMoneyOf(pd.filter(r=>!isS(r)))),open:sar(op),rej:ri.filter(r=>r.status==='rejected').length}});
+ const tot=sar(paid);
+ const keys=[...new Set(inP.map(r=>r.emp).concat(reqs.map(r=>r.emp)).concat(eF?[eF]:[]))];
+ const byEmp=keys.map(e=>{const ri=inP.filter(r=>r.emp===e),pd=paid.filter(r=>r.emp===e),op=pend.concat(appr).filter(r=>r.emp===e),rq=reqs.filter(r=>r.emp===e);
+  return {e,emp:emp(e),pays:ri.slice().sort((x,y)=>(x.at||0)-(y.at||0)),n:ri.length,np:pd.length,sar:sar(pd),fx:oxFx(oxMoneyOf(pd.filter(r=>!isS(r)))),open:sar(op),openN:op.length,rej:ri.filter(r=>r.status==='rejected').length,
+   cos:[...new Set(ri.map(r=>r.co))].filter(Boolean),coAmt:g(pd,r=>r.co).map(([c,rs])=>[c,sar(rs),rs.length]).sort((x,y)=>y[1]-x[1]),
+   reqs:rq.slice().sort((x,y)=>(x.at||0)-(y.at||0)),adv:rq.filter(r=>r.type==='advance'&&r.status==='approved').reduce((s,r)=>s+oxReqAmt(r),0)}}).sort((x,y)=>y.sar-x.sar||y.n-x.n||nm(x.emp).localeCompare(nm(y.emp),S.lang));
+ const bySup=g(paid,r=>(r.supName||'—').trim()).map(([s,rs])=>({s,n:rs.length,sar:sar(rs),fx:oxFx(oxMoneyOf(rs.filter(r=>!isS(r)))),cos:[...new Set(rs.map(r=>oxCoS(r.co)))].join('، ')})).sort((x,y)=>y.sar-x.sar||y.n-x.n);
+ const byType=Object.keys(TYPES).map(t=>{const rs=reqs.filter(r=>r.type===t);return {t,n:rs.length,ok:rs.filter(r=>r.status==='approved').length,no:rs.filter(r=>r.status==='rejected').length,wait:rs.filter(r=>r.status!=='approved'&&r.status!=='rejected').length,amt:rs.filter(r=>r.status==='approved').reduce((s,r)=>s+oxReqAmt(r),0)}}).filter(x=>x.n);
+ const follow=pend.concat(appr).slice().sort((x,y)=>(x.at||0)-(y.at||0));
+ const dec=inP.filter(r=>r.decAt&&r.at),avgDec=dec.length?dec.reduce((s,r)=>s+(r.decAt-r.at),0)/dec.length/36e5:null;
+ const pdT=paid.filter(r=>r.decAt),avgPay=pdT.length?pdT.reduce((s,r)=>s+(r.paidAt-r.decAt),0)/pdT.length/36e5:null;
+ return {k,perL,coF,eF,P,inP,paid,pend,appr,rej,reqs,tot,fx,cos,monthly,byCo,byEmp,bySup,byType,follow,avgDec,avgPay,sar,isS,now:new Date()}}
+
+const oxHrs=h=>h==null?'—':h<48?Math.round(h)+' '+L('ساعة','h'):Math.round(h/24)+' '+L('يوم','d');
+const H_SAR=()=>L('ر.س','SAR');
+/* Each report is a list of blocks: {h2}, {h3,sub}, {kpi:[[label,value]]}, {note}, {tbl:{head,rows,num,sheet,noX}} */
+function oxPayRows(rs,withEmp){return rs.map(r=>[r.ref||'',iso(r.at||0),...(withEmp?[nm(emp(r.emp))]:[]),oxCoS(r.co),r.supName||'',[r.invNo,r.reason].filter(Boolean).join(' · '),+r.amount||0,r.cur||'SAR',oxStat(r.status),r.paidAt?iso(r.paidAt):''])}
+function oxPayHead(withEmp){return [L('الرقم','Ref'),L('التاريخ','Date'),...(withEmp?[L('الموظف','Employee')]:[]),L('الشركة','Company'),L('المورد','Supplier'),L('الفاتورة / الغرض','Invoice / purpose'),L('المبلغ','Amount'),L('العملة','Cur.'),L('الحالة','Status'),L('حُوّل في','Paid on')]}
+function oxReqRows(rs,withEmp){return rs.map(r=>{const c=cur(r);return [r.ref||'',iso(r.at||0),...(withEmp?[nm(emp(r.emp))]:[]),L(TYPES[r.type].ar,TYPES[r.type].en),summary(r),L(...(RQST[r.status]||RQST.pending)),r.status==='pending'&&c&&c.by?nm(emp(c.by)):'']})}
+function oxReqHead(withEmp){return [L('الرقم','Ref'),L('التاريخ','Date'),...(withEmp?[L('الموظف','Employee')]:[]),L('النوع','Type'),L('التفاصيل','Details'),L('الحالة','Status'),L('لدى','With')]}
+
+function oxBlocks(d){const k=d.k,B=[],R=n=>Math.round(n),S_=H_SAR();
+ const kpis=()=>[[L('إجمالي المحوّل','Total transferred'),fN(R(d.tot))+' '+S_],[L('عدد الحوالات','Transfers'),fN(d.paid.length)],[L('متوسط الحوالة','Average transfer'),d.paid.filter(d.isS).length?fN(R(d.tot/d.paid.filter(d.isS).length))+' '+S_:'—'],[L('طلبات السداد المرفوعة','Payment requests filed'),fN(d.inP.length)],
+  [L('بانتظار الموافقة','Awaiting approval'),fN(R(d.sar(d.pend)))+' '+S_+' · '+d.pend.length],[L('بانتظار التحويل','Awaiting transfer'),fN(R(d.sar(d.appr)))+' '+S_+' · '+d.appr.length],[L('المرفوضة','Rejected'),fN(d.rej.length)],[L('الطلبات الداخلية','Internal requests'),fN(d.reqs.length)]];
+ const monT=()=>({head:[L('الشهر','Month'),L('طلبات مرفوعة','Filed'),L('حوالات','Transfers'),...d.cos.map(c=>oxCoS(c)+' ('+S_+')'),L('الإجمالي','Total')+' ('+S_+')',...(d.fx?[L('عملات أخرى','Other currencies')]:[]),L('طلبات داخلية','Internal')],
+  rows:d.monthly.map(m=>[m.l,m.sub,m.n,...m.co,m.tot,...(d.fx?[m.fx]:[]),m.rq]).concat(d.monthly.length>1?[[L('المجموع','Total'),d.monthly.reduce((s,m)=>s+m.sub,0),d.monthly.reduce((s,m)=>s+m.n,0),...d.cos.map((c,i)=>d.monthly.reduce((s,m)=>s+m.co[i],0)),d.monthly.reduce((s,m)=>s+m.tot,0),...(d.fx?['']:[]),d.monthly.reduce((s,m)=>s+m.rq,0)]]:[]),
+  num:[1,2,...d.cos.map((c,i)=>3+i),3+d.cos.length,4+d.cos.length+(d.fx?1:0)],total:d.monthly.length>1,sheet:L('شهري','Monthly')});
+ const coT=()=>({head:[L('الشركة','Company'),L('الطلبات','Requests'),L('الحوالات','Transfers'),L('المحوّل','Transferred')+' ('+S_+')',...(d.fx?[L('عملات أخرى','Other currencies')]:[]),L('معلّق','Outstanding')+' ('+S_+')',L('مرفوضة','Rejected'),L('النسبة','Share')],
+  rows:d.byCo.map(x=>[x.name,x.n,x.np,x.sar,...(d.fx?[x.fx]:[]),x.open,x.rej,(d.tot?R(x.sar/d.tot*100):0)+'%']),num:[1,2,3,4+(d.fx?1:0),5+(d.fx?1:0)],sheet:L('الشركات','Companies')});
+ const empT=()=>({head:[L('الموظف','Employee'),L('القسم','Department'),L('طلبات السداد','Payment req.'),L('المحوّلة','Paid'),L('المحوّل','Transferred')+' ('+S_+')',...(d.fx?[L('عملات أخرى','Other currencies')]:[]),L('معلّق','Outstanding')+' ('+S_+')',L('مرفوضة','Rejected'),L('الشركات','Companies'),L('طلبات داخلية','Internal'),L('سلف معتمدة','Advances')+' ('+S_+')'],
+  rows:d.byEmp.map(x=>[nm(x.emp),dpt(x.emp),x.n,x.np,x.sar,...(d.fx?[x.fx]:[]),x.open,x.rej,x.cos.map(oxCoS).join('، '),x.reqs.length,x.adv]),num:[2,3,4,5+(d.fx?1:0),6+(d.fx?1:0),8+(d.fx?1:0),9+(d.fx?1:0)],sheet:L('الموظفون','Employees')});
+ const supT=n=>({head:[L('المورد','Supplier'),L('الحوالات','Transfers'),L('المبلغ','Amount')+' ('+S_+')',...(d.fx?[L('عملات أخرى','Other currencies')]:[]),L('الشركات','Companies')],rows:d.bySup.slice(0,n||999).map(x=>[x.s,x.n,x.sar,...(d.fx?[x.fx]:[]),x.cos]),num:[1,2],sheet:L('المورّدون','Suppliers')});
+ const typT=()=>({head:[L('النوع','Type'),L('العدد','Count'),L('معتمد','Approved'),L('مرفوض','Rejected'),L('قيد المراجعة','In review'),L('قيمة المعتمد','Approved value')+' ('+S_+')'],rows:d.byType.map(x=>[L(TYPES[x.t].ar,TYPES[x.t].en),x.n,x.ok,x.no,x.wait,x.amt]),num:[1,2,3,4,5],sheet:L('أنواع الطلبات','Request types')});
+ const folT=()=>({head:[L('الرقم','Ref'),L('التاريخ','Date'),L('الموظف','Employee'),L('الشركة','Company'),L('المورد','Supplier'),L('المبلغ','Amount'),L('العملة','Cur.'),L('الحالة','Status'),L('أيام الانتظار','Days waiting')],rows:d.follow.map(r=>[r.ref||'',iso(r.at||0),nm(emp(r.emp)),oxCoS(r.co),r.supName||'',+r.amount||0,r.cur||'SAR',oxStat(r.status),oxDays(r.status==='approved'&&r.decAt?r.decAt:r.at)]),num:[5,8],sheet:L('للمتابعة','Follow-up')});
+ const perf=()=>[[L('متوسط زمن الاعتماد','Avg. time to decision'),oxHrs(d.avgDec)],[L('متوسط زمن التحويل بعد الاعتماد','Avg. time to transfer'),oxHrs(d.avgPay)],[L('نسبة الرفض','Rejection rate'),d.inP.filter(r=>r.decAt).length?R(d.rej.length/d.inP.filter(r=>r.decAt).length*100)+'%':'—'],[L('أكبر حوالة','Largest transfer'),(()=>{const b=d.paid.filter(d.isS).sort((x,y)=>y.amount-x.amount)[0];return b?fN(R(b.amount))+' '+S_+' · '+(b.supName||''):'—'})()]];
+ if(k==='full'){
+  B.push({kpi:kpis()},{kpi:perf(),small:1});
+  B.push({h2:L('1. الحركة الشهرية','1. Monthly activity'),note:L('المبالغ المحوّلة في كل شهر موزّعة على الشركات، مع عدد الطلبات المرفوعة.','Amounts transferred each month by company, with the number of requests filed.')},{tbl:monT()});
+  B.push({h2:L('2. حسب الشركة','2. By company')},{tbl:coT()});
+  B.push({h2:L('3. حسب الموظف','3. By employee'),note:L('من رفع طلبات السداد، وكم حُوّل له، وما زال معلّقاً، ولأي شركات رفع.','Who filed payment requests, how much was transferred, what is still open, and for which companies.')},{tbl:empT()});
+  B.push({h2:L('4. المورّدون','4. Suppliers')},{tbl:supT(20)});
+  if(d.byType.length)B.push({h2:L('5. الطلبات الداخلية حسب النوع','5. Internal requests by type')},{tbl:typT()});
+  B.push({h2:L('6. بنود تحتاج متابعة','6. Items to follow up'),note:L('طلبات سداد لم تُعتمد بعد أو اعتُمدت ولم تُحوّل، الأقدم أولاً.','Payment requests not yet approved, or approved but not transferred — oldest first.')},{tbl:folT()});
+  B.push({h2:L('7. كشف كل موظف','7. Statement per employee'),pb:1});
+  d.byEmp.forEach(x=>{B.push({h3:nm(x.emp),sub:[dpt(x.emp),ttl(x.emp)].filter(s=>s&&s!=='—').join(' · '),mini:[[L('طلبات السداد','Payment req.'),x.n],[L('المحوّل','Transferred'),fN(R(x.sar))+' '+S_+(x.fx?' + '+x.fx:'')],[L('معلّق','Outstanding'),fN(R(x.open))+' '+S_],[L('مرفوضة','Rejected'),x.rej],[L('طلبات داخلية','Internal'),x.reqs.length]],cos:x.coAmt.map(c=>oxCoS(c[0])+': '+fN(R(c[1]))+' '+S_).join(' · ')});
+   if(x.pays.length)B.push({tbl:{head:oxPayHead(false),rows:oxPayRows(x.pays,false),num:[5],noX:1,sm:1}});
+   if(x.reqs.length)B.push({tbl:{head:oxReqHead(false),rows:oxReqRows(x.reqs,false),noX:1,sm:1}})});
+  B.push({xOnly:1,tbl:{head:oxPayHead(true),rows:oxPayRows(d.inP.slice().sort((x,y)=>nm(emp(x.emp)).localeCompare(nm(emp(y.emp)),S.lang)||(x.at||0)-(y.at||0)),true),sheet:L('كل الحركات','All transactions'),filter:1}});
+  B.push({xOnly:1,tbl:{head:oxReqHead(true),rows:oxReqRows(d.reqs.slice().sort((x,y)=>(x.at||0)-(y.at||0)),true),sheet:L('الطلبات الداخلية','Internal requests'),filter:1}});
+ }else if(k==='emp'){const x=d.byEmp.find(e=>e.e===d.eF)||{emp:emp(d.eF),pays:[],n:0,np:0,sar:0,fx:'',open:0,openN:0,rej:0,cos:[],coAmt:[],reqs:[],adv:0};
+  B.push({h3:nm(x.emp),sub:[dpt(x.emp),ttl(x.emp),x.emp.no&&x.emp.no!=='—'?L('الرقم الوظيفي ','No. ')+x.emp.no:''].filter(s=>s&&s!=='—').join(' · ')});
+  B.push({kpi:[[L('طلبات السداد','Payment requests'),fN(x.n)],[L('المحوّل له','Transferred'),fN(R(x.sar))+' '+S_+(x.fx?' + '+x.fx:'')],[L('معلّق','Outstanding'),fN(R(x.open))+' '+S_+' · '+x.openN],[L('مرفوضة','Rejected'),fN(x.rej)],[L('الطلبات الداخلية','Internal requests'),fN(x.reqs.length)],[L('سلف معتمدة','Approved advances'),fN(R(x.adv))+' '+S_],[L('آخر طلب','Latest request'),(()=>{const t=Math.max(0,...x.pays.map(r=>r.at||0),...x.reqs.map(r=>r.at||0));return t?iso(t):'—'})()],[L('متوسط الطلب','Average request'),x.pays.filter(d.isS).length?fN(R(x.pays.filter(d.isS).reduce((s,r)=>s+(+r.amount||0),0)/x.pays.filter(d.isS).length))+' '+S_:'—']]});
+  B.push({h2:L('المحوّل حسب الشركة','Transferred by company')},{tbl:{head:[L('الشركة','Company'),L('الحوالات','Transfers'),L('المبلغ','Amount')+' ('+S_+')'],rows:x.coAmt.map(c=>[payCoName(c[0]),c[2],c[1]]),num:[1,2],sheet:L('حسب الشركة','By company')}});
+  B.push({h2:L('طلبات السداد','Payment requests')},{tbl:{head:oxPayHead(false),rows:oxPayRows(x.pays,false),num:[5],sheet:L('طلبات السداد','Payment requests'),filter:1}});
+  B.push({h2:L('الطلبات الداخلية','Internal requests')},{tbl:{head:oxReqHead(false),rows:oxReqRows(x.reqs,false),sheet:L('الطلبات الداخلية','Internal requests'),filter:1}});
+  const om=d.monthly.filter(m=>m.sub||m.n||m.rq);if(om.length)B.push({h2:L('الحركة الشهرية','Monthly activity')},{tbl:monT()});
+ }else if(k==='sum'){B.push({kpi:kpis()},{kpi:perf(),small:1},{h2:L('حسب الشركة','By company')},{tbl:coT()},{h2:L('حسب الموظف','By employee')},{tbl:empT()},{h2:L('أكثر المورّدين استلاماً','Top suppliers')},{tbl:supT(10)})}
+ else if(k==='pay')B.push({tbl:{head:oxPayHead(true).concat([L('المعتمد','Approver'),L('ملاحظة القرار','Decision note')]),rows:d.inP.slice().sort((a,b)=>(a.at||0)-(b.at||0)).map((r,i)=>oxPayRows([r],true)[0].concat([r.decBy?nm(emp(r.decBy)):(r.appr?nm(emp(r.appr)):''),r.decNote||''])),num:[6],sheet:L('طلبات السداد','Payment requests'),filter:1}});
+ else if(k==='paid')B.push({tbl:{head:[L('الرقم','Ref'),L('تاريخ التحويل','Paid on'),L('المورد','Supplier'),L('الشركة','Company'),L('مقدّم الطلب','Requested by'),L('المبلغ','Amount'),L('العملة','Cur.'),L('مرجع الحوالة','Transfer ref'),L('نفّذها','Paid by')],rows:d.paid.slice().sort((a,b)=>a.paidAt-b.paidAt).map(r=>[r.ref||'',iso(r.paidAt),r.supName||'',oxCoS(r.co),nm(emp(r.emp)),+r.amount||0,r.cur||'SAR',r.trRef||'',r.paidBy?nm(emp(r.paidBy)):'']),num:[5],sheet:L('التحويلات','Transfers'),filter:1}});
+ else if(k==='req'){if(d.byType.length)B.push({h2:L('حسب النوع','By type')},{tbl:typT()});B.push({h2:L('كل الطلبات','All requests')},{tbl:{head:oxReqHead(true),rows:oxReqRows(d.reqs.slice().sort((a,b)=>(a.at||0)-(b.at||0)),true),sheet:L('الطلبات الداخلية','Internal requests'),filter:1}})}
+ return B}
+
+const oxTitle=d=>{const m=OXREP.find(x=>x[0]===d.k);return L(m[1],m[2])+(d.k==='emp'?' — '+nm(emp(d.eF)):'')};
+async function oxXlsx(){S.oxRepBusy=1;renderApp();try{await loadXLSX();const X=window.XLSX,d=oxRepData(),B=oxBlocks(d),wb=X.utils.book_new(),used=new Set();wb.Workbook={Views:[{RTL:S.lang==='ar'}]};
+  const title=[[coFull(S.lang)],[oxTitle(d)+' — '+d.perL],[L('تاريخ الإصدار: ','Issued: ')+d.now.toLocaleString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB')],[]];
+  const add=(name,aoa,hdrRow,filter)=>{let n=String(name).replace(/[\\\/?*\[\]:]/g,' ').slice(0,30),i=2;while(used.has(n))n=String(name).slice(0,27)+' '+i++;used.add(n);
+   const ws=X.utils.aoa_to_sheet(aoa),cols=[];aoa.slice(hdrRow).forEach(r=>r.forEach((c,j)=>{const w=Math.min(48,Math.max(10,String(c==null?'':c).length+2));cols[j]=Math.max(cols[j]||0,w)}));
+   ws['!cols']=cols.map(w=>({wch:w}));ws['!views']=[{RTL:S.lang==='ar'}];
+   Object.keys(ws).forEach(a=>{if(a[0]!=='!'&&ws[a].t==='n'&&!Number.isInteger(ws[a].v))ws[a].z='#,##0.00';else if(a[0]!=='!'&&ws[a].t==='n'&&Math.abs(ws[a].v)>=1000)ws[a].z='#,##0'});
+   if(filter&&aoa.length>hdrRow+1)ws['!autofilter']={ref:X.utils.encode_range({s:{r:hdrRow,c:0},e:{r:aoa.length-1,c:aoa[hdrRow].length-1}})};
+   X.utils.book_append_sheet(wb,ws,n)};
+  // summary sheet from kpi blocks + headings
+  const sumRows=[];B.forEach(b=>{if(b.kpi&&!b.xOnly)b.kpi.forEach(x=>sumRows.push(x));if(b.h3&&d.k==='emp'){sumRows.unshift([L('الموظف','Employee'),b.h3+(b.sub?' — '+b.sub:'')])}});
+  if(sumRows.length)add(L('الملخص','Summary'),title.concat([[L('البند','Item'),L('القيمة','Value')]],sumRows),title.length);
+  B.forEach(b=>{if(!b.tbl||b.tbl.noX)return;const t=b.tbl;add(t.sheet||L('البيانات','Data'),title.concat([t.head],t.rows.map(r=>r.map(c=>typeof c==='number'?Math.round(c*100)/100:c))),title.length,t.filter)});
+  if(!wb.SheetNames.length)add(L('البيانات','Data'),title.concat([[L('لا توجد بيانات في هذه الفترة.','No data in this period.')]]),title.length);
   const blob=new Blob([X.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-  await saveFile('UTiTCo-'+k+'-'+iso(now())+'.xlsx',blob);logA('تنزيل تقرير الإدارة (Excel)',k)}
+  await saveFile('UTiTCo-'+d.k+(d.k==='emp'?'-'+(emp(d.eF).no||'').toString().replace(/\W/g,''):'')+'-'+oxRP()+'-'+iso(now())+'.xlsx',blob);logA('تنزيل تقرير الإدارة (Excel)',d.k+' · '+d.perL)}
  catch(e){console.error(e);toast(L('تعذّر تجهيز ملف Excel.','Could not prepare the Excel file.'))}S.oxRepBusy=0;renderApp()}
-function oxRepHTML(k,d){const A=S.lang==='ar',dir=A?'rtl':'ltr',f=n=>fN(Math.round(n)),T=(head,rows,num)=>`<table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${(num||[]).includes(i)?' class="n"':''}>${typeof c==='number'?f(c):esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">${L('لا توجد بيانات في هذه الفترة.','No data in this period.')}</td></tr>`}</tbody></table>`;
- const meta=OXREP.find(x=>x[0]===k);let body='';
- if(k==='sum')body=`<div class="k">${[[L('إجمالي المحوّل','Total paid'),f(d.tot)+' '+L('ر.س','SAR')],[L('عدد الحوالات','Transfers'),d.paid.length],[L('بانتظار الموافقة','Awaiting approval'),f(d.sar(d.pend))+' '+L('ر.س','SAR')],[L('بانتظار التحويل','Awaiting transfer'),f(d.sar(d.appr))+' '+L('ر.س','SAR')]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
-  <h2>${L('طلبات السداد حسب الموظف','Payment requests by employee')}</h2>${T([L('الموظف','Employee'),L('الطلبات','Requests'),L('المحوّلة','Paid'),L('المبلغ المحوّل (ر.س)','Paid (SAR)'),L('النسبة','Share')],d.byEmp.map(x=>[x[0],x[1],x[2],x[3],(d.tot?Math.round(x[3]/d.tot*100):0)+'%']),[1,2,3,4])}
-  <h2>${L('التحويلات حسب الشركة','Payments by company')}</h2>${T([L('الشركة','Company'),L('الحوالات','Transfers'),L('المبلغ (ر.س)','Amount (SAR)')],d.byCo,[1,2])}
-  <h2>${L('أكثر المورّدين استلاماً','Top suppliers')}</h2>${T([L('المورد','Supplier'),L('الحوالات','Transfers'),L('المبلغ (ر.س)','Amount (SAR)')],d.bySup,[1,2])}`;
- else{const t=oxRows(k,d);body=T(t.head,t.rows,k==='req'?[]:[t.head.length-(k==='paid'?4:5)])}
- return `<div class="rp" dir="${dir}" lang="${S.lang}"><style>.rp{width:794px;padding:44px 48px;background:#fff;color:#1C1F1D;font-family:${A?"'Noto Kufi Arabic','Noto Sans'":"'Noto Sans','Noto Kufi Arabic'"},sans-serif;font-size:11px;line-height:1.7;box-sizing:border-box}.rp *{box-sizing:border-box}.rp .h{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1F5A43;padding-bottom:14px;margin-bottom:18px}.rp .h img{height:56px}.rp .h b{display:block;font-size:17px}.rp .h small{display:block;color:#555B57;font-size:11px}.rp h2{font-size:13px;margin:18px 0 8px;color:#1F5A43}.rp table{width:100%;border-collapse:collapse;margin-bottom:6px}.rp th{background:#F3F3F0;font-weight:600;text-align:start;padding:6px 8px;border-bottom:1px solid #D5D4CD;font-size:10.5px}.rp td{padding:6px 8px;border-bottom:1px solid #E7E6E1;vertical-align:top}.rp td.n{font-variant-numeric:tabular-nums;white-space:nowrap}.rp td:nth-child(-n+2){white-space:nowrap}.rp tr{page-break-inside:avoid}.rp .k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}.rp .k div{border:1px solid #E7E6E1;border-radius:6px;padding:10px 12px}.rp .k span{display:block;color:#555B57;font-size:10px}.rp .k b{font-size:15px}.rp .f{margin-top:22px;padding-top:10px;border-top:1px solid #E7E6E1;color:#73786F;font-size:9.5px;display:flex;justify-content:space-between}</style>
-  <div class="h"><div><b>${L(meta[1],meta[2])}</b><small>${esc(coFull(S.lang))}</small><small>${esc(d.perL)} · ${L('صدر في','Issued')} ${d.now.toLocaleString(A?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{dateStyle:'medium',timeStyle:'short'})}</small></div><img src="${LOGO}" alt=""></div>
-  ${body}<div class="f"><span>${L('أعدّه النظام لـ','Prepared for')} ${esc(nm(emp(S.user)))}</span><span>${L('للاستخدام الداخلي','Internal use')}</span></div></div>`}
-async function oxPdf(){const k=S.oxRep||'sum';if(!window.html2canvas||!window.jspdf){toast(L('تعذّر تحميل مكتبة الـPDF. حدّث الصفحة وحاول مرة أخرى.','The PDF library did not load. Reload and try again.'));return}
+
+function oxRepHTML(d){const A=S.lang==='ar',dir=A?'rtl':'ltr',f=n=>fN(Math.round(n)),B=oxBlocks(d);
+ const T=t=>`<table class="${t.sm?'sm':''}"><thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r,ri)=>`<tr${t.total&&ri===t.rows.length-1?' class="tt"':''}>${r.map((c,i)=>`<td${(t.num||[]).includes(i)||typeof c==='number'?' class="n"':(i===0||/^(\d{4}-\d\d-\d\d|[A-Z]{2,4}-\d{4}-\d+)$/.test(String(c)))?' class="nw"':''}>${typeof c==='number'?f(c):esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${t.head.length}" class="em">${L('لا توجد بيانات في هذه الفترة.','No data in this period.')}</td></tr>`}</tbody></table>`;
+ const body=B.filter(b=>!b.xOnly).map(b=>b.kpi?`<div class="k${b.small?' ks':''}">${b.kpi.map(x=>`<div><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}</div>`
+  :b.h2?`<h2${b.pb?' class="pb"':''}>${esc(b.h2)}</h2>${b.note?`<p class="nt">${esc(b.note)}</p>`:''}`
+  :b.h3?`<div class="es"><h3>${esc(b.h3)}</h3>${b.sub?`<small>${esc(b.sub)}</small>`:''}${b.mini?`<div class="mi">${b.mini.map(m=>`<span>${esc(m[0])}: <b>${esc(String(m[1]))}</b></span>`).join('')}</div>`:''}${b.cos?`<div class="mc">${esc(b.cos)}</div>`:''}</div>`
+  :b.tbl?T(b.tbl):'').join('');
+ return `<div class="rp" dir="${dir}" lang="${S.lang}"><style>.rp{width:794px;padding:40px 44px;background:#fff;color:#1C1F1D;font-family:${A?"'Noto Kufi Arabic','Noto Sans'":"'Noto Sans','Noto Kufi Arabic'"},sans-serif;font-size:10.5px;line-height:1.65;box-sizing:border-box}.rp *{box-sizing:border-box}.rp .h{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1F5A43;padding-bottom:14px;margin-bottom:16px}.rp .h img{height:54px}.rp .h b{display:block;font-size:17px}.rp .h small{display:block;color:#555B57;font-size:10.5px}
+ .rp h2{font-size:13px;margin:20px 0 4px;color:#1F5A43}.rp .nt{margin:0 0 8px;color:#555B57;font-size:9.5px}.rp table{width:100%;border-collapse:collapse;margin:6px 0 4px}.rp th{background:#F3F3F0;font-weight:600;text-align:start;padding:5px 6px;border-bottom:1px solid #D5D4CD;font-size:9.5px;vertical-align:bottom}.rp td{padding:5px 6px;border-bottom:1px solid #E7E6E1;vertical-align:top}.rp td.n{font-variant-numeric:tabular-nums;white-space:nowrap}.rp td:nth-child(2){white-space:nowrap}.rp td.nw{white-space:nowrap}.rp td.em{color:#73786F;text-align:center}.rp tr.tt td{font-weight:700;border-top:1.5px solid #1F5A43;background:#F7F8F6}.rp table.sm{font-size:9.5px}.rp table.sm th{background:#FAFAF8}
+ .rp .k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}.rp .k div{border:1px solid #E7E6E1;border-radius:6px;padding:9px 11px}.rp .k span{display:block;color:#555B57;font-size:9.5px}.rp .k b{font-size:14px}.rp .ks b{font-size:11.5px}.rp .ks div{background:#FAFAF8}
+ .rp .es{margin:18px 0 2px;padding:10px 12px;border-inline-start:3px solid #1F5A43;background:#F7F8F6;border-radius:4px}.rp .es h3{margin:0;font-size:12.5px}.rp .es small{color:#555B57;font-size:9.5px}.rp .mi{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:9.5px;color:#3B403C}.rp .mc{font-size:9.5px;color:#1F5A43;margin-top:2px}
+ .rp .f{margin-top:22px;padding-top:10px;border-top:1px solid #E7E6E1;color:#73786F;font-size:9px;display:flex;justify-content:space-between}</style>
+  <div class="h"><div><b>${esc(oxTitle(d))}</b><small>${esc(coFull(S.lang))}</small><small>${esc(d.perL)} · ${L('صدر في','Issued')} ${d.now.toLocaleString(A?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{dateStyle:'medium',timeStyle:'short'})}</small></div><img src="${LOGO}" alt=""></div>
+  ${body}<div class="f"><span>${L('أعدّه النظام لـ','Prepared for')} ${esc(nm(emp(S.user)))}</span><span>${L('للاستخدام الداخلي · المبالغ بالريال ما لم تُذكر عملة أخرى','Internal use · amounts in SAR unless stated')}</span></div></div>`}
+async function oxPdf(){if(!window.html2canvas||!window.jspdf){toast(L('تعذّر تحميل مكتبة الـPDF. حدّث الصفحة وحاول مرة أخرى.','The PDF library did not load. Reload and try again.'));return}
  S.oxRepBusy=1;renderApp();const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:794px';document.body.appendChild(host);
- try{host.innerHTML=oxRepHTML(k,oxRepData());if(document.fonts&&document.fonts.ready)await document.fonts.ready;await Promise.all([...host.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));
+ try{const d=oxRepData();host.innerHTML=oxRepHTML(d);if(document.fonts&&document.fonts.ready)await document.fonts.ready;await Promise.all([...host.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));
   const el=host.firstElementChild,sc=2,canvas=await window.html2canvas(el,{scale:sc,backgroundColor:'#ffffff',logging:false,width:794,windowWidth:1200});
-  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true}),pageH=Math.floor(1123*sc),rows=[...el.querySelectorAll('tr,h2,.k,.f')].map(x=>Math.round((x.getBoundingClientRect().bottom-el.getBoundingClientRect().top)*sc));
-  let y=0,first=true;while(y<canvas.height-2){let end=Math.min(canvas.height,y+pageH);if(end<canvas.height){const cut=rows.filter(b=>b>y+200&&b<=end).pop();if(cut)end=cut}
+  const top0=el.getBoundingClientRect().top,pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true}),px=210/794/sc;
+  const cuts=[...el.querySelectorAll('tr,h2,.k,.f,.es,.nt,table')].map(x=>Math.round((x.getBoundingClientRect().bottom-top0)*sc));
+  const starts=[...el.querySelectorAll('h2.pb')].map(x=>Math.round((x.getBoundingClientRect().top-top0)*sc)-8*sc);
+  const heads=[...el.querySelectorAll('h2,.nt,.es,thead tr,.k')].map(x=>[Math.round((x.getBoundingClientRect().top-top0)*sc),Math.round((x.getBoundingClientRect().bottom-top0)*sc)]);
+  let y=0,first=true;
+  while(y<canvas.height-2){const topM=first?0:12,botM=14,avail=Math.floor((297-topM-botM)/px);let end=Math.min(canvas.height,y+avail);
+   const forced=starts.find(s=>s>y+200&&s<end);if(forced)end=forced;
+   else if(end<canvas.height){let cut=cuts.filter(b=>b>y+200&&b<=end).pop();if(cut){for(let i=0;i<6;i++){const o=heads.find(h=>h[1]<=cut+2&&h[1]>=cut-14*sc&&h[0]>y+200);if(!o)break;cut=o[0]-4*sc}end=cut}}
    const c=document.createElement('canvas');c.width=canvas.width;c.height=end-y;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(canvas,0,y,canvas.width,end-y,0,0,canvas.width,end-y);
-   if(!first)pdf.addPage();first=false;pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,210,(end-y)/canvas.width*210,undefined,'FAST');y=end}
-  await saveFile('UTiTCo-'+k+'-'+iso(now())+'.pdf',pdf.output('blob'));logA('تنزيل تقرير الإدارة (PDF)',k)}
+   if(!first)pdf.addPage();first=false;pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,topM,210,(end-y)*px,undefined,'FAST');y=end}
+  const N=pdf.getNumberOfPages();for(let i=1;i<=N;i++){pdf.setPage(i);pdf.setFontSize(8);pdf.setTextColor(130);pdf.text(i+' / '+N,105,291,{align:'center'})}
+  await saveFile('UTiTCo-'+d.k+'-'+oxRP()+'-'+iso(now())+'.pdf',pdf.output('blob'));logA('تنزيل تقرير الإدارة (PDF)',d.k+' · '+d.perL)}
  catch(e){console.error(e);toast(L('تعذّر تجهيز ملف PDF.','Could not prepare the PDF.'))}finally{host.remove()}S.oxRepBusy=0;renderApp()}
 Object.assign(ACT,{'ox-rep':el=>{S.oxRep=el.dataset.k;renderApp()},'ox-xlsx':()=>oxXlsx(),'ox-pdf':()=>oxPdf()});
 
