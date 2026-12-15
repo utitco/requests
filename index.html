@@ -2048,7 +2048,7 @@ function teamPanel(){if(H.key!==hrKey()){hrLoad();return `<p class="note ld">${L
 function logA(a,k){if(S.auth!=='in'||!S.user||!BE.audit)return;try{const p=BE.audit({by:S.realUser||S.user,as:S.as?S.user:'',a:String(a).slice(0,80),k:String(k==null?'':k).slice(0,200),t:now()});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function presPing(first){if(S.auth!=='in'||!S.user||!BE.ping)return;try{const p=BE.ping(S.realUser||S.user,!!first);if(p&&p.catch)p.catch(()=>{})}catch(e){}
  if(first){const lk='uti.lastLog.'+(S.realUser||S.user),last=+store.get(lk)||0;if(now()-last>30*60000){store.set(lk,String(now()));logA('دخول النظام','')}}}
-const AUD={payCreate:o=>['رفع طلب سداد',o.ref+' · '+o.supName+' · '+o.amount+' '+o.cur],payUpdate:(id,p,k)=>[{approve:'موافقة على طلب سداد',reject:'رفض طلب سداد',paid:'تسجيل تحويل طلب سداد',cancel:'إلغاء طلب سداد',edit:'تعديل طلب سداد',files:'إرفاق ملفات طلب سداد'}[k]||'تحديث طلب سداد',((PAY.reqs.find(r=>r.id===id)||{}).ref||id)+(p.decNote?' · '+p.decNote:'')],payCfgSave:()=>['تعديل إعدادات طلبات السداد',''],saveEmployee:k=>['حفظ بيانات موظف',k],importEmployees:it=>['استيراد موظفين من Excel',it.length+' موظف'],empDel:k=>['حذف موظف',k],empMove:(a,b)=>['فتح حساب دخول لموظف',b],
+const AUD={payCreate:o=>['رفع طلب سداد',o.ref+' · '+o.supName+' · '+o.amount+' '+o.cur],payUpdate:(id,p,k)=>[{approve:'موافقة على طلب سداد',reject:'رفض طلب سداد',paid:'تسجيل تحويل طلب سداد',cancel:'إلغاء طلب سداد',edit:'تعديل طلب سداد',files:'إرفاق ملفات طلب سداد'}[k]||'تحديث طلب سداد',((PAY.reqs.find(r=>r.id===id)||{}).ref||id)+(p.decNote?' · '+p.decNote:'')],payCfgSave:c=>['تعديل إعدادات طلبات السداد','المعتمد: '+(c&&c.approver||'—')+' · البديل: '+(c&&c.backup||'—')+' · المحوّل: '+(c&&c.payer||'—')],saveEmployee:k=>['حفظ بيانات موظف',k],importEmployees:it=>['استيراد موظفين من Excel',it.length+' موظف'],empDel:k=>['حذف موظف',k],empMove:(a,b)=>['فتح حساب دخول لموظف',b],
  saveConfig:id=>['تعديل الإعدادات',{company:'بيانات الشركة والختم',routing:'المعتمدون',wrtasks:'المهام الجاهزة'}[id]||id],hrSaveFile:k=>['تعديل ملف موظف',k],hrSaveNote:k=>['ملاحظة في ملف موظف',k],
  hrPutDoc:m=>['رفع مستند',m.emp+' · '+m.name],hrDelDoc:id=>['حذف مستند',((H.docs||[]).find(d=>d.id===id)||{}).name||id],hrPatchRep:(id,p)=>p&&p.status?['إعادة تقرير أسبوعي للتعديل',id]:null,hrSaveRep:(id,d)=>d&&d.status==='sent'?['إرسال تقرير أسبوعي',d.week]:null,
  repDel:id=>['حذف تقرير أسبوعي',id],reqDel:id=>['حذف طلب',((S.reqs||[]).find(r=>r.id===id)||{}).ref||id],addRequest:r=>['تقديم طلب',r.ref],
@@ -2639,7 +2639,7 @@ async function payXlsxBlob(rs){await loadXLSX();const X=window.XLSX,st=s=>(PAYST
  return new Blob([X.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 
 /* --- settings --- */
-function payCfgOv(m){const c=m.c,x=`<button type="button" class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button>`,es=allEmps().filter(e=>!noAcc(e.key)).sort((a,b)=>nm(a).localeCompare(nm(b))),sel=(id,v)=>`<select id="${id}"><option value="">${L('— لا أحد —','— None —')}</option>${es.map(e=>`<option value="${esc(e.key)}" ${v===e.key?'selected':''}>${esc(nm(e))}</option>`).join('')}</select>`;
+function payCfgOv(m){const c=m.c,x=`<button type="button" class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button>`,es=allEmps().filter(e=>!noAcc(e.key)).sort((a,b)=>nm(a).localeCompare(nm(b))),sel=(id,v)=>`<select id="${id}"><option value="">${L('— لا أحد —','— None —')}</option>${v&&!es.some(e=>e.key===v)?`<option value="${esc(v)}" selected>${esc(nm(emp(v)))} (${L('غير نشط','inactive')})</option>`:''}${es.map(e=>`<option value="${esc(e.key)}" ${v===e.key?'selected':''}>${esc(nm(e))}</option>`).join('')}</select>`;
  return `<div class="ov mid" data-act="close-bg"><form class="sheet" id="paycf" role="dialog" aria-modal="true" novalidate><div class="sh-h"><h2>${L('إعدادات طلبات السداد','Payment request settings')}</h2>${x}</div><div class="sh-b">
  <div class="f"><label for="pc-a">${L('المعتمد (يوافق أو يرفض)','Approver (approves or rejects)')}</label>${sel('pc-a',c.approver)}</div>
  <div class="f"><label for="pc-b">${L('المعتمد البديل (لطلبات المعتمد نفسه)','Backup approver (for the approver’s own requests)')}</label>${sel('pc-b',c.backup)}<small class="note">${L('إذا ما حددت أحد، طلبات المعتمد نفسه يعتمدها مدير النظام.','If empty, the approver’s own requests are approved by an admin.')}</small></div>
@@ -2647,7 +2647,7 @@ function payCfgOv(m){const c=m.c,x=`<button type="button" class="x" data-act="cl
  <fieldset class="f"><legend>${L('الاطلاع والحفظ (يشوفون كل الطلبات وينزّلونها)','View & file (see and download all requests)')}</legend><div class="pay-chks">${es.map(e=>`<label class="chk"><input type="checkbox" name="pc-ar" value="${esc(e.key)}" ${(c.archive||[]).includes(e.key)?'checked':''}> ${esc(nm(e))}</label>`).join('')}</div></fieldset>
  </div><div class="sh-f"><button type="button" class="btn" data-act="close">${L('إلغاء','Cancel')}</button><button type="submit" class="btn pri">${L('حفظ','Save')}</button></div></form></div>`}
 async function payCfgSave(){const v=id=>($('#'+id)||{}).value||'',c={approver:v('pc-a'),backup:v('pc-b'),payer:v('pc-p'),archive:[...document.querySelectorAll('input[name=pc-ar]:checked')].map(i=>i.value)};
- if(c.backup&&c.backup===c.approver)c.backup='';try{await BE.payCfgSave(c);S.modal=null;render();toast(L('حُفظت الإعدادات.','Settings saved.'))}catch(e){console.error(e);toast(saveErr(e))}}
+ if(c.backup&&c.backup===c.approver)c.backup='';if(!c.approver||!c.payer){toast(L('لازم تختار المعتمد ومنفّذ التحويل قبل الحفظ.','Choose the approver and the transfer officer before saving.'));return}try{await BE.payCfgSave(c);S.modal=null;render();toast(L('حُفظت الإعدادات.','Settings saved.'))}catch(e){console.error(e);toast(saveErr(e))}}
 
 /* --- actions --- */
 Object.assign(ACT,{
@@ -2656,7 +2656,7 @@ Object.assign(ACT,{
  'pay-edit':el=>{const r=PAY.reqs.find(x=>x.id===el.dataset.id);if(!r)return;if(BE.paySups)BE.paySups().then(s=>{PAY.sups=s}).catch(()=>{});S.modal={kind:'payn',id:r.id,d:Object.assign(JSON.parse(JSON.stringify(r)),{amount:String(r.amount),files:(r.files||[]).filter(f=>f.k!=='rcp').map(f=>Object.assign({},f)),saveSup:false}),newFiles:[],keepRcp:(r.files||[]).filter(f=>f.k==='rcp')};renderOv()},
  'pay-frm':el=>{payRead();const f=S.modal.d.files.find(f=>f.pid===el.dataset.pid);if(f)f.rm=true;payReRender()},
  'pay-fnrm':el=>{payRead();S.modal.newFiles.splice(+el.dataset.i,1);payReRender()},
- 'pay-cfg':()=>{S.modal={kind:'paycf',c:JSON.parse(JSON.stringify(pcfg()))};renderOv()},
+ 'pay-cfg':()=>{if(PAY.cfg===null||PAY.cfgErr){toast(L('الإعدادات لسا تتحمّل. انتظر ثواني وحاول مرة ثانية.','Settings are still loading. Try again in a few seconds.'));payWatch();return}S.modal={kind:'paycf',c:JSON.parse(JSON.stringify(PAY.cfg)),orig:JSON.parse(JSON.stringify(PAY.cfg))};renderOv()},
  'pay-copy':el=>{const v=el.dataset.v||'';try{navigator.clipboard.writeText(v).then(()=>toast(L('نُسخ.','Copied.')),()=>toast(v))}catch(e){toast(v)}},
  'pay-fview':async el=>{const r=PAY.reqs.find(x=>x.id===el.dataset.id),f=r&&(r.files||[]).find(f=>f.pid===el.dataset.pid);if(!f)return;const w=window.open('','_blank');try{const b=await payBlob(r,f),u=URL.createObjectURL(b);if(w)w.location=u;else await saveFile(f.name,b)}catch(e){console.error(e);if(w)w.close();toast(L('تعذّر فتح الملف.','Could not open the file.'))}},
  'pay-fdl':async el=>{const r=PAY.reqs.find(x=>x.id===el.dataset.id),f=r&&(r.files||[]).find(f=>f.pid===el.dataset.pid);if(!f)return;try{await saveFile(safeName(r.ref+' - '+payFk(f.k)+' - '+f.name),await payBlob(r,f))}catch(e){console.error(e);toast(L('تعذّر التنزيل.','Could not download.'))}},
@@ -2686,7 +2686,7 @@ document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&
 /* --- backends --- */
 function payFbBE(){const db=firebase.firestore(),C=db.collection('payreqs'),snap=q=>{const a=[];q.forEach(x=>a.push(Object.assign({id:x.id},x.data())));return a};
  return {
-  payCfgWatch(cb){return db.collection('config').doc('pay').onSnapshot(d=>cb(d.exists?d.data():{}),e=>{console.error(e);cb({})})},
+  payCfgWatch(cb){const go=()=>db.collection('config').doc('pay').onSnapshot(d=>{PAY.cfgErr='';cb(d.exists?d.data():{})},e=>{console.error(e);PAY.cfgErr=e.code||e.message||'error';if(PAY.cfg===null)PAY.cfg=null;renderApp();setTimeout(go,5000)});return go()},
   async payCfgSave(c){await db.collection('config').doc('pay').set(c)},
   payWatch(empKey,cb,err){return (empKey?C.where('emp','==',empKey):C).onSnapshot(q=>cb(snap(q)),err)},
   async payNextRef(){const y=new Date().getFullYear(),ref=db.collection('counters').doc('pay'+y);const n=await db.runTransaction(async t=>{const d=await t.get(ref),n=(d.exists?d.data().n:0)+1;t.set(ref,{n});return n});return 'PAY-'+y+'-'+String(n).padStart(4,'0')},
