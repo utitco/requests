@@ -757,7 +757,7 @@ html[lang=ar] .brand small,html[lang=ar] .rhead,html[lang=ar] .sec h3,html[lang=
 
 /* ---------- shell ---------- */
 .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;min-height:100dvh}
-.side{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:12px;background:var(--side);border-inline-end:1px solid var(--side-line);padding:16px 12px max(14px,env(safe-area-inset-bottom,0px));overflow:hidden}
+.sidenav{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:12px;background:var(--side);border-inline-end:1px solid var(--side-line);padding:16px 12px max(14px,env(safe-area-inset-bottom,0px));overflow:hidden}
 .s-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;border-bottom:1px solid var(--side-line)}
 .s-brand img{height:40px;width:auto}
 .s-brand b{display:block;font-size:14px;font-weight:600;line-height:1.35}.s-brand small{display:block;color:var(--ink-3);font-size:13px;line-height:1.3}
@@ -919,8 +919,8 @@ html[dir=rtl] .gs-bar i{--org:right}
 @media (max-width:900px){
  :root{--tabbar:calc(62px + env(safe-area-inset-bottom,0px))}
  .shell{grid-template-columns:minmax(0,1fr)}
- .side{position:fixed;inset-block:0;inset-inline-start:0;width:min(300px,86vw);z-index:40;transform:translateX(calc(var(--dir,1)*-105%));transition:transform .22s var(--ease);box-shadow:var(--shadow)}
- .nav-open .side{transform:none}
+ .sidenav{position:fixed;inset-block:0;inset-inline-start:0;width:min(300px,86vw);z-index:40;transform:translateX(calc(var(--dir,1)*-105%));transition:transform .22s var(--ease);box-shadow:var(--shadow)}
+ .nav-open .sidenav{transform:none}
  .s-scrim{display:block;position:fixed;inset:0;z-index:39;border:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .2s}
  .nav-open .s-scrim{opacity:1;pointer-events:auto}
  .bar{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));height:56px}
@@ -2388,7 +2388,7 @@ const ACT={
 };
 function doVerify(){const q=S.vq.trim().toUpperCase();const r=S.reqs.find(x=>x.ref===q);S.vres=q?(r?r.id:null):undefined;render()}
 /* ===== طلبات السداد (فواتير المشتريات) ===== */
-const PAYCO=[['utit','الشركة العالمية للتجارة والتقنية المعلوماتية','Universal Trading & Information Technology Co.'],['nahj','نهج التفوق للتطوير التجاري','Nahj Altafawoq Commercial Development'],['anwa','مؤسسة أنواع التقنية','Types of Technology Est.'],['kayan','الكيان المتميز','Distinguished Entity']];
+const PAYCO=[['utit','الشركة العالمية للتجارة والتقنية المعلوماتية','Universal Trading & Information Technology Co.'],['nahj','نهج التفوق للتطوير التجاري','Nahj Altafawoq Commercial Development'],['anwa','مؤسسة أنواع التقنية','Types of Technology Est.'],['kayan','الكيان المتميز','Distinguished Entity'],['hayat','خط الحياة','Khat Al-Hayat']];
 const PAYCUR=['SAR','USD','EUR','CNY','AED','GBP'];
 const PAYST={pending:['بانتظار الموافقة','Awaiting approval','warn'],approved:['موافق عليه · بانتظار التحويل','Approved · awaiting transfer','warn'],rejected:['مرفوض','Rejected','bad'],paid:['تم التحويل','Transferred','ok'],cancelled:['ملغى','Cancelled','mut']};
 const PAYINTL=[['supPost','الرمز البريدي للمورد','Supplier post code'],['supAddr','عنوان المورد','Supplier address'],['supCity','مدينة المورد','Supplier city'],['supName','اسم المورد','Supplier name'],['bankAddr','عنوان البنك','Bank address'],['bankCity','مدينة البنك','Bank city'],['bankName','اسم البنك','Bank name'],['swift','رمز السويفت (SWIFT)','SWIFT code'],['acct','الآيبان / رقم الحساب','IBAN / account number'],['country','الدولة','Country']];
@@ -2673,7 +2673,7 @@ function exToday(){const d=iso(now());attLoad(false,d,d);if(!ATT.key.endsWith('|
  const st=allEmps().filter(e=>attPinOf(e)&&e.active!==false).map(e=>[e,dayStat(e,d,pinsPunch(e,grp))]),c=k=>st.filter(x=>x[1].st===k);
  return {present:c('ok').length+c('extra').length,pres:c('ok').concat(c('extra')),late:c('late'),absent:c('absent'),leave:c('leave'),wait:c('wait').length,tot:st.length}}
 const pl=(n,one,many)=>n===1?one:many;
-const OXCO={utit:['العالمية','Universal'],nahj:['نهج التفوق','Nahj Altafawoq'],anwa:['أنواع التقنية','Anwa'],kayan:['الكيان المتميز','Al Kayan']};
+const OXCO={utit:['العالمية','Universal'],nahj:['نهج التفوق','Nahj Altafawoq'],anwa:['أنواع التقنية','Anwa'],kayan:['الكيان المتميز','Al Kayan'],hayat:['خط الحياة','Khat Al-Hayat']};
 const OXC=['#1F5A43','#5C9479','#A9C7B6','#D9E5DD','#7B8580'];
 function oxCount(v,dec){return `<span class="num" data-count="${v}" data-dec="${dec||0}">${fN(v,dec||0)}</span>`}
 function oxDonut(parts,tot){if(!tot)return '';let off=0;const C=2*Math.PI*42;return `<svg class="ox-donut" viewBox="0 0 100 100" role="img" aria-label="${L('التوزيع حسب الشركة','Split by company')}"><circle cx="50" cy="50" r="42" class="ox-dbg"/>${parts.map((p,i)=>{const len=p[1]/tot*C,el=`<circle cx="50" cy="50" r="42" stroke="${OXC[i%OXC.length]}" stroke-dasharray="${Math.max(0,len-1.2)} ${C}" stroke-dashoffset="${-off}" style="--i:${i}"/>`;off+=len;return el}).join('')}</svg>`}
@@ -2819,7 +2819,7 @@ function tabBar(tabs){const order=[];NAVG.forEach(g=>g[1].forEach(k=>{const t=ta
 function shellHTML(tabs,has,me,bal,noRoute,setup){const cur=tabs.find(t=>t[0]===S.tab)||tabs[0],ini=esc(nm(me).split(' ').map(w=>w.replace(/^(Al-|ال)/,'')[0]).slice(0,2).join(S.lang==='ar'?' ':'')),sub=TABSUB[cur[0]],ex=isExec();
  return `${S.as?`<div class="asbar" role="status"><span>${L('وضع التجربة: أنت تستخدم حساب','Test mode: you are using the account of')} <b>${esc(nm(emp(S.user)))}</b>. ${L('كل ما تفعله يُسجَّل باسمه مع علامة «من حساب مدير النظام».','Anything you do is recorded under their name, marked “from the system admin account”.')}</span><button class="btn sm" data-act="as-back">${L('رجوع لحسابي','Back to my account')}</button></div>`:''}
  <div class="shell${S.navOpen?' nav-open':''}">
- <aside class="side" aria-label="${L('القائمة','Menu')}">
+ <aside class="sidenav" aria-label="${L('القائمة','Menu')}">
   <div class="s-brand"><img src="${MARK}" alt="UTiTCo"><div><b>${L('الطلبات الداخلية','Internal requests')}</b><small>UTiTCo</small></div></div>
   <nav class="s-nav" role="tablist">${navGroups(tabs)}</nav>
   <div class="s-user">${has&&!ex?`<div class="s-bal"><div><span>${L('رصيد الإجازة','Leave balance')}</span><b><span class="num">${bal}</span> / <span class="num">${ANNUAL}</span> ${L('يوم','days')}</b></div><div class="meter"><i style="width:${Math.max(0,Math.min(ANNUAL,bal))/ANNUAL*100}%"></i></div></div>`:''}
@@ -2935,7 +2935,7 @@ function demoBuild(){
   if(st!=='pending'){const d=at+(3+Math.round(rnd()*20))*36e5;Object.assign(o,{status:st==='rejected'?'rejected':'approved',decBy:ap,decAt:d,decNote:st==='rejected'?L('المبلغ أعلى من عرض السعر المعتمد.','Higher than the approved quote.'):''});o.hist.push({a:st==='rejected'?'reject':'approve',by:ap,at:d,note:o.decNote})
    if(st==='paid'){const p=o.decAt+(4+Math.round(rnd()*30))*36e5;Object.assign(o,{status:'paid',paidBy:payer,paidAt:Math.min(p,t0-36e5),trDate:dt(p),trRef:'TR'+(52000+pn*13),trNote:''});o.hist.push({a:'paid',by:payer,at:o.paidAt,note:''})}}
   pay[id]=o};
- const COS=['utit','utit','nahj','anwa','kayan','utit','nahj'];
+ const COS=['utit','utit','nahj','anwa','kayan','utit','hayat','nahj'];
  for(let i=0;i<26;i++){const age=i<3?i*0.3:i<5?1+i*.5:Math.round(4+(i-5)*7.5+rnd()*5),st=i<3?'pending':i<5?'approved':i===9||i===17?'rejected':'paid';mp(people[(i*3)%people.length],COS[i%COS.length],SUP[i%SUP.length],SUP[i%SUP.length][1]==='intl'?Math.round(1500+rnd()*6000):Math.round((800+rnd()*24000)/50)*50,age,st)}
  /* attendance for the last 7 days, from the people who have a fingerprint number */
  const att={rows:{},dev:{DEMO:{name:L('جهاز تجريبي','Sample device'),allowed:true,last:t0}},users:{}},ac=Object.assign({},ATT_DEF,S.attCfg||{});
