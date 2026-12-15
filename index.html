@@ -3227,7 +3227,7 @@ function mailHTML(o){const C='#1F5A43',E=s=>esc(s==null?'':s);
  return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"></head><body style="margin:0;padding:0;background:#F4F4F1">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F4F1"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" style="max-width:560px;background:#FFFFFF;border:1px solid #E4E4DF;border-radius:10px;font-family:Tahoma,'Segoe UI',Arial,sans-serif">
-<tr><td style="padding:18px 26px;border-bottom:3px solid ${C};text-align:right"><span style="font-size:17px;font-weight:700;color:${C};font-family:Arial,sans-serif" dir="ltr">UTiTCo</span><span style="color:#6B716C;font-size:13px">&nbsp;·&nbsp;نظام الطلبات الداخلية</span></td></tr>
+<tr><td style="padding:16px 26px;border-bottom:3px solid ${C};text-align:right"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td valign="middle" style="padding-left:12px"><img src="cid:utit-logo" width="44" height="43" alt="UTiTCo" style="display:block;border:0;width:44px;height:auto"></td><td valign="middle" style="color:#1F5A43;font-size:15px;font-weight:700;font-family:Tahoma,Arial,sans-serif">نظام الطلبات الداخلية</td></tr></table></td></tr>
 <tr><td style="padding:24px 26px 8px;font-size:15px;line-height:1.9;color:#1C1F1D;text-align:right">
 ${o.hi?`<p style="margin:0 0 8px">${E(o.hi)}</p>`:''}
 ${o.title?`<p style="margin:0 0 14px;font-size:18px;font-weight:700;color:${C}">${E(o.title)}</p>`:''}
@@ -3237,11 +3237,14 @@ ${o.btn===false?'':`<p style="margin:0 0 20px"><a href="${SITE_URL}" style="disp
 </td></tr>
 <tr><td style="padding:14px 26px;border-top:1px solid #EEEEEA;color:#8A8F8A;font-size:12px;line-height:1.7;text-align:right">${o.foot!=null?o.foot:'رسالة آلية من نظام الطلبات الداخلية، لا تحتاج رد.'}</td></tr>
 </table></td></tr></table></body></html>`}
+let MLOGO=null;
+async function mailLogo(){if(MLOGO)return MLOGO;const im=new Image();im.src=LOGO;await im.decode();const w=176,h=Math.round(im.naturalHeight*w/im.naturalWidth),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#FFFFFF';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);MLOGO=c.toDataURL('image/png').split(',')[1];return MLOGO}
+const mailPrev=h=>String(h).replace(/cid:utit-logo/g,LOGO);
 async function mailSend(msgs,self){
  if(CFG.mock){window.__mails=(window.__mails||[]).concat(msgs.map(m=>Object.assign({self:!!self},m)));return {from:self?S.user:'(system)',results:msgs.map(m=>({to:m.to,ok:true}))}}
  const u=firebase.auth().currentUser;if(!u)throw new Error('signed out');
  const t=await u.getIdToken();
- const r=await fetch(MAIL_URL+'/send',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({msgs,self:!!self,name:self?mNm(S.user):undefined})});
+ const r=await fetch(MAIL_URL+'/send',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({msgs,self:!!self,name:self?mNm(S.user):undefined,inline:msgs.some(m=>m.html.includes('cid:utit-logo'))?[{cid:'utit-logo',type:'image/png',b64:await mailLogo()}]:undefined})});
  let j={};try{j=await r.json()}catch(e){}
  if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status,results:j.results});
  return j}
@@ -3275,26 +3278,48 @@ function mailWrap(){if(!BE||BE.__mail)return;BE.__mail=1;
 const INV_K='uti.inv.sent';
 const invSent=()=>{try{return JSON.parse(localStorage.getItem(INV_K)||'{}')}catch(e){return {}}};
 const invMark=ks=>{try{const m=invSent(),t=Date.now();ks.forEach(k=>m[k]=t);localStorage.setItem(INV_K,JSON.stringify(m))}catch(e){}};
-function invDefault(){const me=mNm(S.user);return {subj:'دعوة لاستخدام نظام الطلبات الداخلية',body:`السلام عليكم {الاسم الأول}،
-
-أطلقنا نظام الطلبات الداخلية للشركة، ومن خلاله تقدر:
-- ترفع طلبات الإجازة والسلف والخطابات والمشتريات وتتابعها خطوة بخطوة
-- ترفع طلبات سداد الفواتير
-- تتابع حضورك اليومي
-
-الدخول من الرابط: {الرابط}
-اضغط «الدخول بحساب Google» واختر بريد العمل: {البريد}
-
-لأي استفسار تواصل معي.
-
-تحياتي،
-${me}`}}
+function invDefault(){return {subj:'دعوة رسمية للانضمام إلى نظام الطلبات الداخلية',body:`يسعدنا إطلاق نظام الطلبات الداخلية، المنصة الرسمية المعتمدة لتقديم الطلبات الإدارية والمالية ومتابعتها إلكترونياً، بدلاً من النماذج الورقية والمراسلات المتفرقة. وقد تم تفعيل حسابك في النظام، ويمكنك البدء في استخدامه من اليوم.`}}
 function invFill(t,k){return String(t).replace(/\{الاسم الأول\}/g,mFirst(k)).replace(/\{الاسم\}/g,mNm(k)).replace(/\{البريد\}/g,k).replace(/\{الرابط\}/g,SITE_URL)}
-function invHTML(body,k){const lines=invFill(body,k).split(/\r?\n/),paras=[];let ul=null,buf=[];
- const lk=s=>esc(s).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" style="color:#1F5A43;font-weight:700" dir="ltr">${u}</a>`).replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g,'<span dir="ltr">$1</span>');
- const flush=()=>{if(buf.length){paras.push(buf.map(lk).join('<br>'));buf=[]}if(ul){paras.push({li:ul});ul=null}};
- lines.forEach(l=>{const t=l.trim();if(!t){flush();return}if(/^[-•*]\s+/.test(t)){if(buf.length){paras.push(buf.map(lk).join('<br>'));buf=[]}(ul=ul||[]).push(lk(t.replace(/^[-•*]\s+/,'')))}else{if(ul){paras.push({li:ul});ul=null}buf.push(t)}});flush();
- return mailHTML({paras,btn:'افتح النظام',foot:'أُرسلت هذه الدعوة من نظام الطلبات الداخلية لشركة UTiTCo.'})}
+function invHTML(body,k){const C='#1F5A43',A='#E07A5F',E=s=>esc(s==null?'':s),e=emp(k),me=emp(S.user),f=e.g==='f';
+ const sal=(f?'الأستاذة الفاضلة/ ':'الأستاذ الفاضل/ ')+mNm(k),site=SITE_URL.replace(/^https?:\/\//,'').replace(/\/$/,'');
+ const intro=invFill(body,k).split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p style="margin:0 0 14px">${E(p).replace(/\n/g,'<br>')}</p>`).join('');
+ const h3=t=>`<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 12px"><tr><td style="font-size:15px;font-weight:700;color:${C};padding-bottom:6px;border-bottom:2px solid ${A}">${t}</td></tr></table>`;
+ const feat=['تقديم طلبات الإجازة والسلف وخطابات التعريف والمشتريات والعهد والصيانة، ومتابعة كل طلب خطوة بخطوة حتى اعتماده.','رفع طلبات سداد الفواتير مع مرفقاتها، ومعرفة حالتها حتى إتمام التحويل.','متابعة سجل حضورك اليومي.','إشعار على بريدك الإلكتروني عند كل تحديث على طلباتك.'];
+ const steps=[`افتح النظام من الزر أدناه، أو من الرابط: <a href="${SITE_URL}" style="color:${C};font-weight:700;text-decoration:none" dir="ltr">${site}</a>`,`اضغط «الدخول بحساب Google»، واختر بريدك: <span dir="ltr" style="font-weight:700">${E(k)}</span>`,'من الصفحة الرئيسية اضغط «طلب جديد» لتقديم أول طلب.'];
+ const tdc='font-family:Tahoma,\'Segoe UI\',Arial,sans-serif';
+ return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${E(invFill(S.inv?S.inv.subj:'',k))}</title></head>
+<body style="margin:0;padding:0;background:#EEF1EE">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF1EE"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" style="max-width:600px;background:#FFFFFF;border:1px solid #DCE3DE;border-radius:12px;overflow:hidden;${tdc}">
+<tr><td align="center" style="padding:28px 24px 22px;background:#FFFFFF"><img src="cid:utit-logo" width="88" height="85" alt="UTiTCo" style="display:block;border:0;width:88px;height:auto"></td></tr>
+<tr><td style="background:${C};padding:28px 36px;text-align:right;${tdc}">
+ <div style="font-size:13px;color:#BFD8CB;margin:0 0 6px">دعوة رسمية</div>
+ <div style="font-size:23px;line-height:1.5;font-weight:700;color:#FFFFFF;margin:0">دعوة للانضمام إلى نظام الطلبات الداخلية</div>
+ <div style="font-size:13px;color:#BFD8CB;margin:6px 0 0;font-family:Arial,sans-serif" dir="ltr" align="right">UTiTCo Internal Requests System</div>
+</td></tr>
+<tr><td style="height:4px;line-height:4px;font-size:0;background:${A}">&nbsp;</td></tr>
+<tr><td style="padding:32px 36px 8px;font-size:15px;line-height:1.95;color:#2B302D;text-align:right;${tdc}">
+ <p style="margin:0 0 4px;font-size:16px;font-weight:700;color:#1C1F1D">${E(sal)}</p>
+ <p style="margin:0 0 16px;color:#5C635E">السلام عليكم ورحمة الله وبركاته،</p>
+ ${intro}
+ ${h3('ماذا يتيح لك النظام؟')}
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${feat.map(x=>`<tr><td width="22" valign="top" style="padding:10px 0 0"><div style="width:8px;height:8px;border-radius:4px;background:${C}"></div></td><td style="padding:2px 0 8px;font-size:14.5px;line-height:1.85;color:#2B302D;${tdc}">${x}</td></tr>`).join('')}</table>
+ ${h3('خطوات الدخول')}
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${steps.map((x,i)=>`<tr><td width="44" valign="top" style="padding:2px 0 14px"><div style="width:30px;height:30px;border-radius:15px;background:${C};color:#FFFFFF;font-weight:700;font-size:14px;line-height:30px;text-align:center;font-family:Arial,sans-serif">${i+1}</div></td><td valign="top" style="padding:4px 0 14px;font-size:14.5px;line-height:1.85;color:#2B302D;${tdc}">${x}</td></tr>`).join('')}</table>
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 26px;background:#F4F7F5;border:1px solid #DCE6DF;border-radius:10px"><tr><td style="padding:16px 20px;${tdc}">
+  <div style="font-size:13px;color:#6B726D;margin:0 0 8px;font-weight:700">بيانات دخولك</div>
+  <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;line-height:1.9;color:#1C1F1D">
+   <tr><td style="color:#6B726D;padding-left:14px;${tdc}">البريد الإلكتروني</td><td dir="ltr" style="font-weight:700;font-family:Arial,sans-serif">${E(k)}</td></tr>
+   <tr><td style="color:#6B726D;padding-left:14px;${tdc}">طريقة الدخول</td><td style="font-weight:700;${tdc}">حساب Google الخاص بالشركة</td></tr>
+  </table></td></tr></table>
+ <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 30px"><tr><td align="center" style="background:${C};border-radius:8px"><a href="${SITE_URL}" style="display:inline-block;padding:14px 40px;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:16px;${tdc}">الدخول إلى النظام</a></td></tr></table>
+ <p style="margin:0 0 18px;font-size:14px;color:#5C635E">لأي استفسار أو مساعدة في الدخول، يسعدنا تواصلك معنا عبر واتساب <span dir="ltr" style="font-weight:700;color:#1C1F1D">0549242289</span> أو بالرد على هذه الرسالة.</p>
+ <p style="margin:0 0 2px;color:#5C635E">وتفضلوا بقبول فائق الاحترام والتقدير،</p>
+ <p style="margin:0;font-weight:700;color:#1C1F1D">${E(mNm(S.user))}</p>
+ <p style="margin:0 0 28px;font-size:13.5px;color:#6B726D">${E([ttl(me,'ar'),dpt(me,'ar')].filter(x=>x&&x!=='—').join(' · ')||'مدير النظام')}</p>
+</td></tr>
+<tr><td style="padding:18px 36px;background:#F7F8F6;border-top:1px solid #E4E8E5;font-size:12px;line-height:1.8;color:#8A918C;text-align:right;${tdc}">${E(coFull('ar'))}<br>هذه الدعوة شخصية وموجّهة إلى <span dir="ltr">${E(k)}</span></td></tr>
+</table></td></tr></table></body></html>`}
 function invRecips(){return Object.values(S.emps).filter(e=>e.active!==false&&mailOK(e.key)).sort((a,b)=>mNm(a.key).localeCompare(mNm(b.key),'ar'))}
 function mailBox(){const I=S.inv=S.inv||Object.assign({sel:null,step:'',done:null,err:'',prev:false},invDefault()),rs=invRecips(),sent=invSent();
  if(!I.sel)I.sel=new Set(rs.map(e=>e.key).filter(k=>!sent[k]&&k!==S.user));
@@ -3311,15 +3336,16 @@ function mailBox(){const I=S.inv=S.inv||Object.assign({sel:null,step:'',done:nul
   <p>${L('اكتب الدعوة مرة وحدة، وتوصل لكل موظف باسمه من بريدك','Write the invitation once; each employee gets it by name from your mailbox')} <bdi class="num">${esc(S.user)}</bdi>.</p>
   <div class="tl-form inv">
    <label class="tl-w">${L('العنوان','Subject')}<input type="text" id="inv-subj" value="${esc(I.subj)}" maxlength="150"${busy?' disabled':''}></label>
-   <label class="tl-w">${L('نص الرسالة','Message')}<textarea id="inv-body" rows="14"${busy?' disabled':''}>${esc(I.body)}</textarea></label>
-   <p class="note">${L('يتبدّل تلقائياً لكل موظف:','Filled in for each person:')} <code>{الاسم}</code> <code>{الاسم الأول}</code> <code>{البريد}</code> <code>{الرابط}</code> · ${L('السطر اللي يبدأ بـ - يصير نقطة.','Lines starting with - become bullets.')}</p>
+   <label class="tl-w">${L('الفقرة الافتتاحية','Opening paragraph')}<textarea id="inv-body" rows="5"${busy?' disabled':''}>${esc(I.body)}</textarea></label>
+   <p class="note">${L('باقي الدعوة جاهز بتصميم رسمي: الشعار، اسم الموظف مع اللقب، مزايا النظام، خطوات الدخول، بيانات دخوله، وتوقيعك. تقدر تستخدم','The rest is laid out formally: logo, name and title, features, sign-in steps, their details and your signature. You can use')} <code>{الاسم}</code> <code>{الاسم الأول}</code>.</p>
+   ${S.inv.testMsg?`<p class="${S.inv.testOk?'tl-ok':'err'}">${esc(S.inv.testMsg)}</p>`:''}
    <div class="inv-hd"><b>${L('المستلمون','Recipients')} (<span class="num">${n}</span> ${L('من','of')} <span class="num">${rs.length}</span>)</b>
     <span class="tl-row"><button class="lnk" type="button" data-act="inv-all">${L('الكل','All')}</button><button class="lnk" type="button" data-act="inv-new">${L('اللي ما وصلتهم دعوة','Not invited yet')}</button><button class="lnk" type="button" data-act="inv-none">${L('لا أحد','None')}</button></span></div>
    <div class="inv-list">${rs.map(e=>`<label><input type="checkbox" data-inv="${esc(e.key)}"${I.sel.has(e.key)?' checked':''}${busy?' disabled':''}><span>${esc(mNm(e.key))}</span><bdi class="num">${esc(e.key)}</bdi>${sent[e.key]?`<small class="inv-ok">${L('أُرسلت','Sent')} ${esc(iso(sent[e.key]))}</small>`:''}${I.done&&I.done[e.key]===false?`<small class="err">${L('فشل','Failed')}</small>`:''}</label>`).join('')||`<p class="note">${L('لا يوجد موظفون بإيميل الشركة.','No employees with a company email.')}</p>`}</div>
-   ${I.prev?`<div class="inv-prev"><div class="inv-ph"><span>${L('معاينة لـ','Preview for')} ${esc(mNm(first))}</span><b>${esc(invFill(I.subj,first))}</b></div><div class="inv-pb" dir="rtl">${(h=>h.slice(h.indexOf('>',h.indexOf('<body'))+1,h.lastIndexOf('</body>')))(invHTML(I.body,first))}</div></div>`:''}
+   ${I.prev?`<div class="inv-prev"><div class="inv-ph"><span>${L('معاينة لـ','Preview for')} ${esc(mNm(first))}</span><b>${esc(invFill(I.subj,first))}</b></div><div class="inv-pb" dir="rtl">${mailPrev((h=>h.slice(h.indexOf('>',h.indexOf('<body'))+1,h.lastIndexOf('</body>')))(invHTML(I.body,first)))}</div></div>`:''}
    ${I.err?`<p class="err">${esc(I.err)}</p>`:''}${I.msg?`<p class="${busy?'note ld':'tl-ok'}">${esc(I.msg)}</p>`:''}
    ${I.step==='confirm'?`<div class="inv-cf"><p>${L(`بترسل <b class="num">${n}</b> رسالة من بريدك ${esc(S.user)}، كل وحدة باسم صاحبها. متأكد؟`,`This sends <b class="num">${n}</b> emails from ${esc(S.user)}, one per person. Go ahead?`)}</p><div class="tl-row"><button class="btn" type="button" data-act="inv-cancel">${L('إلغاء','Cancel')}</button><button class="btn pri" type="button" data-act="inv-go">${L('نعم، أرسل','Yes, send')}</button></div></div>`
-   :`<div class="tl-row"><button class="btn" type="button" data-act="inv-prev">${I.prev?L('إخفاء المعاينة','Hide preview'):L('معاينة','Preview')}</button><button class="btn pri" type="button" data-act="inv-ask"${!n||busy||!(H==='on'||CFG.mock)?' disabled':''}>${L('إرسال الدعوات','Send invitations')} · <span class="num">${n}</span></button></div>`}
+   :`<div class="tl-row"><button class="btn" type="button" data-act="inv-self"${!(H==='on'||CFG.mock)?' disabled':''}>${L('أرسل نسخة تجريبية لي','Send a test to me')}</button><button class="btn" type="button" data-act="inv-prev">${I.prev?L('إخفاء المعاينة','Hide preview'):L('معاينة','Preview')}</button><button class="btn pri" type="button" data-act="inv-ask"${!n||busy||!(H==='on'||CFG.mock)?' disabled':''}>${L('إرسال الدعوات','Send invitations')} · <span class="num">${n}</span></button></div>`}
   </div></div></div></section>`}
 async function invGo(){const I=S.inv,rs=invRecips().map(e=>e.key).filter(k=>I.sel.has(k));I.step='sending';I.err='';I.done={};let ok=0,bad=0;
  const msgs=rs.map(k=>({to:k,subject:invFill(I.subj,k),html:invHTML(I.body,k)}));
@@ -3338,6 +3364,9 @@ Object.assign(ACT,{
  'inv-ask':()=>{if(!S.inv.subj.trim()||!S.inv.body.trim()){S.inv.err=L('اكتب العنوان والنص.','Write a subject and message.');renderApp();return}S.inv.err='';S.inv.step='confirm';renderApp()},
  'inv-cancel':()=>{S.inv.step='';renderApp()},
  'inv-go':()=>invGo(),
+ 'inv-self':async()=>{const I=S.inv;I.testOk=true;I.testMsg=L('جارٍ الإرسال…','Sending…');renderApp();
+  try{const j=await mailSend([{to:S.user,subject:invFill(I.subj,S.user),html:invHTML(I.body,S.user)}],true);const r=j.results&&j.results[0];I.testOk=!!(r&&r.ok);I.testMsg=I.testOk?L('أُرسلت نسخة تجريبية لبريدك. شيّك عليها.','A test copy was sent to your inbox.'):L('لم تُرسل: ','Not sent: ')+((r&&r.error)||'')}
+  catch(e){I.testOk=false;I.testMsg=L('لم تُرسل: ','Not sent: ')+e.message}renderApp()},
  'mail-test':async()=>{const I=S.inv;I.test={ok:true,msg:L('جارٍ الإرسال…','Sending…')};renderApp();
   try{const j=await mailSend([{to:S.user,subject:'رسالة تجريبية من نظام الطلبات',html:mailHTML({hi:'مرحباً '+mFirst(S.user)+'،',title:'الإيميل شغّال',paras:['هذي رسالة تجريبية. إذا وصلتك، فإشعارات النظام تُرسل بشكل صحيح.'],rows:[['أُرسلت في',new Date().toLocaleString('ar-SA-u-ca-gregory-nu-latn')]]})}]);
    const r=j.results&&j.results[0];I.test=r&&r.ok?{ok:true,msg:L('أُرسلت. شيّك بريدك ','Sent. Check your inbox ')+(j.from?'('+L('من ','from ')+j.from+')':'')}:{ok:false,msg:L('لم تُرسل: ','Not sent: ')+((r&&r.error)||'')}}
