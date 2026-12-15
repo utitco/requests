@@ -1071,6 +1071,10 @@ html[dir=ltr] #demo-badge{padding:8px 8px 8px 14px}html[dir=rtl] #demo-badge{pad
 .ml-log td.num{white-space:nowrap;color:var(--ink-3)}
 .ml-log tr.bad td{background:color-mix(in srgb,var(--bad) 5%,transparent)}
 .ml-ok{color:var(--ok);font-weight:600}.ml-bad{color:var(--bad);font-weight:600}
+
+.ml-st.paused{color:#9A6700;border-color:color-mix(in srgb,#9A6700 40%,transparent);background:color-mix(in srgb,#E9B949 18%,transparent)}
+.ml-pause{margin:10px 0 0!important;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,#E9B949 16%,transparent);color:var(--ink)!important;font-size:14px}
+.ml-off{color:#9A6700;font-weight:600}.ml-log tr.off td{background:color-mix(in srgb,#E9B949 8%,transparent)}
 </style>
 </head>
 <body>
@@ -3225,7 +3229,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* ===== Email: notifications + invitations (via the utit-mail worker → Gmail SMTP) ===== */
 const MAIL_URL=String((window.UTI_CONFIG||{}).mailUrl||'https://utit-mail.hamad-d85.workers.dev').replace(/\/$/,'');
 const SITE_URL='https://utitco.github.io/requests/';
-const MAIL={health:null,auth:null};
+const MAIL={health:null,auth:null,off:false,offBy:'',offAt:0,watch:false,warned:false};
+function mailWatch(){if(MAIL.watch)return;
+ if(CFG.mock){MAIL.watch=true;try{const o=JSON.parse(localStorage.getItem('uti.mail.off')||'null');if(o){MAIL.off=!!o.off;MAIL.offBy=o.by||'';MAIL.offAt=o.at||0}}catch(e){}return}
+ if(!(window.firebase&&firebase.auth().currentUser&&S.user))return;MAIL.watch=true;
+ firebase.firestore().collection('config').doc('mail').onSnapshot(d=>{const x=d.exists?d.data():{};MAIL.off=x.off===true;MAIL.offBy=x.by||'';MAIL.offAt=x.at||0;
+  if(MAIL.off&&!MAIL.warned&&realOwner()&&!S.as){MAIL.warned=true;toast(L('تنبيه: إرسال الإيميل موقوف مؤقتاً. لتفعيله: الإعدادات ← إشعارات الإيميل.','Note: email sending is paused. Turn it back on in Settings.'))}
+  if(S.tab==='settings')renderApp()},()=>{MAIL.watch=false})}
+setInterval(()=>{try{mailWatch()}catch(e){}},3000);
+async function mailSetOff(off){const d={off,by:S.realUser||S.user,at:Date.now()};
+ try{if(CFG.mock){localStorage.setItem('uti.mail.off',JSON.stringify(d));Object.assign(MAIL,{off,offBy:d.by,offAt:d.at})}else await BE.saveConfig('mail',d);
+  logA(off?'إيقاف إرسال الإيميل مؤقتاً':'تفعيل إرسال الإيميل','');toast(off?L('أُوقف إرسال الإيميل. تقدر تجرّب براحتك.','Email sending paused.'):L('رجع إرسال الإيميل.','Email sending is back on.'))}
+ catch(e){console.error(e);toast(saveErr(e))}renderApp()}
 async function mailCheck(){if(CFG.mock||MAIL.auth==='…')return;MAIL.auth='…';try{const u=firebase.auth().currentUser;if(!u)throw new Error('signed out');const t=await u.getIdToken();
  const j=await fetch(MAIL_URL+'/check',{method:'POST',headers:{Authorization:'Bearer '+t}}).then(r=>r.json());MAIL.auth=j.ok?'ok':(j.error&&/not configured/.test(j.error)?'':'fail');MAIL.authErr=j.error||''}
  catch(e){MAIL.auth='';MAIL.authErr=e.message}
@@ -3263,23 +3278,23 @@ async function mailSend(msgs,self){
  let j={};try{j=await r.json()}catch(e){}
  if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status,results:j.results});
  return j}
-function notify(to,subject,o){try{if(S.as||!mailOK(to)||to===S.user)return;
+function notify(to,subject,o){try{if(S.as||!mailOK(to)||to===S.user)return;if(MAIL.off){mLog(to,subject,null,'');return}
   mailSend([{to,subject,html:mailHTML(Object.assign({hi:'مرحباً '+mFirst(to)+'،'},o))}]).then(j=>{const r=(j.results||[])[0]||{};mLog(to,subject,!!r.ok,r.error)}).catch(e=>{console.warn('[mail]',e.message);mLog(to,subject,false,e.message)})}catch(e){console.warn('[mail]',e)}}
-function mLog(to,subject,ok,err){try{logA(ok?'إيميل أُرسل':'إيميل فشل',(to+' | '+subject+(ok?'':' | '+String(err||'').replace(/\s+/g,' ').slice(0,70))).slice(0,200))}catch(e){}}
+function mLog(to,subject,ok,err){try{logA(ok===null?'إيميل موقوف':ok?'إيميل أُرسل':'إيميل فشل',(to+' | '+subject+(ok===false?' | '+String(err||'').replace(/\s+/g,' ').slice(0,70):'')).slice(0,200))}catch(e){}}
 const MLOG={rows:null,busy:false,err:''};
 async function mLogLoad(){if(MLOG.busy)return;MLOG.busy=true;MLOG.err='';renderApp();
  try{if(CFG.mock){MLOG.rows=(window.__mails||[]).slice().reverse().map(m=>({t:Date.now(),by:S.user,ok:true,to:m.to,sub:m.subject,err:''}))}
   else{const q=await firebase.firestore().collection('audit').orderBy('at','desc').limit(600).get();
-   MLOG.rows=q.docs.map(d=>d.data()).filter(x=>x.a==='إيميل أُرسل'||x.a==='إيميل فشل').slice(0,150).map(x=>{const p=String(x.k||'').split(' | ');return {t:x.t||(x.at&&x.at.toMillis?x.at.toMillis():0),by:x.by,ok:x.a==='إيميل أُرسل',to:p[0]||'',sub:p[1]||'',err:p.slice(2).join(' | ')}})}}
+   MLOG.rows=q.docs.map(d=>d.data()).filter(x=>x.a==='إيميل أُرسل'||x.a==='إيميل فشل'||x.a==='إيميل موقوف').slice(0,150).map(x=>{const p=String(x.k||'').split(' | ');return {t:x.t||(x.at&&x.at.toMillis?x.at.toMillis():0),by:x.by,ok:x.a==='إيميل أُرسل'?true:x.a==='إيميل موقوف'?null:false,to:p[0]||'',sub:p[1]||'',err:p.slice(2).join(' | ')}})}}
  catch(e){MLOG.err=e.message}MLOG.busy=false;renderApp()}
 function mLogBox(){const R=MLOG.rows,fmt=t=>t?new Date(t).toLocaleString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
  if(R===null&&!MLOG.busy)setTimeout(mLogLoad,0);
- const nOk=R?R.filter(r=>r.ok).length:0,nBad=R?R.length-nOk:0;
+ const nOk=R?R.filter(r=>r.ok===true).length:0,nBad=R?R.filter(r=>r.ok===false).length:0,nOff=R?R.filter(r=>r.ok===null).length:0;
  return `<div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><div class="tl-b"><h3>${L('سجل الإرسال','Send log')}</h3>
  <p>${L('كل إيميل أرسله النظام: لمين، وعن أي طلب، ونجح ولا لا. يُحدَّث من «تحديث».','Every email the system sent: to whom, about what, and whether it went through.')}</p>
- ${R?`<p class="note">${L(`آخر ${R.length} رسالة: <b class="num">${nOk}</b> وصلت، <b class="num">${nBad}</b> فشلت`,`Last ${R.length}: <b class="num">${nOk}</b> sent, <b class="num">${nBad}</b> failed`)}</p>`:''}
+ ${R?`<p class="note">${L(`آخر ${R.length} رسالة: <b class="num">${nOk}</b> وصلت، <b class="num">${nBad}</b> فشلت${nOff?`، <b class="num">${nOff}</b> ما انرسلت لأن الإرسال كان موقوف`:''}`,`Last ${R.length}: <b class="num">${nOk}</b> sent, <b class="num">${nBad}</b> failed`)}</p>`:''}
  ${MLOG.err?`<p class="err">${esc(MLOG.err)}</p>`:''}
- <div class="ml-log">${R&&R.length?`<table><thead><tr><th>${L('الوقت','Time')}</th><th>${L('إلى','To')}</th><th>${L('الموضوع','Subject')}</th><th>${L('الحالة','Status')}</th></tr></thead><tbody>${R.map(r=>`<tr class="${r.ok?'':'bad'}"><td class="num">${esc(fmt(r.t))}</td><td><b>${esc(S.emps[r.to]?mNm(r.to):r.to)}</b><small>${esc(r.to)}</small></td><td>${esc(r.sub)}</td><td>${r.ok?`<span class="ml-ok">${L('وصل','Sent')}</span>`:`<span class="ml-bad" title="${esc(r.err)}">${L('فشل','Failed')}</span>${r.err?`<small>${esc(/535|auth/i.test(r.err)?L('Google رفض كلمة مرور التطبيق','Google rejected the app password'):r.err)}</small>`:''}`}</td></tr>`).join('')}</tbody></table>`:MLOG.busy?`<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`:`<p class="note">${L('ما فيه رسائل مسجّلة بعد.','No emails logged yet.')}</p>`}</div></div>
+ <div class="ml-log">${R&&R.length?`<table><thead><tr><th>${L('الوقت','Time')}</th><th>${L('إلى','To')}</th><th>${L('الموضوع','Subject')}</th><th>${L('الحالة','Status')}</th></tr></thead><tbody>${R.map(r=>`<tr class="${r.ok===false?'bad':r.ok===null?'off':''}"><td class="num">${esc(fmt(r.t))}</td><td><b>${esc(S.emps[r.to]?mNm(r.to):r.to)}</b><small>${esc(r.to)}</small></td><td>${esc(r.sub)}</td><td>${r.ok===null?`<span class="ml-off">${L('موقوف','Paused')}</span><small>${L('ما انرسل، الإرسال كان موقوف','Not sent: sending was paused')}</small>`:r.ok?`<span class="ml-ok">${L('وصل','Sent')}</span>`:`<span class="ml-bad" title="${esc(r.err)}">${L('فشل','Failed')}</span>${r.err?`<small>${esc(/535|auth/i.test(r.err)?L('Google رفض كلمة مرور التطبيق','Google rejected the app password'):r.err)}</small>`:''}`}</td></tr>`).join('')}</tbody></table>`:MLOG.busy?`<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`:`<p class="note">${L('ما فيه رسائل مسجّلة بعد.','No emails logged yet.')}</p>`}</div></div>
  <button class="btn" type="button" data-act="mlog-r"${MLOG.busy?' disabled':''}>${L('تحديث','Refresh')}</button></div>`}
 /* --- notification messages --- */
 const mType=r=>TYPES[r.type]?TYPES[r.type].ar:'طلب';
@@ -3350,13 +3365,15 @@ function mailBox(){const I=S.inv=S.inv||Object.assign({sel:null,step:'',done:nul
  if(!I.sel)I.sel=new Set(rs.map(e=>e.key).filter(k=>!sent[k]&&k!==S.user));
  const n=[...I.sel].filter(k=>rs.some(e=>e.key===k)).length,H=MAIL.health,busy=I.step==='sending',P=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
  if(H===null&&!CFG.mock){MAIL.health='…';fetch(MAIL_URL+'/health').then(r=>r.json()).then(j=>{MAIL.health=j.configured?'on':'off';renderApp()}).catch(()=>{MAIL.health='down';renderApp()})}
- const hs=CFG.mock?['on',L('وضع تجريبي: الرسائل لا تُرسل فعلاً','Preview mode: nothing is actually sent')]:H==='on'&&MAIL.auth==='fail'?['bad',L('متوقف: Google رفض كلمة مرور التطبيق. أنشئ كلمة جديدة من myaccount.google.com/apppasswords وحدّث SMTP_PASS في Cloudflare (utit-mail)','Stopped: Google rejected the app password. Create a new one and update SMTP_PASS in Cloudflare (utit-mail)')]:H==='on'?['on',L('مفعّل · الإشعارات تُرسل تلقائياً','On · notifications are sent automatically')]:H==='off'?['off',L('ينتظر «كلمة مرور التطبيق» من حساب Google (الخطوات في دليل التسليم، القسم 22)','Waiting for a Google app password (steps: handover guide, section 22)')]:H==='down'?['off',L('خدمة الإرسال غير منشورة بعد','The mail service is not deployed yet')]:['',L('جارٍ الفحص…','Checking…')];
+ const hs=MAIL.off?['paused',L('موقوف مؤقتاً','Paused')+(MAIL.offAt?' · '+L('منذ ','since ')+new Date(MAIL.offAt).toLocaleString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')]:CFG.mock?['on',L('وضع تجريبي: الرسائل لا تُرسل فعلاً','Preview mode: nothing is actually sent')]:H==='on'&&MAIL.auth==='fail'?['bad',L('متوقف: Google رفض كلمة مرور التطبيق. أنشئ كلمة جديدة من myaccount.google.com/apppasswords وحدّث SMTP_PASS في Cloudflare (utit-mail)','Stopped: Google rejected the app password. Create a new one and update SMTP_PASS in Cloudflare (utit-mail)')]:H==='on'?['on',L('مفعّل · الإشعارات تُرسل تلقائياً','On · notifications are sent automatically')]:H==='off'?['off',L('ينتظر «كلمة مرور التطبيق» من حساب Google (الخطوات في دليل التسليم، القسم 22)','Waiting for a Google app password (steps: handover guide, section 22)')]:H==='down'?['off',L('خدمة الإرسال غير منشورة بعد','The mail service is not deployed yet')]:['',L('جارٍ الفحص…','Checking…')];
  const first=[...I.sel][0]||(rs[0]||{}).key||S.user;
  return `<section class="tl">
  <div class="tl-card"><div class="tl-ic">${P('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>')}</div><div class="tl-b"><h3>${L('إشعارات الإيميل','Email notifications')} <span class="ml-st ${hs[0]}">${esc(hs[1])}</span></h3>
   <p>${L('توصل تلقائياً: للمعتمد لما يوصله طلب جديد، وللموظف لما يُعتمد طلبه أو يُرفض أو يتحوّل مبلغه، وللمالية لما يُعتمد طلب سداد وينتظر التحويل.','Sent automatically: to the approver when a request arrives, to the employee when it is approved, rejected or paid, and to finance when a payment request is approved.')}</p>
-  ${I.test?`<p class="${I.test.ok?'tl-ok':'err'}">${esc(I.test.msg)}</p>`:''}</div>
-  <button class="btn" type="button" data-act="mail-test"${H==='on'||CFG.mock?'':' disabled'}>${L('أرسل إيميل تجريبي لي','Send me a test email')}</button></div>
+  ${MAIL.off?`<p class="ml-pause">${L('الإرسال التلقائي موقوف: الطلبات تمشي عادي، لكن ما يطلع أي إشعار إيميل لأحد. تقدر تجرّب براحتك. الدعوات وزر التجربة يشتغلون لأنك تضغطهم بنفسك.','Automatic emails are paused: requests work as normal but no notification goes out. Invitations and the test button still work because you press them yourself.')}</p>`:''}
+  ${I.test?`<p class="${I.test.ok?'tl-ok':'err'}">${esc(I.test.msg)}</p>`:''}
+  <div class="tl-row" style="margin-top:12px">${MAIL.off?`<button class="btn pri" type="button" data-act="mail-on">${L('تفعيل الإرسال','Turn sending on')}</button>`:`<button class="btn" type="button" data-act="mail-off">${L('إيقاف الإرسال مؤقتاً','Pause sending')}</button>`}
+  <button class="btn" type="button" data-act="mail-test"${H==='on'||CFG.mock?'':' disabled'}>${L('أرسل إيميل تجريبي لي','Send me a test email')}</button></div></div></div>
  <div class="tl-card"><div class="tl-ic">${P('<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>')}</div><div class="tl-b"><h3>${L('دعوة الموظفين بالإيميل','Invite employees by email')}</h3>
   <p>${L('اكتب الدعوة مرة وحدة، وتوصل لكل موظف باسمه من بريدك','Write the invitation once; each employee gets it by name from your mailbox')} <bdi class="num">${esc(S.user)}</bdi>.</p>
   <div class="tl-form inv">
@@ -3389,6 +3406,8 @@ Object.assign(ACT,{
  'inv-ask':()=>{if(!S.inv.subj.trim()||!S.inv.body.trim()){S.inv.err=L('اكتب العنوان والنص.','Write a subject and message.');renderApp();return}S.inv.err='';S.inv.step='confirm';renderApp()},
  'inv-cancel':()=>{S.inv.step='';renderApp()},
  'inv-go':()=>invGo(),
+ 'mail-off':()=>mailSetOff(true),
+ 'mail-on':()=>mailSetOff(false),
  'mlog-r':()=>mLogLoad(),
  'inv-self':async()=>{const I=S.inv;I.testOk=true;I.testMsg=L('جارٍ الإرسال…','Sending…');renderApp();
   try{const j=await mailSend([{to:S.user,subject:invFill(I.subj,S.user),html:invHTML(I.body,S.user),text:invText(I.body,S.user)}],true);const r=j.results&&j.results[0];I.testOk=!!(r&&r.ok);I.testMsg=I.testOk?L('أُرسلت نسخة تجريبية لبريدك. شيّك عليها.','A test copy was sent to your inbox.'):L('لم تُرسل: ','Not sent: ')+((r&&r.error)||'')}
