@@ -1062,6 +1062,15 @@ html[dir=ltr] #demo-badge{padding:8px 8px 8px 14px}html[dir=rtl] #demo-badge{pad
 .inv-pb{background:#F4F4F1;color:#1C1F1D;max-height:640px;overflow:auto}.inv-pb a{pointer-events:none}
 .inv-cf{border:1px solid var(--brand);background:var(--brand-soft);border-radius:8px;padding:12px 14px}.inv-cf p{margin:0 0 10px}
 .tl .inv-pb li{display:list-item;padding:0;gap:0;position:static;grid-template-columns:none}.tl .inv-pb li::before,.tl .inv-pb li::after{display:none;content:none}
+
+.ml-log{max-height:420px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:8px}
+.ml-log table{width:100%;border-collapse:collapse;font-size:13.5px}
+.ml-log th{position:sticky;top:0;background:var(--bg);text-align:start;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);color:var(--ink-3)}
+.ml-log td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.ml-log td small{display:block;color:var(--ink-3);font-size:12px}
+.ml-log td.num{white-space:nowrap;color:var(--ink-3)}
+.ml-log tr.bad td{background:color-mix(in srgb,var(--bad) 5%,transparent)}
+.ml-ok{color:var(--ok);font-weight:600}.ml-bad{color:var(--bad);font-weight:600}
 </style>
 </head>
 <body>
@@ -3255,7 +3264,23 @@ async function mailSend(msgs,self){
  if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status,results:j.results});
  return j}
 function notify(to,subject,o){try{if(S.as||!mailOK(to)||to===S.user)return;
-  mailSend([{to,subject,html:mailHTML(Object.assign({hi:'مرحباً '+mFirst(to)+'،'},o))}]).catch(e=>console.warn('[mail]',e.message))}catch(e){console.warn('[mail]',e)}}
+  mailSend([{to,subject,html:mailHTML(Object.assign({hi:'مرحباً '+mFirst(to)+'،'},o))}]).then(j=>{const r=(j.results||[])[0]||{};mLog(to,subject,!!r.ok,r.error)}).catch(e=>{console.warn('[mail]',e.message);mLog(to,subject,false,e.message)})}catch(e){console.warn('[mail]',e)}}
+function mLog(to,subject,ok,err){try{logA(ok?'إيميل أُرسل':'إيميل فشل',(to+' | '+subject+(ok?'':' | '+String(err||'').replace(/\s+/g,' ').slice(0,70))).slice(0,200))}catch(e){}}
+const MLOG={rows:null,busy:false,err:''};
+async function mLogLoad(){if(MLOG.busy)return;MLOG.busy=true;MLOG.err='';renderApp();
+ try{if(CFG.mock){MLOG.rows=(window.__mails||[]).slice().reverse().map(m=>({t:Date.now(),by:S.user,ok:true,to:m.to,sub:m.subject,err:''}))}
+  else{const q=await firebase.firestore().collection('audit').orderBy('at','desc').limit(600).get();
+   MLOG.rows=q.docs.map(d=>d.data()).filter(x=>x.a==='إيميل أُرسل'||x.a==='إيميل فشل').slice(0,150).map(x=>{const p=String(x.k||'').split(' | ');return {t:x.t||(x.at&&x.at.toMillis?x.at.toMillis():0),by:x.by,ok:x.a==='إيميل أُرسل',to:p[0]||'',sub:p[1]||'',err:p.slice(2).join(' | ')}})}}
+ catch(e){MLOG.err=e.message}MLOG.busy=false;renderApp()}
+function mLogBox(){const R=MLOG.rows,fmt=t=>t?new Date(t).toLocaleString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+ if(R===null&&!MLOG.busy)setTimeout(mLogLoad,0);
+ const nOk=R?R.filter(r=>r.ok).length:0,nBad=R?R.length-nOk:0;
+ return `<div class="tl-card"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><div class="tl-b"><h3>${L('سجل الإرسال','Send log')}</h3>
+ <p>${L('كل إيميل أرسله النظام: لمين، وعن أي طلب، ونجح ولا لا. يُحدَّث من «تحديث».','Every email the system sent: to whom, about what, and whether it went through.')}</p>
+ ${R?`<p class="note">${L(`آخر ${R.length} رسالة: <b class="num">${nOk}</b> وصلت، <b class="num">${nBad}</b> فشلت`,`Last ${R.length}: <b class="num">${nOk}</b> sent, <b class="num">${nBad}</b> failed`)}</p>`:''}
+ ${MLOG.err?`<p class="err">${esc(MLOG.err)}</p>`:''}
+ <div class="ml-log">${R&&R.length?`<table><thead><tr><th>${L('الوقت','Time')}</th><th>${L('إلى','To')}</th><th>${L('الموضوع','Subject')}</th><th>${L('الحالة','Status')}</th></tr></thead><tbody>${R.map(r=>`<tr class="${r.ok?'':'bad'}"><td class="num">${esc(fmt(r.t))}</td><td><b>${esc(S.emps[r.to]?mNm(r.to):r.to)}</b><small>${esc(r.to)}</small></td><td>${esc(r.sub)}</td><td>${r.ok?`<span class="ml-ok">${L('وصل','Sent')}</span>`:`<span class="ml-bad" title="${esc(r.err)}">${L('فشل','Failed')}</span>${r.err?`<small>${esc(/535|auth/i.test(r.err)?L('Google رفض كلمة مرور التطبيق','Google rejected the app password'):r.err)}</small>`:''}`}</td></tr>`).join('')}</tbody></table>`:MLOG.busy?`<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`:`<p class="note">${L('ما فيه رسائل مسجّلة بعد.','No emails logged yet.')}</p>`}</div></div>
+ <button class="btn" type="button" data-act="mlog-r"${MLOG.busy?' disabled':''}>${L('تحديث','Refresh')}</button></div>`}
 /* --- notification messages --- */
 const mType=r=>TYPES[r.type]?TYPES[r.type].ar:'طلب';
 function mReqRows(r,extra){return [['رقم الطلب',r.ref],['مقدّم الطلب',mNm(r.emp)],['النوع',mType(r)],['التفاصيل',(()=>{try{return summary(r,'ar')}catch(e){return ''}})()],['تاريخ الطلب',mDate(r.at)]].concat(extra||[])}
@@ -3346,12 +3371,12 @@ function mailBox(){const I=S.inv=S.inv||Object.assign({sel:null,step:'',done:nul
    ${I.err?`<p class="err">${esc(I.err)}</p>`:''}${I.msg?`<p class="${busy?'note ld':'tl-ok'}">${esc(I.msg)}</p>`:''}
    ${I.step==='confirm'?`<div class="inv-cf"><p>${L(`بترسل <b class="num">${n}</b> رسالة من بريدك ${esc(S.user)}، كل وحدة باسم صاحبها. متأكد؟`,`This sends <b class="num">${n}</b> emails from ${esc(S.user)}, one per person. Go ahead?`)}</p><div class="tl-row"><button class="btn" type="button" data-act="inv-cancel">${L('إلغاء','Cancel')}</button><button class="btn pri" type="button" data-act="inv-go">${L('نعم، أرسل','Yes, send')}</button></div></div>`
    :`<div class="tl-row"><button class="btn" type="button" data-act="inv-self"${!(H==='on'||CFG.mock)?' disabled':''}>${L('أرسل نسخة تجريبية لي','Send a test to me')}</button><button class="btn" type="button" data-act="inv-prev">${I.prev?L('إخفاء المعاينة','Hide preview'):L('معاينة','Preview')}</button><button class="btn pri" type="button" data-act="inv-ask"${!n||busy||!(H==='on'||CFG.mock)?' disabled':''}>${L('إرسال الدعوات','Send invitations')} · <span class="num">${n}</span></button></div>`}
-  </div></div></div></section>`}
+  </div></div></div>${mLogBox()}</section>`}
 async function invGo(){const I=S.inv,rs=invRecips().map(e=>e.key).filter(k=>I.sel.has(k));I.step='sending';I.err='';I.done={};let ok=0,bad=0;
  const msgs=rs.map(k=>({to:k,subject:invFill(I.subj,k),html:invHTML(I.body,k),text:invText(I.body,k)}));
  try{for(let i=0;i<msgs.length;i+=10){const part=msgs.slice(i,i+10);I.msg=L(`جارٍ الإرسال… ${ok+bad} من ${msgs.length}`,`Sending… ${ok+bad} of ${msgs.length}`);renderApp();
    let j;try{j=await mailSend(part,true)}catch(e){j={results:(e.results||[]).concat(part.slice((e.results||[]).length).map(m=>({to:m.to,ok:false})))};if(e.status===401||e.status===403||e.status===503){I.err=L('تعذّر الإرسال: ','Could not send: ')+e.message;break}}
-   const good=j.results.filter(x=>x.ok).map(x=>x.to);invMark(good);j.results.forEach(x=>{I.done[x.to]=!!x.ok;x.ok?ok++:bad++});
+   const good=j.results.filter(x=>x.ok).map(x=>x.to);invMark(good);j.results.forEach(x=>{const m=part.find(p=>p.to===x.to);mLog(x.to,m?m.subject:'دعوة',!!x.ok,x.error)});j.results.forEach(x=>{I.done[x.to]=!!x.ok;x.ok?ok++:bad++});
    if(i+10<msgs.length){I.msg=L(`أُرسلت ${ok} من ${msgs.length}… (ننتظر قليلاً بين كل دفعة حسب حدود Microsoft)`,`Sent ${ok} of ${msgs.length}… (pausing between batches for Microsoft limits)`);renderApp();await new Promise(r=>setTimeout(r,21000))}}
   logA('إرسال دعوات بالإيميل',ok+' مرسلة'+(bad?' · '+bad+' فشلت':''))}
  catch(e){console.error(e);I.err=L('توقف الإرسال: ','Sending stopped: ')+e.message}
@@ -3364,6 +3389,7 @@ Object.assign(ACT,{
  'inv-ask':()=>{if(!S.inv.subj.trim()||!S.inv.body.trim()){S.inv.err=L('اكتب العنوان والنص.','Write a subject and message.');renderApp();return}S.inv.err='';S.inv.step='confirm';renderApp()},
  'inv-cancel':()=>{S.inv.step='';renderApp()},
  'inv-go':()=>invGo(),
+ 'mlog-r':()=>mLogLoad(),
  'inv-self':async()=>{const I=S.inv;I.testOk=true;I.testMsg=L('جارٍ الإرسال…','Sending…');renderApp();
   try{const j=await mailSend([{to:S.user,subject:invFill(I.subj,S.user),html:invHTML(I.body,S.user),text:invText(I.body,S.user)}],true);const r=j.results&&j.results[0];I.testOk=!!(r&&r.ok);I.testMsg=I.testOk?L('أُرسلت نسخة تجريبية لبريدك. شيّك عليها.','A test copy was sent to your inbox.'):L('لم تُرسل: ','Not sent: ')+((r&&r.error)||'')}
   catch(e){I.testOk=false;I.testMsg=L('لم تُرسل: ','Not sent: ')+e.message}renderApp()},
