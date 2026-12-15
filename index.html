@@ -572,6 +572,28 @@ fieldset.f legend{font-weight:600;margin-bottom:4px;font-size:13.5px}
 .btn.danger{color:var(--bad);border-color:var(--bad-line)}
 tr[data-act="pay-open"]{cursor:pointer}
 .ok-note{color:var(--ok)}
+.ex-hi{display:flex;flex-direction:column;gap:2px;justify-self:end;text-align:end;border-inline-start:3px solid var(--coral,#E2704F);padding-inline-start:14px}
+.ex-hi span{font-size:15px;color:var(--ink-2)}.ex-hi b{font-family:var(--f-head);font-size:19px}.ex-hi small{color:var(--ink-2)}
+.ex{display:flex;flex-direction:column;gap:6px}
+.ex-sec{margin-top:10px}.ex-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.ex-h h3{margin:0;font-size:17px}
+.ex-kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:10px}
+.ex-k.ok b{color:var(--ok)}.ex-k.warn b{color:var(--wait)}.ex-k.bad b{color:var(--bad)}
+.ex-k small{display:block;color:var(--ink-2);font-size:12px}
+.ex-m{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.ex-amt b{font-family:var(--f-head);font-size:21px;font-weight:600}.ex-amt small{color:var(--ink-2);font-size:12px}
+.ex-r .ex-amt b{font-size:15px}.ex-r .ex-amt{display:block;white-space:nowrap}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.ex-grid .chart{margin:0}.ex-grid h4{margin:0 0 8px;font-size:14px}
+.ex-t{width:100%;border-collapse:collapse}.ex-t td,.ex-t th{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top;text-align:start}.ex-t tr:last-child td{border-bottom:0}
+.ex-t td.ex-r{text-align:end}
+.ex-bar{height:5px;background:var(--brand-soft);border-radius:3px;margin:4px 0 2px;max-width:220px}.ex-bar i{display:block;height:100%;background:var(--brand);border-radius:3px}
+.ex-al{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.ex-al li{border:1px solid var(--line);border-inline-start:4px solid var(--wait);border-radius:10px;padding:8px 12px;background:var(--surface)}.ex-al li.bad{border-inline-start-color:var(--bad)}
+.ex-al .lnk{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start}.ex-al .lnk:hover{text-decoration:underline}
+.ex-per{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.ex-per .chip{cursor:pointer;font:inherit;font-size:13px;padding:5px 14px;color:var(--ink)}.ex-per .chip.on{background:var(--brand);border-color:var(--brand);color:var(--btn-ink,#fff)}
+.ex-types{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:719px){.ex-hi{justify-self:start;text-align:start}}
+.ex-amt b{display:inline!important}
 td.num small{display:block;color:var(--ink-3);font-size:11px;font-family:inherit}
 </style>
 </head>
@@ -810,6 +832,7 @@ function renderApp(){
  if(canManage())tabs.push(['emps',L('الموظفون','Employees')]);
  if(isAdmin())tabs.push(['settings',L('الإعدادات','Settings')]);
  if(audOK())tabs.push(['audit',L('المراقبة','Monitoring')]);
+ if(isExec()){const keep=['queue','all','pay','att','team','stats'],t2=tabs.filter(t=>keep.includes(t[0])&&(t[0]!=='queue'||t[2]));tabs.length=0;tabs.push(['dash',L('لوحة المدير العام','Executive overview')],...t2);if(!S.exTab){S.exTab=1;S.tab='dash'}}
  if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
  const noRoute=!R.hr||!R.fin||!R.ceo,nEmps=Object.keys(S.emps).length;
  let setup='';
@@ -826,9 +849,9 @@ function renderApp(){
  <main class="wrap">
   <section class="id">
    ${has?`<div class="who"><div class="av" aria-hidden="true">${esc(nm(me).split(' ').map(w=>w.replace(/^(Al-|ال)/,'')[0]).slice(0,2).join(S.lang==='ar'?' ':''))}</div>
-    <div><h1>${esc(nm(me))}</h1><p>${ttl(me)?esc(ttl(me))+' · ':''}${esc(dpt(me))} · <span class="num">${esc(me.no)}</span></p>${me.hire?`<p>${L('تاريخ التعيين','Joined')}: ${fG(d2ts(me.hire))} · ${fH(d2ts(me.hire))}</p>`:''}</div></div>
-   <div class="bal"><div class="lb"><span>${L('رصيد الإجازة السنوية','Annual leave balance')}</span><span><b class="num">${bal}</b> / <span class="num">${ANNUAL}</span> ${L('يوم','days')}</span></div><div class="meter" role="img" aria-label="${bal} / ${ANNUAL}"><i style="width:${Math.max(0,Math.min(ANNUAL,bal))/ANNUAL*100}%"></i></div></div>
-   <button class="btn pri" data-act="new"${noRoute?' disabled':''}>${IC.plus}${L('طلب جديد','New request')}</button>`
+    <div><h1>${esc(nm(me))}</h1><p>${ttl(me)?esc(ttl(me))+' · ':''}${esc(dpt(me))} · <span class="num">${esc(me.no)}</span></p>${me.hire&&!isExec()?`<p>${L('تاريخ التعيين','Joined')}: ${fG(d2ts(me.hire))} · ${fH(d2ts(me.hire))}</p>`:''}</div></div>
+   ${isExec()?execHead():`<div class="bal"><div class="lb"><span>${L('رصيد الإجازة السنوية','Annual leave balance')}</span><span><b class="num">${bal}</b> / <span class="num">${ANNUAL}</span> ${L('يوم','days')}</span></div><div class="meter" role="img" aria-label="${bal} / ${ANNUAL}"><i style="width:${Math.max(0,Math.min(ANNUAL,bal))/ANNUAL*100}%"></i></div></div>
+   <button class="btn pri" data-act="new"${noRoute?' disabled':''}>${IC.plus}${L('طلب جديد','New request')}</button>`}`
    :`<div class="who"><div class="av" aria-hidden="true">${IC.doc}</div><div><h1>${L('مدير النظام','System administrator')}</h1><p class="num">${esc(S.user)}</p><p>${L('لم تُضِف نفسك بعد إلى قائمة الموظفين.','You have not added yourself to the employee list yet.')}</p></div></div>`}
   </section>
   ${setup}
@@ -842,7 +865,7 @@ function renderApp(){
  </div></footer>`;
 }
 
-function panel(){if(S.tab==='pay')return payPanel();if(S.tab==='stats')return stats();if(S.tab==='verify')return verify();if(S.tab==='att')return attPanel();if(S.tab==='audit')return audPanel();if(S.tab==='team')return teamPanel();if(S.tab==='tk')return tkPanel();if(S.tab==='mytk')return myTkPanel();if(S.tab==='hr')return hrPanel();if(S.tab==='wr')return wrPanel();if(S.tab==='myfile')return myFilePanel();if(S.tab==='purch')return purchPanel();if(S.tab==='emps')return empsPanel();if(S.tab==='settings')return settingsPanel();
+function panel(){if(S.tab==='dash')return execPanel();if(S.tab==='pay')return payPanel();if(S.tab==='stats')return stats();if(S.tab==='verify')return verify();if(S.tab==='att')return attPanel();if(S.tab==='audit')return audPanel();if(S.tab==='team')return teamPanel();if(S.tab==='tk')return tkPanel();if(S.tab==='mytk')return myTkPanel();if(S.tab==='hr')return hrPanel();if(S.tab==='wr')return wrPanel();if(S.tab==='myfile')return myFilePanel();if(S.tab==='purch')return purchPanel();if(S.tab==='emps')return empsPanel();if(S.tab==='settings')return settingsPanel();
  return `<div class="tools">
   <input type="search" id="q" placeholder="${L('ابحث بالرقم المرجعي أو الاسم أو التفاصيل','Search by reference, name or details')}" value="${esc(S.f.q)}" aria-label="${L('بحث','Search')}">
   <select id="ft" aria-label="${L('النوع','Type')}"><option value="">${L('كل الأنواع','All types')}</option>${Object.keys(TYPES).map(k=>`<option value="${k}"${S.f.type===k?' selected':''}>${L(TYPES[k].ar,TYPES[k].en)}</option>`).join('')}</select>
@@ -2234,6 +2257,56 @@ function payMockBE(){const K='uti-mock-pay',ld=()=>{try{return JSON.parse(store.
   async paySups(){return Object.keys(M.sup).map(id=>Object.assign({id},M.sup[id]))},
   async paySupSave(id,s){M.sup[id||('s'+now().toString(36))]=Object.assign({},M.sup[id],s);sv()}
  }}
+
+/* ===== لوحة المدير العام ===== */
+const isExec=()=>{const e=S.emps[S.user];return !!(e&&e.exec===true)};
+function execHead(){const h=new Date().getHours(),g=h<12?L('صباح الخير','Good morning'):L('مساء الخير','Good evening'),first=nm(emp(S.user)).split(' ')[0];
+ return `<div class="ex-hi"><span>${g}، ${esc(first)}</span><b>${fG(now())}</b><small>${fH(now())}</small></div>`}
+const exSum=rs=>{const m={};rs.forEach(r=>{const c=r.cur||'SAR';m[c]=(m[c]||0)+(+r.amount||0)});return m};
+const exMoney=m=>{const k=Object.keys(m).sort((a,b)=>(b==='SAR')-(a==='SAR')||m[b]-m[a]);return k.length?k.map(c=>`<span class="ex-amt"><b class="num">${fN(Math.round(m[c]))}</b> <small>${esc(c)}</small></span>`).join(''):'<span class="note">—</span>'};
+function exRange(p){const d=new Date(),y=d.getFullYear(),mo=d.getMonth();if(p==='pm')return [new Date(y,mo-1,1).getTime(),new Date(y,mo,1).getTime()];if(p==='y')return [new Date(y,0,1).getTime(),Infinity];if(p==='all')return [0,Infinity];return [new Date(y,mo,1).getTime(),Infinity]}
+const EXP=[['m','هذا الشهر','This month'],['pm','الشهر الماضي','Last month'],['y','هذه السنة','This year'],['all','الكل','All time']];
+function exToday(){const d=iso(now());attLoad(false,d,d);if(!ATT.key.endsWith('|'+d+'|'+d))return null;const grp={};ATT.rows.forEach(r=>{(grp[r.pin]=grp[r.pin]||[]).push(r)});
+ const st=allEmps().filter(e=>attPinOf(e)&&e.active!==false).map(e=>[e,dayStat(e,d,pinsPunch(e,grp))]),c=k=>st.filter(x=>x[1].st===k);
+ return {present:c('ok').length+c('extra').length,late:c('late'),absent:c('absent'),leave:c('leave'),wait:c('wait').length,tot:st.length}}
+function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR=t=>t>=a&&t<b,today=iso(now());
+ const act=allEmps().filter(e=>e.active!==false).length,T=exToday();
+ const P=PAY.ready?PAY.reqs.filter(r=>r.status!=='cancelled'):[],paid=P.filter(r=>r.status==='paid'&&inR(r.paidAt||0)),pend=P.filter(r=>r.status==='pending'),appr=P.filter(r=>r.status==='approved'),rej=P.filter(r=>r.status==='rejected'&&inR(r.decAt||r.at));
+ const grpBy=(rs,f)=>{const m={};rs.forEach(r=>{const k=f(r);(m[k]=m[k]||[]).push(r)});return Object.entries(m)};
+ const sar=rs=>rs.filter(r=>(r.cur||'SAR')==='SAR').reduce((s,r)=>s+(+r.amount||0),0);
+ const byCo=grpBy(paid,r=>r.co).sort((x,y)=>sar(y[1])-sar(x[1]));
+ const reqP=P.filter(r=>inR(r.at)),byEmp=grpBy(reqP,r=>r.emp).map(([k,rs])=>[k,rs,rs.filter(r=>r.status==='paid')]).sort((x,y)=>y[1].length-x[1].length),maxN=Math.max(1,...byEmp.map(x=>x[1].length));
+ const bySup=grpBy(paid,r=>(r.supName||'—').trim()).sort((x,y)=>sar(y[1])-sar(x[1])||y[1].length-x[1].length).slice(0,6);
+ const R2=S.reqs||[],rPend=R2.filter(r=>r.status==='pending'),rLate=rPend.filter(isLate),rMon=R2.filter(r=>inR(r.at));
+ const lvToday=allEmps().filter(e=>onLeave(e.key,today));
+ const files=H.key===hrKey()?H.files:{},soon=allEmps().filter(e=>e.active!==false).map(e=>[e,(files[e.key]||{}).cEnd]).filter(x=>x[1]&&d2ts(x[1])-now()<60*DAY&&d2ts(x[1])-now()>-30*DAY).sort((x,y)=>x[1]<y[1]?-1:1);
+ const devOff=(ATT.dev||[]).filter(d=>d.allowed&&now()-(d.last||0)>3*3600000);
+ const tkLateN=H.key===hrKey()?(H.tk||[]).filter(tkLate).length:0;
+ const kpi=(lbl,val,sub,cls,tab)=>`<${tab?`button data-act="tab" data-tab="${tab}"`:'div'} class="kpi ex-k${cls?' '+cls:''}"><span>${lbl}</span><b class="num">${val}</b>${sub?`<small>${sub}</small>`:''}</${tab?'button':'div'}>`;
+ const sec=(t,more,body)=>`<section class="ex-sec"><div class="ex-h"><h3>${t}</h3>${more?`<button class="btn sm" data-act="tab" data-tab="${more}">${L('التفاصيل','Details')}</button>`:''}</div>${body}</section>`;
+ const names=l=>l.length?l.slice(0,8).map(x=>esc(nm(x[0]||x))).join('، ')+(l.length>8?` ${L('و','and')} ${l.length-8} ${L('آخرين','more')}`:''):'';
+ const alerts=[];
+ if(pend.length)alerts.push(['warn',L(`${pend.length} طلب سداد بانتظار موافقة ${nm(emp(pcfg().approver))}`,`${pend.length} payment request(s) awaiting approval`),'pay']);
+ if(appr.length)alerts.push(['warn',L(`${appr.length} طلب سداد موافق عليه بانتظار التحويل`,`${appr.length} approved payment(s) awaiting transfer`),'pay']);
+ if(rLate.length)alerts.push(['bad',L(`${rLate.length} طلب داخلي متأخر أكثر من يومين بدون قرار`,`${rLate.length} internal request(s) waiting over 2 days`),'all']);
+ devOff.forEach(d=>alerts.push(['bad',L(`جهاز البصمة «${d.name||d.sn}» منقطع من ${fS(d.last)} ${fT(d.last)}`,`Fingerprint device “${d.name||d.sn}” offline since ${fS(d.last)}`),'att']));
+ if(soon.length)alerts.push(['warn',L(`${soon.length} عقد ينتهي خلال 60 يوماً`,`${soon.length} contract(s) ending within 60 days`),'']);
+ if(tkLateN)alerts.push(['warn',L(`${tkLateN} مهمة متأخرة عن موعدها`,`${tkLateN} overdue task(s)`),'team']);
+ return `<div class="ex">
+ ${sec(L('ملخص اليوم','Today'),'att',`<div class="kpis ex-kpis">${kpi(L('الموظفون','Employees'),act,L('على رأس العمل','active'))}${T?kpi(L('حاضرون','Present'),T.present,T.wait?L(`${T.wait} لم يحضروا بعد`,`${T.wait} not in yet`):'','ok','att')+kpi(L('متأخرون','Late'),T.late.length,'','warn','att')+kpi(L('غائبون','Absent'),T.absent.length,'','bad','att'):kpi(L('الحضور','Attendance'),'…',L('جارٍ التحميل','Loading'))}${kpi(L('في إجازة','On leave'),lvToday.length)}</div>
+  ${T&&T.absent.length?`<p class="note"><b>${L('الغائبون','Absent')}:</b> ${names(T.absent)}</p>`:''}${lvToday.length?`<p class="note"><b>${L('في إجازة اليوم','On leave today')}:</b> ${names(lvToday)}</p>`:''}`)}
+ ${alerts.length?sec(L('يحتاج انتباهك','Needs your attention'),'',`<ul class="ex-al">${alerts.map(x=>`<li class="${x[0]}">${x[2]?`<button class="lnk" data-act="tab" data-tab="${x[2]}">${esc(x[1])}</button>`:esc(x[1])}</li>`).join('')}</ul>${soon.length?`<div class="hr-wrap"><table class="hr-t ex-t"><thead><tr><th>${L('الموظف','Employee')}</th><th>${L('نهاية العقد','Contract end')}</th></tr></thead><tbody>${soon.map(x=>`<tr><td>${esc(nm(x[0]))}</td><td class="num">${fS(d2ts(x[1]))}</td></tr>`).join('')}</tbody></table></div>`:''}`):''}
+ <div class="ex-per" role="group" aria-label="${L('الفترة','Period')}">${EXP.map(x=>`<button class="chip${p===x[0]?' on':''}" data-act="ex-p" data-p="${x[0]}" aria-pressed="${p===x[0]}">${L(x[1],x[2])}</button>`).join('')}</div>
+ ${sec(L('طلبات السداد والتحويلات','Payments & transfers'),'pay',PAY.ready?`<div class="kpis ex-kpis"><div class="kpi ex-k ok"><span>${L('تم تحويله','Transferred')} (<span class="num">${paid.length}</span>)</span><div class="ex-m">${exMoney(exSum(paid))}</div></div><button class="kpi ex-k warn" data-act="tab" data-tab="pay"><span>${L('بانتظار الموافقة','Awaiting approval')} (<span class="num">${pend.length}</span>)</span><div class="ex-m">${exMoney(exSum(pend))}</div></button><button class="kpi ex-k warn" data-act="tab" data-tab="pay"><span>${L('بانتظار التحويل','Awaiting transfer')} (<span class="num">${appr.length}</span>)</span><div class="ex-m">${exMoney(exSum(appr))}</div></button><div class="kpi ex-k"><span>${L('مرفوضة','Rejected')}</span><b class="num">${rej.length}</b></div></div>
+  <div class="ex-grid">
+   <div class="chart"><h4>${L('المحوَّل حسب الشركة','Transferred by company')}</h4>${byCo.length?`<table class="ex-t">${byCo.map(([k,rs])=>`<tr><td>${esc(payCoName(k))}<small class="note"> · <span class="num">${rs.length}</span> ${L('حوالة','transfers')}</small></td><td class="ex-r">${exMoney(exSum(rs))}</td></tr>`).join('')}</table>`:`<p class="note">${L('لا توجد تحويلات في هذه الفترة.','No transfers in this period.')}</p>`}</div>
+   <div class="chart"><h4>${L('حسب مقدّم الطلب','By requester')}</h4>${byEmp.length?`<table class="ex-t">${byEmp.map(([k,rs,pd])=>`<tr><td>${esc(nm(emp(k)))}<div class="ex-bar"><i style="width:${rs.length/maxN*100}%"></i></div><small class="note"><span class="num">${rs.length}</span> ${L('طلب','requests')} · <span class="num">${pd.length}</span> ${L('محوَّل','transferred')}</small></td><td class="ex-r">${exMoney(exSum(pd))}</td></tr>`).join('')}</table>`:`<p class="note">${L('لا توجد طلبات في هذه الفترة.','No requests in this period.')}</p>`}</div>
+   <div class="chart"><h4>${L('أعلى المورّدين (المحوَّل)','Top suppliers (transferred)')}</h4>${bySup.length?`<table class="ex-t">${bySup.map(([k,rs])=>`<tr><td><bdi>${esc(k)}</bdi><small class="note"> · <span class="num">${rs.length}</span></small></td><td class="ex-r">${exMoney(exSum(rs))}</td></tr>`).join('')}</table>`:`<p class="note">${L('لا توجد تحويلات في هذه الفترة.','No transfers in this period.')}</p>`}</div>
+  </div>`:`<p class="note">${L('جارٍ التحميل…','Loading…')}</p>`)}
+ ${sec(L('الطلبات الداخلية','Internal requests'),'all',`<div class="kpis ex-kpis">${kpi(L('قيد المراجعة','In review'),rPend.length,'', '','all')}${kpi(L('متأخرة','Overdue'),rLate.length,L('أكثر من يومين','over 2 days'),rLate.length?'bad':'','all')}${kpi(L('مقدّمة في الفترة','Submitted in period'),rMon.length)}${kpi(L('معتمدة في الفترة','Approved in period'),rMon.filter(r=>r.status==='approved').length,'','ok')}</div>
+  ${rMon.length?`<div class="ex-types">${Object.keys(TYPES).map(k=>[k,rMon.filter(r=>r.type===k)]).filter(x=>x[1].length).map(([k,rs])=>`<span class="chip">${L(TYPES[k].ar,TYPES[k].en)} <b class="num">${rs.length}</b>${k==='advance'?` · <span class="num">${fN(rs.filter(r=>r.status==='approved').reduce((s,r)=>s+(+(r.d||{}).amount||0),0))}</span> ${L('ر.س معتمدة','SAR approved')}`:''}</span>`).join('')}</div>`:''}`)}
+ </div>`}
+Object.assign(ACT,{'ex-p':el=>{S.exP=el.dataset.p;renderApp()}});
 
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){audAct(el);f(el,ev)}});
 document.addEventListener('change',ev=>{const t=ev.target;
