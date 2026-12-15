@@ -849,12 +849,69 @@ html[dir=rtl]{--dir:-1}
 .gcard .btn.pri{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 .gcard input{min-height:44px}
 .g-foot{color:var(--ink-3);font-size:13px}
-.g-side{background:var(--side);border-inline-start:1px solid var(--line);padding:56px;display:flex;flex-direction:column;justify-content:center;gap:24px;min-width:0}
-.g-side h2{font-size:20px;margin:0;font-weight:600}
-.g-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
-.g-list li{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)}
-.g-list i{flex:none;width:36px;height:36px;border-radius:6px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--brand)}.g-list i svg{width:18px;height:18px}
-.g-list b{display:block;font-size:15px;font-weight:600}.g-list span{display:block;color:var(--ink-2);font-size:14px;margin-top:2px}
+.g-side{background:var(--side);border-inline-start:1px solid var(--line);padding:56px 48px;display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden}
+.gs-in{width:min(440px,100%);display:flex;flex-direction:column;gap:28px}
+.g-side h2{font-size:clamp(22px,2.2vw,28px);line-height:1.45;margin:0;font-weight:600;text-wrap:balance}
+.gs-stage{position:relative;height:300px;perspective:1200px}
+.gs-card{position:absolute;inset:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:18px;box-shadow:0 24px 48px -24px rgba(20,30,25,.25),0 2px 6px rgba(20,30,25,.04);opacity:0;transform:translateY(24px) scale(.96);pointer-events:none;transition:opacity .55s ease,transform .7s cubic-bezier(.16,1,.3,1)}
+.gs-card.on{opacity:1;transform:none;pointer-events:auto;animation:gsFloat 6s ease-in-out 1s infinite}
+.gs-card:not(.on){transform:translateY(-18px) scale(.96)}
+@keyframes gsFloat{50%{transform:translateY(-6px)}}
+.gs-h{display:flex;align-items:center;gap:12px}
+.gs-h>div{flex:1;min-width:0}.gs-h b{display:block;font-size:15px;font-weight:600}.gs-h small{display:block;color:var(--ink-3);font-size:13px}
+.gs-ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);flex:none}.gs-ic svg{width:20px;height:20px}
+.gs-chip{font-style:normal;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--brand-soft);color:var(--brand-ink);opacity:0;transform:scale(.8)}
+.gs-card.play .gs-chip{animation:gsPop .5s cubic-bezier(.34,1.56,.64,1) both;animation-delay:1.9s}
+@keyframes gsPop{to{opacity:1;transform:none}}
+.gs-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;position:relative}
+.gs-steps li{display:flex;gap:12px;align-items:flex-start;position:relative;padding-bottom:14px}
+.gs-steps li:last-child{padding-bottom:0}
+.gs-steps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:13px;top:28px;bottom:2px;width:2px;background:var(--line);border-radius:2px}
+.gs-steps li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:13px;top:28px;bottom:2px;width:2px;background:var(--brand);border-radius:2px;transform:scaleY(0);transform-origin:top;z-index:1}
+.gs-steps i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;border:2px solid var(--line-2);color:transparent;background:var(--surface);position:relative;z-index:2;transition:none}
+.gs-steps i svg{width:15px;height:15px;stroke-width:2.6;stroke-dasharray:24;stroke-dashoffset:24}
+.gs-steps b{display:block;font-size:14px;font-weight:600;opacity:.45}.gs-steps small{display:block;font-size:13px;color:var(--ink-3);opacity:0}
+.gs-card.play .gs-steps i{animation:gsDot .35s ease both;animation-delay:calc(.35s + var(--k)*.55s)}
+.gs-card.play .gs-steps i svg{animation:gsDraw .4s ease both;animation-delay:calc(.5s + var(--k)*.55s)}
+.gs-card.play .gs-steps b{animation:gsOn .3s ease both;animation-delay:calc(.35s + var(--k)*.55s)}
+.gs-card.play .gs-steps small{animation:gsOn .4s ease both;animation-delay:calc(.5s + var(--k)*.55s)}
+.gs-card.play .gs-steps li:not(:last-child)::before{animation:gsLine .45s ease both;animation-delay:calc(.7s + var(--k)*.55s)}
+@keyframes gsDot{to{background:var(--brand);border-color:var(--brand);color:#fff}}
+@keyframes gsDraw{to{stroke-dashoffset:0}}
+@keyframes gsOn{to{opacity:1}}
+@keyframes gsLine{to{transform:scaleY(1)}}
+.gs-amt{display:flex;align-items:baseline;gap:8px}.gs-amt .num{font-size:34px;font-weight:600;line-height:1.1;font-family:var(--f-head)}.gs-amt small{color:var(--ink-3);font-size:14px}
+.gs-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:84px}
+.gs-bars span{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.gs-bars i{width:100%;height:60%;border-radius:6px;background:var(--brand);opacity:.85;transform:scaleY(0);transform-origin:bottom}
+.gs-bars small{font-size:13px;color:var(--ink-3)}
+.gs-card.play .gs-bars i{animation:gsGrow .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.3s + var(--k)*.12s)}
+@keyframes gsGrow{to{transform:none}}
+.gs-cap{margin:0;color:var(--ink-2);font-size:14px}
+.gs-clock{display:flex;align-items:center;gap:18px}
+.gs-clock svg{width:96px;height:96px;transform:rotate(-90deg);flex:none}
+.gs-clock circle{fill:none;stroke-width:9;stroke-linecap:round}.gs-clock .t{stroke:var(--surface-2)}.gs-clock .p{stroke:var(--brand);stroke-dasharray:327;stroke-dashoffset:327}
+.gs-card.play .gs-clock .p{animation:gsRing 1.4s cubic-bezier(.16,1,.3,1) .3s both}
+@keyframes gsRing{to{stroke-dashoffset:90}}
+.gs-clock b{display:block;font-size:30px;font-weight:600;line-height:1.1;font-family:var(--f-head)}.gs-clock small{color:var(--ink-3);font-size:13px}
+.gs-week{display:flex;gap:8px}
+.gs-week span{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--ink-3);min-width:0}
+.gs-week i{width:100%;height:8px;border-radius:4px;background:var(--surface-2);position:relative;overflow:hidden}
+.gs-week i::after{content:"";position:absolute;inset:0;background:var(--brand);transform:scaleX(0);transform-origin:var(--org,left);border-radius:4px}
+html[dir=rtl] .gs-week i::after{--org:right}
+.gs-week .now i::after{background:color-mix(in srgb,var(--brand) 45%,var(--surface))}
+.gs-card.play .gs-week i::after{animation:gsGrowX .4s ease both;animation-delay:calc(.6s + var(--k)*.12s)}
+@keyframes gsGrowX{to{transform:none}}
+.gs-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gs-tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:start;background:none;border:0;padding:0 0 4px;font:inherit;cursor:pointer;min-width:0}
+.gs-bar{display:block;width:100%;height:2px;border-radius:2px;background:var(--line);overflow:hidden}
+.gs-bar i{display:block;height:100%;background:var(--brand);transform:scaleX(0);transform-origin:var(--org,left)}
+html[dir=rtl] .gs-bar i{--org:right}
+.gs-tabs b{font-size:14px;font-weight:500;color:var(--ink-3);transition:color .3s}
+.gs-tabs button.on b{color:var(--ink);font-weight:600}.gs-tabs button:hover b{color:var(--ink)}
+.gs-say{margin:-12px 0 0;min-height:3.4em;font-size:15px;line-height:1.7;color:var(--ink-2)}
+.gs-say.in{animation:fadeUp .5s var(--ease) both}
+@media (prefers-reduced-motion:reduce){.gs-card .gs-chip{opacity:1;transform:none}.gs-steps i{background:var(--brand);border-color:var(--brand);color:#fff}.gs-steps i svg{stroke-dashoffset:0}.gs-steps b,.gs-steps small{opacity:1}.gs-steps li:not(:last-child)::before,.gs-bars i,.gs-week i::after{transform:none}.gs-clock .p{stroke-dashoffset:90}.gs-tabs button.on .gs-bar i{transform:none!important}}
 
 /* ---------- tablet & phone ---------- */
 @media (max-width:900px){
@@ -880,7 +937,7 @@ html[dir=rtl]{--dir:-1}
  .gate{grid-template-columns:minmax(0,1fr)}
  .g-main{padding:20px max(20px,env(safe-area-inset-left,0px)) 24px max(20px,env(safe-area-inset-right,0px));min-height:88dvh}
  .gcard{padding:40px 0 32px}
- .g-side{border-inline-start:0;border-top:1px solid var(--line);padding:32px max(20px,env(safe-area-inset-left,0px))}
+ .g-side{border-inline-start:0;border-top:1px solid var(--line);padding:40px max(20px,env(safe-area-inset-left,0px)) 48px}.gs-stage{height:290px}
 }
 @media (max-width:420px){.bar .btn.pri .bt{display:none}.bar .btn.pri{min-width:40px;padding-inline:10px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -898,18 +955,14 @@ html[dir=rtl]{--dir:-1}
 .tabbar button[aria-selected=true]::before{content:"";position:absolute;top:-6px;inset-inline:30%;height:2px;border-radius:2px;background:var(--brand);animation:fade .25s ease both}
 .gcard.enter>*{animation:fadeUp .5s var(--ease) both}
 .gcard.enter>*:nth-child(2){animation-delay:.06s}.gcard.enter>*:nth-child(3){animation-delay:.12s}.gcard.enter>*:nth-child(4){animation-delay:.18s}.gcard.enter>*:nth-child(n+5){animation-delay:.24s}
-.g-list li{animation:fadeUp .5s var(--ease) both}
-.g-list li:nth-child(1){animation-delay:.15s}.g-list li:nth-child(2){animation-delay:.23s}.g-list li:nth-child(3){animation-delay:.31s}.g-list li:nth-child(4){animation-delay:.39s}
-.g-list i svg{stroke-dasharray:80;stroke-dashoffset:80;animation:draw 1.1s var(--ease) forwards;animation-delay:.45s}
 @keyframes draw{to{stroke-dashoffset:0}}
-.g-side h2{animation:fadeUp .5s var(--ease) both;animation-delay:.08s}
+.g-side h2{animation:fadeUp .6s var(--ease) both;animation-delay:.1s}.gs-stage{animation:fadeUp .7s var(--ease) both;animation-delay:.2s}.gs-tabs{animation:fadeUp .7s var(--ease) both;animation-delay:.3s}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .row,.hr-t tbody tr{animation:rowIn .35s var(--ease) both}
 #panel:not(.enter) .row,#panel:not(.enter) .hr-t tbody tr{animation:none}
 #panel.enter .row:nth-child(-n+12),#panel.enter .hr-t tbody tr:nth-child(-n+12){animation-delay:calc(var(--n,0)*30ms)}
 @keyframes rowIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.g-list i svg{stroke-dasharray:none;stroke-dashoffset:0}}
-</style>
+@media (prefers-reduced-motion:reduce){</style>
 </head>
 <body>
 <div id="app"></div><div id="ov"></div><div id="toast" class="toast" aria-live="polite"></div>
@@ -1123,7 +1176,7 @@ function render(){renderApp();renderOv()}
 function renderApp(){
  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
  const app=$('#app'),out=`<button class="btn" data-act="signout">${L('تسجيل الخروج','Sign out')}</button>`,who=S.user?`<p class="note num">${esc(S.user)}</p>`:'';
- if(S.auth==='out'){S.modal=null;if(S.staff){app.innerHTML=gate(staffForm());return}app.innerHTML=gate(`<p>${L('ادخل بحساب Google الخاص بالشركة','Sign in with your company Google account')} <span class="num">@${DOMAIN}</span></p><button class="btn pri big" data-act="signin">${L('الدخول بحساب Google','Sign in with Google')}</button>${S.loginErr?`<p class="err">${esc(S.loginErr)}</p>`:''}<div class="gor"><span>${L('أو','or')}</span></div><button class="btn big" data-act="staff-open">${L('الدخول برقم الهوية','Sign in with your ID number')}</button><p class="note">${L('للموظفين اللي ما عندهم إيميل شركة','For employees without a company email')}</p>${waHelp()}`);return}
+ if(S.auth==='out'){S.modal=null;if(S.staff){app.innerHTML=gate(staffForm());return}app.innerHTML=gate(`<p>${L('سجّل دخولك بإيميل الشركة','Sign in with your company email')} <bdi class="num">@${DOMAIN}</bdi></p><button class="btn pri big" data-act="signin">${L('الدخول بحساب Google','Sign in with Google')}</button>${S.loginErr?`<p class="err">${esc(S.loginErr)}</p>`:''}<div class="gor"><span>${L('أو','or')}</span></div><button class="btn big" data-act="staff-open">${L('الدخول برقم الهوية','Sign in with your ID number')}</button><p class="note">${L('إذا ما عندك إيميل شركة','If you don’t have a company email')}</p>${waHelp()}`);return}
  if(S.auth==='denied'){S.modal=null;app.innerHTML=gate(`<p><b>${L('هذا الحساب من خارج الشركة','This account is outside the company')}</b></p>${who}<p class="note">${L('الدخول متاح لحسابات','Access is limited to')} <span class="num">@${DOMAIN}</span> ${L('فقط. سجّل الخروج وادخل بإيميل الشركة.','accounts. Sign out and use your company email.')}</p>${out}`);return}
  if(S.auth==='in'&&isStaffKey(S.user)&&(S.err==='permission-denied'||(S.ready&&!S.emps[S.user]))){S.modal=null;staffWatchMine();app.innerHTML=gate(staffPending(out));return}
  if(S.err){S.modal=null;app.innerHTML=gate(S.err==='permission-denied'?`<p><b>${L('حسابك غير مفعّل في النظام','Your account is not activated')}</b></p>${who}<p class="note">${L('راجع الموارد البشرية لإضافتك إلى قائمة الموظفين، ثم حدّث الصفحة.','Ask HR to add you to the employee list, then reload the page.')}</p>${out}`:`<p><b>${L('تعذّر الاتصال بقاعدة البيانات','Could not reach the database')}</b></p><p class="note">${L('تحقق من الاتصال ثم حدّث الصفحة.','Check your connection and reload the page.')} <span class="num">(${esc(S.err)})</span></p>${out}`);return}
@@ -2722,11 +2775,46 @@ function shellHTML(tabs,has,me,bal,noRoute,setup){const cur=tabs.find(t=>t[0]===
   </main>
   <footer class="foot"><span>© <span class="num">${new Date().getFullYear()}</span> ${esc(coFull(S.lang))}</span><span class="num">${esc(S.user)}</span></footer>
  </div>${tabBar(tabs)}</div>`}
-function gate(inner){const it=[['mine','الإجازات والخطابات','Leave and letters','ارفع طلبك وتابع مساره حتى يُعتمد','Submit a request and follow it until it is approved'],['pay','طلبات السداد','Payment requests','ارفع فاتورة المورّد واختر الشركة التي تدفع','Upload a supplier invoice and pick the paying company'],['att','الحضور','Attendance','سجل الحضور من أجهزة البصمة في الفروع','Check-ins from the fingerprint devices at each branch'],['tk','المهام','Tasks','ما أُسند إليك وما أنجزته','What is assigned to you and what is done']];
+const GS=[
+ ['leave','الإجازات','Leave','قدّم إجازتك وشوف كل موافقة أول بأول.','Request leave and see each approval as it happens.'],
+ ['pay','السداد','Payments','ارفع الفاتورة، وتوصل للاعتماد ثم التحويل.','Upload the invoice; it goes to approval, then transfer.'],
+ ['adv','السلف','Advances','حدّد المبلغ وقسّطه على راحتك حتى 12 شهر.','Pick an amount and spread it over up to 12 months.'],
+ ['att','الحضور','Attendance','بصمتك اليوم وسجل أيامك في شاشة وحدة.','Today’s check-in and your recent days on one screen.']];
+const gsTick=P('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+function gsScene(k){const ok=(t,s,i)=>`<li style="--k:${i}"><i>${gsTick}</i><div><b>${t}</b><small>${s}</small></div></li>`;
+ if(k==='leave')return `<div class="gs-h"><span class="gs-ic">${NAVI.mine}</span><div><b>${L('إجازة سنوية','Annual leave')}</b><small><bdi>${L('3 أيام · 21 – 23 ديسمبر','3 days · 21–23 Dec')}</bdi></small></div><em class="gs-chip">${L('معتمد','Approved')}</em></div>
+  <ol class="gs-steps">${ok(L('قدّمت الطلب','You submitted'),L('الأحد 9:10 ص','Sun 9:10 am'),0)}${ok(L('المدير المباشر','Line manager'),L('وافق بعد ساعة','Approved an hour later'),1)}${ok(L('الموارد البشرية','Human resources'),L('اعتمد الطلب','Approved the request'),2)}</ol>`;
+ if(k==='pay')return `<div class="gs-h"><span class="gs-ic">${NAVI.pay}</span><div><b>${L('طلب سداد فاتورة','Invoice payment')}</b><small>${L('مورّد أجهزة','Hardware supplier')}</small></div><em class="gs-chip">${L('تم التحويل','Transferred')}</em></div>
+  <div class="gs-amt"><span class="num">12,500</span><small>${L('ر.س','SAR')}</small></div>
+  <ol class="gs-steps">${ok(L('الموافقة','Approval'),L('وافق المدير التنفيذي','Approved by the CEO'),0)}${ok(L('التحويل','Transfer'),L('حوّلت المالية المبلغ','Finance sent the money'),1)}</ol>`;
+ if(k==='adv')return `<div class="gs-h"><span class="gs-ic">${P('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>')}</span><div><b>${L('سلفة','Salary advance')}</b><small>${L('على 6 أشهر','Over 6 months')}</small></div><em class="gs-chip">${L('معتمدة','Approved')}</em></div>
+  <div class="gs-amt"><span class="num">6,000</span><small>${L('ر.س','SAR')}</small></div>
+  <div class="gs-bars">${[1,2,3,4,5,6].map(i=>`<span style="--k:${i}"><i></i><small class="num">${i}</small></span>`).join('')}</div><p class="gs-cap"><span class="num">1,000</span> ${L('ر.س كل شهر','SAR a month')}</p>`;
+ return `<div class="gs-h"><span class="gs-ic">${NAVI.att}</span><div><b>${L('حضور اليوم','Today')}</b><small>${L('فرع الرياض','Riyadh branch')}</small></div><em class="gs-chip">${L('في الوقت','On time')}</em></div>
+  <div class="gs-clock"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="t"/><circle cx="60" cy="60" r="52" class="p"/></svg><div><b class="num">07:56</b><small>${L('وقت البصمة','Checked in')}</small></div></div>
+  <div class="gs-week">${(S.lang==='ar'?['أحد','اثنين','ثلاثاء','أربعاء','خميس']:['Sun','Mon','Tue','Wed','Thu']).map((d,i)=>`<span style="--k:${i}" class="${i<4?'on':'now'}"><i></i>${d}</span>`).join('')}</div>`}
+function gate(inner){const sc=(window.__gsI||0)%GS.length;
  return `<div class="gate"><div class="g-main"><div class="gtop"><div class="gb"><img src="${MARK}" alt="UTiTCo"><span>UTiTCo</span></div><div class="grow"><button class="iconbtn lang-t" data-act="lang" lang="${S.lang==='ar'?'en':'ar'}">${L('English','عربي')}</button><button class="iconbtn" data-act="theme" aria-label="${L('تبديل الوضع الفاتح والداكن','Toggle light and dark')}">${themeNow()==='dark'?IC.sun:IC.moon}</button></div></div>
  <div class="gcard"><span class="geyebrow">${esc(coFull(S.lang))}</span><h1>${L('نظام الطلبات الداخلية','Internal requests')}</h1>${inner}</div>
  <div class="g-foot">© <span class="num">${new Date().getFullYear()}</span> UTiTCo</div></div>
- <aside class="g-side"><h2>${L('ما تنجزه من هنا','What you can do here')}</h2><ul class="g-list">${it.map(x=>`<li><i aria-hidden="true">${NAVI[x[0]]}</i><div><b>${L(x[1],x[2])}</b><span>${L(x[3],x[4])}</span></div></li>`).join('')}</ul></aside></div>`}
+ <aside class="g-side" aria-label="${L('نظرة على النظام','A look at the system')}"><div class="gs-in">
+  <h2>${L('قدّم طلبك، وتابعه لين يخلص.','Submit it. Track it. Done.')}</h2>
+  <div class="gs-stage" data-s="${sc}">${GS.map((g,i)=>`<div class="gs-card${i===sc?' on':''}" data-i="${i}" aria-hidden="${i!==sc}">${gsScene(g[0])}</div>`).join('')}</div>
+  <div class="gs-tabs" role="tablist">${GS.map((g,i)=>`<button role="tab" data-act="gs" data-i="${i}" aria-selected="${i===sc}" class="${i===sc?'on':''}"><span class="gs-bar"><i></i></span><b>${L(g[1],g[2])}</b></button>`).join('')}</div>
+  <p class="gs-say" aria-live="polite">${L(GS[sc][3],GS[sc][4])}</p>
+ </div></aside></div>`}
+(function(){const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,DUR=5200;let t0=performance.now(),paused=false;
+ function show(i){window.__gsI=i;t0=performance.now();const st=document.querySelector('.gs-stage');if(!st)return;st.dataset.s=i;
+  st.querySelectorAll('.gs-card').forEach(c=>{const on=+c.dataset.i===i;c.classList.toggle('on',on);c.setAttribute('aria-hidden',!on);if(on){c.classList.remove('play');void c.offsetWidth;c.classList.add('play')}});
+  document.querySelectorAll('.gs-tabs button').forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);const bar=b.querySelector('.gs-bar i');if(bar){bar.style.transition='none';bar.style.transform='scaleX(0)'}});
+  const say=document.querySelector('.gs-say');if(say){say.classList.remove('in');void say.offsetWidth;say.textContent=L(GS[i][3],GS[i][4]);say.classList.add('in')}}
+ let last=performance.now();
+ function loop(now){const dt=now-last;last=now;const st=document.querySelector('.gs-stage');if(st){if(!st.dataset.init){st.dataset.init=1;show(window.__gsI||0)}
+   if(paused||document.hidden)t0+=dt;const b=document.querySelector('.gs-tabs button.on .gs-bar i'),k=Math.min(1,(now-t0)/DUR);if(b&&!RM)b.style.transform=`scaleX(${k})`;
+   if(!RM&&k>=1)show(((window.__gsI||0)+1)%GS.length)}else t0=now;requestAnimationFrame(loop)}
+ requestAnimationFrame(loop);
+ document.addEventListener('mouseover',e=>{paused=!!(e.target.closest&&e.target.closest('.gs-stage'))});
+ Object.assign(ACT,{gs:el=>show(+el.dataset.i)})})();
 Object.assign(ACT,{nav:()=>{S.navOpen=!S.navOpen;const s=document.querySelector('.shell');if(s)s.classList.toggle('nav-open',S.navOpen)}});
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('.s-item');if(t&&S.navOpen){S.navOpen=false;const s=document.querySelector('.shell');if(s)s.classList.remove('nav-open')}},true);
 
