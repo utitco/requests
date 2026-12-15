@@ -557,6 +557,20 @@ button.kpi.on{outline:2px solid var(--brand,#557D6C);outline-offset:-2px}
 #attxf .sh-f{margin:0 -18px -18px}
 .att-dev.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
 .att-dev small{color:var(--ink-3)}
+.pay-box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.pay-box legend{padding:0 6px;font-weight:600}
+fieldset.f{border:0;padding:0;margin:0}fieldset.f.pay-box{border:1px solid var(--line);padding:12px 14px}
+fieldset.f legend{font-weight:600;margin-bottom:4px;font-size:13.5px}
+.seg{display:flex;gap:16px;flex-wrap:wrap}.seg label,.chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pay-files{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.pay-files li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface)}
+.pay-files li svg{width:18px;height:18px;flex:none;color:var(--brand)}.pay-files li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.pay-h{font-size:14.5px;margin:4px 0 -8px;color:var(--brand-ink)}
+.pay-tl{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}.pay-tl q{display:block;color:var(--ink-2);font-size:13px}.pay-tl li.now{color:var(--wait)}
+.pay-act{border:1px solid var(--brand-soft);background:var(--brand-soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.pay-chks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 14px;max-height:260px;overflow:auto}
+.btn.danger{color:var(--bad);border-color:var(--bad-line)}
+tr[data-act="pay-open"]{cursor:pointer}
 td.num small{display:block;color:var(--ink-3);font-size:11px;font-family:inherit}
 </style>
 </head>
@@ -656,9 +670,9 @@ const IC={
 };
 const TYPES={
  leave:{ar:'إجازة',en:'Leave',dAr:'نموذج طلب إجازة',dEn:'Leave Request Form',file:'Leave-Request',route:['mgr','hr']},
- custody:{ar:'عهدة',en:'Asset custody',dAr:'نموذج استلام عهدة',dEn:'Asset Custody Form',file:'Custody-Form',route:['mgr','fin']},
+ custody:{off:1,ar:'عهدة',en:'Asset custody',dAr:'نموذج استلام عهدة',dEn:'Asset Custody Form',file:'Custody-Form',route:['mgr','fin']},
  purchase:{ar:'مشتريات',en:'Purchase',dAr:'طلب شراء',dEn:'Purchase Requisition',file:'Purchase-Requisition',route:['mgr','fin']},
- maint:{ar:'صيانة',en:'Maintenance',dAr:'طلب صيانة',dEn:'Maintenance Work Order',file:'Maintenance-Order',route:['mgr']},
+ maint:{off:1,ar:'صيانة',en:'Maintenance',dAr:'طلب صيانة',dEn:'Maintenance Work Order',file:'Maintenance-Order',route:['mgr']},
  letter:{ar:'خطاب تعريف',en:'Employment letter',dAr:'شهادة تعريف',dEn:'Employment Certificate',file:'Employment-Certificate',route:['hr']},
  advance:{ar:'سلفة',en:'Salary advance',dAr:'نموذج طلب سلفة',dEn:'Salary Advance Form',file:'Salary-Advance',route:['mgr','hr','fin']}
 };
@@ -790,6 +804,7 @@ function renderApp(){
  if(canManage()||canWatch())tabs.push(['att',L('الحضور','Attendance'),ATT.dev.filter(d=>!d.allowed||now()-(d.last||0)>DAY).length]);
  if(canManage())tabs.push(['tk',L('المهام','Tasks'),0]);
  if(canManage())tabs.push(['hr',L('ملفات الموظفين','Employee files'),H.key===hrKey()?H.reps.filter(r=>r.status==='sent'&&!r.seenAt).length:0]);
+ if(has||paySees())tabs.push(['pay',L('طلبات السداد','Payment requests'),(payWatch(),PAY.cfg&&PAY.ready?payTodo():0)]);
  if(canPurch())tabs.push(['purch',L('مشتريات المورّدين','Supplier purchasing')]);
  if(canManage())tabs.push(['emps',L('الموظفون','Employees')]);
  if(isAdmin())tabs.push(['settings',L('الإعدادات','Settings')]);
@@ -826,7 +841,7 @@ function renderApp(){
  </div></footer>`;
 }
 
-function panel(){if(S.tab==='stats')return stats();if(S.tab==='verify')return verify();if(S.tab==='att')return attPanel();if(S.tab==='audit')return audPanel();if(S.tab==='team')return teamPanel();if(S.tab==='tk')return tkPanel();if(S.tab==='mytk')return myTkPanel();if(S.tab==='hr')return hrPanel();if(S.tab==='wr')return wrPanel();if(S.tab==='myfile')return myFilePanel();if(S.tab==='purch')return purchPanel();if(S.tab==='emps')return empsPanel();if(S.tab==='settings')return settingsPanel();
+function panel(){if(S.tab==='pay')return payPanel();if(S.tab==='stats')return stats();if(S.tab==='verify')return verify();if(S.tab==='att')return attPanel();if(S.tab==='audit')return audPanel();if(S.tab==='team')return teamPanel();if(S.tab==='tk')return tkPanel();if(S.tab==='mytk')return myTkPanel();if(S.tab==='hr')return hrPanel();if(S.tab==='wr')return wrPanel();if(S.tab==='myfile')return myFilePanel();if(S.tab==='purch')return purchPanel();if(S.tab==='emps')return empsPanel();if(S.tab==='settings')return settingsPanel();
  return `<div class="tools">
   <input type="search" id="q" placeholder="${L('ابحث بالرقم المرجعي أو الاسم أو التفاصيل','Search by reference, name or details')}" value="${esc(S.f.q)}" aria-label="${L('بحث','Search')}">
   <select id="ft" aria-label="${L('النوع','Type')}"><option value="">${L('كل الأنواع','All types')}</option>${Object.keys(TYPES).map(k=>`<option value="${k}"${S.f.type===k?' selected':''}>${L(TYPES[k].ar,TYPES[k].en)}</option>`).join('')}</select>
@@ -879,7 +894,7 @@ function verify(){const refs=S.reqs.slice(0,3).map(r=>r.ref);let res='';
 /* ---------- overlays ---------- */
 function renderOv(){const m=S.modal,el=$('#ov');if(!m){el.innerHTML='';document.body.style.overflow='';return}
  document.body.style.overflow='hidden';
- el.innerHTML=m.kind==='detail'?detail(m):m.kind==='new'?newForm(m):m.kind==='emp'?empForm(m):m.kind==='imp'?impView(m):PK.includes(m.kind)?purchOv(m):m.kind==='hrf'?hrOv(m):m.kind==='wt'?wtOv(m):m.kind==='tki'||m.kind==='tkn'?tkOv(m):m.kind==='attcfg'?attCfgOv(m):m.kind==='attfix'?attFixOv(m):m.kind==='sreq'?sreqOv(m):m.kind==='attdn'?attDnOv(m):m.kind==='pp'?ppView(m):docView(m);if(!S.modal){el.innerHTML='';document.body.style.overflow='';return}
+ el.innerHTML=m.kind==='payn'?payNewOv(m):m.kind==='payd'?payDetOv(m):m.kind==='paycf'?payCfgOv(m):m.kind==='detail'?detail(m):m.kind==='new'?newForm(m):m.kind==='emp'?empForm(m):m.kind==='imp'?impView(m):PK.includes(m.kind)?purchOv(m):m.kind==='hrf'?hrOv(m):m.kind==='wt'?wtOv(m):m.kind==='tki'||m.kind==='tkn'?tkOv(m):m.kind==='attcfg'?attCfgOv(m):m.kind==='attfix'?attFixOv(m):m.kind==='sreq'?sreqOv(m):m.kind==='attdn'?attDnOv(m):m.kind==='pp'?ppView(m):docView(m);if(!S.modal){el.innerHTML='';document.body.style.overflow='';return}
  if(m.kind==='doc'||m.kind==='pp')fit();}
 function detailBody(r,l){const d=r.d,A=(l||S.lang)==='ar',kv=p=>`<dl class="kv">${p.filter(Boolean).map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`;
  const dt=s=>`${fG(d2ts(s))} <small class="note">· ${fH(d2ts(s))}</small>`;
@@ -947,7 +962,7 @@ function newForm(m){const t=m.type,d=m.d,inv=n=>m.errs[n]?' aria-invalid="true"'
  return `<div class="ov mid" data-act="close-bg"><form class="sheet" id="nform" role="dialog" aria-modal="true" aria-label="${L('طلب جديد','New request')}" novalidate>
   <div class="sh-h"><h2>${L('طلب جديد','New request')}</h2><button type="button" class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button></div>
   <div class="sh-b">
-   <div class="tiles">${Object.keys(TYPES).map(k=>`<button type="button" class="tile" aria-pressed="${t===k}" data-act="pick" data-type="${k}"><i class="ic">${IC[k]}</i><b>${L(TYPES[k].ar,TYPES[k].en)}</b><small>${TYPES[k].route.map(s=>o2(STAGE[s])).join(S.lang==='ar'?' ← ':' → ')}</small></button>`).join('')}</div>
+   <div class="tiles">${Object.keys(TYPES).filter(k=>!TYPES[k].off).map(k=>`<button type="button" class="tile" aria-pressed="${t===k}" data-act="pick" data-type="${k}"><i class="ic">${IC[k]}</i><b>${L(TYPES[k].ar,TYPES[k].en)}</b><small>${TYPES[k].route.map(s=>o2(STAGE[s])).join(S.lang==='ar'?' ← ':' → ')}</small></button>`).join('')}</div>
    ${t?body+`<div class="live" id="live"${lv?'':' hidden'}>${lv}</div>`:`<p class="note">${L('اختر نوع الطلب لعرض النموذج. تحت كل نوع مسار اعتماده.','Pick a request type to see its form. Each type shows its approval route.')}</p>`}
   </div>
   ${t?`<div class="sh-f"><button type="button" class="btn" data-act="close">${L('إلغاء','Cancel')}</button><button type="submit" class="btn pri">${L('تقديم الطلب','Submit request')}</button></div>`:''}
@@ -1551,7 +1566,7 @@ function teamPanel(){if(H.key!==hrKey()){hrLoad();return `<p class="note">${L('�
 function logA(a,k){if(S.auth!=='in'||!S.user||!BE.audit)return;try{const p=BE.audit({by:S.realUser||S.user,as:S.as?S.user:'',a:String(a).slice(0,80),k:String(k==null?'':k).slice(0,200),t:now()});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function presPing(first){if(S.auth!=='in'||!S.user||!BE.ping)return;try{const p=BE.ping(S.realUser||S.user,!!first);if(p&&p.catch)p.catch(()=>{})}catch(e){}
  if(first){const lk='uti.lastLog.'+(S.realUser||S.user),last=+store.get(lk)||0;if(now()-last>30*60000){store.set(lk,String(now()));logA('دخول النظام','')}}}
-const AUD={saveEmployee:k=>['حفظ بيانات موظف',k],importEmployees:it=>['استيراد موظفين من Excel',it.length+' موظف'],empDel:k=>['حذف موظف',k],empMove:(a,b)=>['فتح حساب دخول لموظف',b],
+const AUD={payCreate:o=>['رفع طلب سداد',o.ref+' · '+o.supName+' · '+o.amount+' '+o.cur],payUpdate:(id,p,k)=>[{approve:'موافقة على طلب سداد',reject:'رفض طلب سداد',paid:'تسجيل تحويل طلب سداد',cancel:'إلغاء طلب سداد',edit:'تعديل طلب سداد',files:'إرفاق ملفات طلب سداد'}[k]||'تحديث طلب سداد',((PAY.reqs.find(r=>r.id===id)||{}).ref||id)+(p.decNote?' · '+p.decNote:'')],payCfgSave:()=>['تعديل إعدادات طلبات السداد',''],saveEmployee:k=>['حفظ بيانات موظف',k],importEmployees:it=>['استيراد موظفين من Excel',it.length+' موظف'],empDel:k=>['حذف موظف',k],empMove:(a,b)=>['فتح حساب دخول لموظف',b],
  saveConfig:id=>['تعديل الإعدادات',{company:'بيانات الشركة والختم',routing:'المعتمدون',wrtasks:'المهام الجاهزة'}[id]||id],hrSaveFile:k=>['تعديل ملف موظف',k],hrSaveNote:k=>['ملاحظة في ملف موظف',k],
  hrPutDoc:m=>['رفع مستند',m.emp+' · '+m.name],hrDelDoc:id=>['حذف مستند',((H.docs||[]).find(d=>d.id===id)||{}).name||id],hrPatchRep:(id,p)=>p&&p.status?['إعادة تقرير أسبوعي للتعديل',id]:null,hrSaveRep:(id,d)=>d&&d.status==='sent'?['إرسال تقرير أسبوعي',d.week]:null,
  repDel:id=>['حذف تقرير أسبوعي',id],reqDel:id=>['حذف طلب',((S.reqs||[]).find(r=>r.id===id)||{}).ref||id],addRequest:r=>['تقديم طلب',r.ref],
@@ -1945,6 +1960,239 @@ const ACT={
  vchip(el){S.vq=el.dataset.ref;doVerify()}
 };
 function doVerify(){const q=S.vq.trim().toUpperCase();const r=S.reqs.find(x=>x.ref===q);S.vres=q?(r?r.id:null):undefined;render()}
+/* ===== طلبات السداد (فواتير المشتريات) ===== */
+const PAYCO=[['utit','الشركة العالمية للتجارة والتقنية المعلوماتية','Universal Trading & Information Technology Co.'],['nahj','نهج التفوق للتطوير التجاري','Nahj Altafawoq Commercial Development'],['anwa','مؤسسة أنواع التقنية','Types of Technology Est.'],['kayan','الكيان المتميز','Distinguished Entity']];
+const PAYCUR=['SAR','USD','EUR','CNY','AED','GBP'];
+const PAYST={pending:['بانتظار الموافقة','Awaiting approval','warn'],approved:['موافق عليه · بانتظار التحويل','Approved · awaiting transfer','warn'],rejected:['مرفوض','Rejected','bad'],paid:['تم التحويل','Transferred','ok'],cancelled:['ملغى','Cancelled','mut']};
+const PAYINTL=[['supPost','الرمز البريدي للمورد','Supplier post code'],['supAddr','عنوان المورد','Supplier address'],['supCity','مدينة المورد','Supplier city'],['supName','اسم المورد','Supplier name'],['bankAddr','عنوان البنك','Bank address'],['bankCity','مدينة البنك','Bank city'],['bankName','اسم البنك','Bank name'],['swift','رمز السويفت (SWIFT)','SWIFT code'],['acct','الآيبان / رقم الحساب','IBAN / account number'],['country','الدولة','Country']];
+let PAY={cfg:null,reqs:[],ready:false,key:'',sups:[],un:[]};
+const payCoName=(k,l)=>{const c=PAYCO.find(x=>x[0]===k);return c?((l||S.lang)==='ar'?c[1]:c[2]):(k||'—')};
+const payMe=()=>S.realUser||S.user;
+const pcfg=()=>PAY.cfg||{};
+const payApprOf=e=>{const c=pcfg();return e===c.approver?(c.backup||''):(c.approver||'')};
+const payIsAppr=()=>{const c=pcfg(),u=S.user;return !!u&&(c.approver===u||c.backup===u)};
+const payIsPayer=()=>!!S.user&&pcfg().payer===S.user;
+const payIsArch=()=>!!S.user&&(pcfg().archive||[]).includes(S.user);
+const paySees=()=>isAdmin()||payIsAppr()||payIsPayer()||payIsArch();
+const payCanDecide=r=>r.status==='pending'&&r.emp!==S.user&&(r.appr===S.user||isAdmin());
+const payCanPay=r=>r.status==='approved'&&(payIsPayer()||isAdmin());
+const payCanEdit=r=>r.emp===S.user&&(r.status==='pending'||r.status==='rejected');
+const payAmt=r=>`<span class="num">${fN(+r.amount||0,2)}</span> ${esc(r.cur||'SAR')}`;
+const payChip=r=>{const s=PAYST[r.status]||PAYST.pending;return `<span class="hchip ${s[2]}">${L(s[0],s[1])}</span>`};
+const ibanClean=s=>String(s||'').replace(/\s+/g,'').toUpperCase();
+function ibanOK(s){s=ibanClean(s);if(!/^SA\d{22}$/.test(s))return false;const r=(s.slice(4)+s.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let m=0;for(const ch of r)m=(m*10+(+ch))%97;return m===1}
+const payTodo=()=>{const me=S.user;return PAY.reqs.filter(r=>(r.status==='pending'&&r.appr===me&&r.emp!==me)||(r.status==='approved'&&payIsPayer())||(r.status==='rejected'&&r.emp===me)||(r.status==='paid'&&payIsArch()&&!(r.saved||{})[me.replace(/\./g,'_')])).length};
+function payWatch(){if(S.auth!=='in'||!S.ready||!S.user||!BE.payCfgWatch)return;
+ if(!PAY.cfgOn){PAY.cfgOn=true;BE.payCfgWatch(c=>{PAY.cfg=c||{};payWatch();renderApp()})}
+ if(!PAY.cfg)return;const k=S.user+'|'+(paySees()?'all':'mine');if(k===PAY.key)return;PAY.key=k;PAY.un.forEach(f=>{try{f()}catch(e){}});PAY.un=[];PAY.ready=false;
+ PAY.un.push(BE.payWatch(paySees()?null:S.user,rs=>{PAY.reqs=rs;PAY.ready=true;renderApp();if(S.modal&&/^pay/.test(S.modal.kind))renderOv()},e=>{console.error(e);PAY.ready=true;PAY.err=1;renderApp()}))}
+function payFilter(){const f=S.payF||{},q=(f.q||'').trim().toLowerCase();return PAY.reqs.filter(r=>(!f.st||(f.st==='todo'?payTodoOne(r):r.status===f.st))&&(!f.co||r.co===f.co)&&(!f.m||String(r.invDate||iso(r.at)).slice(0,7)===f.m||iso(r.at).slice(0,7)===f.m)&&(!q||[r.ref,r.supName,r.invNo,nm(emp(r.emp)),r.reason,r.benName].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.at-a.at)}
+const payTodoOne=r=>{const me=S.user;return (r.status==='pending'&&r.appr===me&&r.emp!==me)||(r.status==='approved'&&payIsPayer())||(r.status==='rejected'&&r.emp===me)||(r.status==='paid'&&payIsArch()&&!(r.saved||{})[me.replace(/\./g,'_')])};
+function payPanel(){payWatch();if(!PAY.cfg||!PAY.ready)return `<p class="note">${L('جارٍ التحميل…','Loading…')}</p>`;
+ const c=pcfg(),ready=!!c.approver&&!!c.payer,all=PAY.reqs,f=S.payF||{},rows=payFilter(),sees=paySees(),me=S.user;
+ const k=[[L('بانتظار الموافقة','Awaiting approval'),all.filter(r=>r.status==='pending').length],[L('بانتظار التحويل','Awaiting transfer'),all.filter(r=>r.status==='approved').length],[L('تم تحويلها','Transferred'),all.filter(r=>r.status==='paid').length],[L('مرفوضة','Rejected'),all.filter(r=>r.status==='rejected').length]];
+ const role=[payIsAppr()?L('أنت معتمد طلبات السداد: توافق أو ترفض.','You approve payment requests.'):'',payIsPayer()?L('أنت منفّذ التحويل: تحوّل الطلبات الموافق عليها وتسجّل التحويل.','You make the transfers for approved requests and record them.'):'',payIsArch()?L('لك الاطلاع على الطلبات وتنزيلها وحفظها.','You can view, download and file the requests.'):''].filter(Boolean).join(' ');
+ const months=[...new Set(all.map(r=>iso(r.at).slice(0,7)))].sort().reverse();
+ return `<div class="hr-top"><p class="note">${L('ارفع فاتورة المشتريات واطلب سدادها: تروح للموافقة، وبعدها للتحويل. تقدر تتابع حالة طلبك هنا.','Upload a purchase invoice and request its payment: it goes for approval, then for transfer. Track your request here.')}${role?' <b>'+role+'</b>':''}</p>
+  <div class="hr-acts">${S.emps[me]?`<button class="btn pri" data-act="pay-new"${ready?'':' disabled'}>${IC.plus}${L('طلب سداد جديد','New payment request')}</button>`:''}${isAdmin()?`<button class="btn" data-act="pay-cfg">${L('إعدادات السداد','Payment settings')}</button>`:''}</div></div>
+ ${ready?'':`<div class="guide"><b>${L('طلبات السداد قيد الإعداد','Payment requests are being set up')}</b><span>${isAdmin()?L('حدّد المعتمد ومنفّذ التحويل من «إعدادات السداد».','Choose the approver and the transfer officer in Payment settings.'):L('ما تحدد المعتمد بعد. راجع مدير النظام.','No approver yet. Contact the system admin.')}</span></div>`}
+ ${sees?`<div class="kpis">${k.map(x=>`<div class="kpi"><span>${x[0]}</span><b class="num">${x[1]}</b></div>`).join('')}</div>`:''}
+ <div class="hr-acts" style="margin-top:14px;align-items:center">
+  <select id="pay-st" style="width:auto" aria-label="${L('الحالة','Status')}"><option value="">${L('كل الحالات','All statuses')}</option><option value="todo" ${f.st==='todo'?'selected':''}>${L('المطلوب مني','Needs my action')} (${payTodo()})</option>${Object.keys(PAYST).map(s=>`<option value="${s}" ${f.st===s?'selected':''}>${L(PAYST[s][0],PAYST[s][1])}</option>`).join('')}</select>
+  <select id="pay-co" style="width:auto" aria-label="${L('الشركة','Company')}"><option value="">${L('كل الشركات','All companies')}</option>${PAYCO.map(x=>`<option value="${x[0]}" ${f.co===x[0]?'selected':''}>${esc(payCoName(x[0]))}</option>`).join('')}</select>
+  <select id="pay-m" style="width:auto" aria-label="${L('الشهر','Month')}"><option value="">${L('كل الأشهر','All months')}</option>${months.map(m=>`<option value="${m}" ${f.m===m?'selected':''}>${m}</option>`).join('')}</select>
+  <input id="pay-q" type="search" value="${esc(f.q||'')}" placeholder="${L('بحث: مورد، فاتورة، موظف…','Search: supplier, invoice, employee…')}" style="width:auto;flex:1;min-width:160px">
+  ${rows.length?`<button class="btn" data-act="pay-xlsx">${IC.dl}${L('كشف Excel','Excel register')}</button><button class="btn" data-act="pay-zipall">${IC.dl}${L('تنزيل الملفات','Download files')} (<span class="num">${rows.length}</span>)</button>`:''}
+ </div>
+ ${rows.length?`<div class="hr-wrap"><table class="hr-t"><thead><tr><th>${L('الطلب','Request')}</th><th>${L('المورد والفاتورة','Supplier & invoice')}</th><th>${L('المبلغ','Amount')}</th><th>${L('مقدّم الطلب','Requested by')}</th><th>${L('الحالة','Status')}</th></tr></thead><tbody>${rows.map(r=>`<tr data-act="pay-open" data-id="${esc(r.id)}" tabindex="0"><td><b class="num">${esc(r.ref)}</b><small>${fS(r.at)} · ${r.kind==='intl'?L('حوالة دولية','International'):L('حوالة محلية','Local')}</small><small>${esc(payCoName(r.co))}</small></td><td><b>${esc(r.supName||'—')}</b><small>${L('فاتورة','Invoice')} <span class="num">${esc(r.invNo||'—')}</span>${r.invDate?' · '+fS(d2ts(r.invDate)):''}</small>${r.dupOf?`<small class="err">${L('احتمال تكرار مع','Possible duplicate of')} ${esc(r.dupOf)}</small>`:''}</td><td>${payAmt(r)}${r.due?`<small>${L('الاستحقاق','Due')} ${fS(d2ts(r.due))}</small>`:''}</td><td>${esc(nm(emp(r.emp)))}</td><td>${payChip(r)}${payTodoOne(r)?`<small><b>${L('مطلوب منك','Your action')}</b></small>`:''}${payIsArch()&&r.status==='paid'?`<small>${(r.saved||{})[me.replace(/\./g,'_')]?L('حفظتها','Filed'):L('لم تُحفظ بعد','Not filed yet')}</small>`:''}</td></tr>`).join('')}</tbody></table></div>`
+ :`<div class="chart" style="margin-top:14px"><p class="note">${all.length?L('لا توجد طلبات بهذا الفلتر.','No requests match this filter.'):L('لا توجد طلبات سداد بعد.','No payment requests yet.')}</p></div>`}`}
+
+/* --- form --- */
+function payBlank(){return {kind:'local',co:'',cur:'SAR',files:[],newFiles:[],saveSup:true}}
+function payNewOv(m){const d=m.d,x=`<button type="button" class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button>`,intl=d.kind==='intl';
+ const inp=(n,lbl,o)=>`<div class="f${o&&o.wide?' wide':''}"><label for="pf-${n}">${lbl}${o&&o.opt?` <small class="note">(${L('اختياري','optional')})</small>`:''}</label><input id="pf-${n}" name="${n}" value="${esc(d[n]==null?'':d[n])}" ${o&&o.type?`type="${o.type}"`:'type="text"'} dir="${o&&o.ltr?'ltr':'auto'}" ${o&&o.attr||''}></div>`;
+ const sups=PAY.sups||[];
+ const fl=d.files.filter(f=>!f.rm),nf=m.newFiles||[];
+ return `<div class="ov mid" data-act="close-bg"><form class="sheet" id="payrq" role="dialog" aria-modal="true" novalidate><div class="sh-h"><h2>${m.id?L('تعديل طلب السداد','Edit payment request')+' <span class="num">'+esc(d.ref||'')+'</span>':L('طلب سداد فاتورة','Invoice payment request')}</h2>${x}</div><div class="sh-b">
+ ${m.id&&d.status==='rejected'?`<p class="err">${L('الطلب مرفوض','Rejected')}${d.decNote?': '+esc(d.decNote):''}. ${L('عدّل وأرسله مرة ثانية.','Edit and send it again.')}</p>`:''}
+ <fieldset class="f"><legend>${L('الشركة اللي تطلع منها الحوالة','Company paying the transfer')}</legend><select name="co" id="pf-co" required><option value="">${L('اختر الشركة…','Choose the company…')}</option>${PAYCO.map(c=>`<option value="${c[0]}" ${d.co===c[0]?'selected':''}>${esc(payCoName(c[0]))}</option>`).join('')}</select></fieldset>
+ <fieldset class="f"><legend>${L('نوع الحوالة','Transfer type')}</legend><div class="seg"><label><input type="radio" name="kind" value="local" ${!intl?'checked':''}> ${L('محلية','Local')}</label><label><input type="radio" name="kind" value="intl" ${intl?'checked':''}> ${L('دولية','International')}</label></div></fieldset>
+ <div class="grid2">
+  ${intl?'':inp('supName',L('اسم المورد','Supplier name'),{attr:'maxlength="150" required'})}
+  ${inp('invNo',L('رقم الفاتورة','Invoice number'),{ltr:1,attr:'maxlength="60" required'})}
+  ${inp('invDate',L('تاريخ الفاتورة','Invoice date'),{type:'date'})}
+  ${inp('amount',L('المبلغ','Amount'),{type:'text',ltr:1,attr:'inputmode="decimal" required'})}
+  <div class="f"><label for="pf-cur">${L('العملة','Currency')}</label><select id="pf-cur" name="cur">${PAYCUR.map(c=>`<option ${d.cur===c?'selected':''}>${c}</option>`).join('')}${d.cur&&!PAYCUR.includes(d.cur)?`<option selected>${esc(d.cur)}</option>`:''}</select></div>
+  ${inp('due',L('تاريخ استحقاق السداد','Payment due date'),{type:'date',opt:1})}
+ </div>
+ ${intl?`<fieldset class="f pay-box"><legend>${L('بيانات المورد والبنك (حوالة دولية)','Supplier & bank details (international)')}</legend>
+  ${sups.length?`<div class="f"><label for="pf-sup">${L('مورد محفوظ','Saved supplier')}</label><select id="pf-sup"><option value="">${L('مورد جديد أو اختر من المحفوظين…','New supplier, or choose a saved one…')}</option>${sups.map(s=>`<option value="${esc(s.id)}" ${d.supId===s.id?'selected':''}>${esc(s.supName)} — ${esc(s.bankName||'')}</option>`).join('')}</select></div>`:''}
+  <div class="grid2">${PAYINTL.map(p=>inp(p[0],L(p[1],p[2]),{ltr:/^(swift|acct|supPost)$/.test(p[0])?1:0,attr:`maxlength="200" ${p[0]==='supPost'?'':'required'}`})).join('')}</div>
+  <label class="chk"><input type="checkbox" name="saveSup" ${d.saveSup!==false?'checked':''}> ${L('احفظ بيانات المورد للطلبات الجاية','Save this supplier for next time')}</label></fieldset>`
+ :`<fieldset class="f pay-box"><legend>${L('بيانات المستفيد (حوالة محلية)','Beneficiary (local transfer)')}</legend><div class="grid2">${inp('benName',L('اسم المستفيد (مطابق للآيبان)','Beneficiary name (as on the IBAN)'),{attr:'maxlength="150" required'})}${inp('bankName',L('اسم البنك','Bank name'),{attr:'maxlength="100"',opt:1})}</div>${inp('iban',L('الآيبان','IBAN'),{ltr:1,attr:'maxlength="34" placeholder="SA00 0000 0000 0000 0000 0000" required'})}</fieldset>`}
+ <div class="f"><label for="pf-reason">${L('السبب والملاحظات','Reason & notes')}</label><textarea id="pf-reason" name="reason" rows="3" maxlength="1500" required>${esc(d.reason||'')}</textarea></div>
+ <fieldset class="f"><legend>${L('المرفقات','Attachments')}</legend>
+  <ul class="pay-files">${fl.map(f=>`<li>${IC.doc}<span>${esc(payFk(f.k))}: ${esc(f.name)}</span><button type="button" class="btn sm" data-act="pay-frm" data-pid="${esc(f.pid)}">${L('حذف','Remove')}</button></li>`).join('')}${nf.map((f,i)=>`<li>${IC.doc}<span>${esc(payFk(f.k))}: ${esc(f.file.name)} <small class="note">(${L('جديد','new')})</small></span><button type="button" class="btn sm" data-act="pay-fnrm" data-i="${i}">${L('حذف','Remove')}</button></li>`).join('')}</ul>
+  <div class="hr-acts"><label class="btn${fl.concat(nf).some(f=>f.k==='inv')?'':' pri'}" for="pf-inv">${L('إرفاق الفاتورة','Attach the invoice')}</label><input type="file" id="pf-inv" data-payk="inv" accept="application/pdf,image/*" hidden><label class="btn" for="pf-oth">${L('مرفق آخر (عرض سعر، خطاب آيبان…)','Other attachment (quote, IBAN letter…)')}</label><input type="file" id="pf-oth" data-payk="oth" accept="application/pdf,image/*" hidden></div>
+  <small class="note">${L('صورة أو PDF، حتى 5 ميجابايت للملف. الفاتورة إلزامية.','Image or PDF, up to 5 MB each. The invoice is required.')}</small></fieldset>
+ ${m.dup?`<div class="guide"><b>${L('تنبيه: احتمال تكرار','Warning: possible duplicate')}</b><span>${L('نفس رقم الفاتورة لنفس المورد والشركة مرفوع من قبل في الطلب','The same invoice number for this supplier and company was already submitted in request')} <b class="num">${esc(m.dup)}</b>.</span><label class="chk"><input type="checkbox" id="pf-dupok" ${m.dupOk?'checked':''}> ${L('متأكد إنها مو مكررة، أرسلها','I am sure it is not a duplicate, send it')}</label></div>`:''}
+ <p class="err" role="alert" id="pf-err">${esc(m.err||'')}</p>
+ </div><div class="sh-f"><button type="button" class="btn" data-act="close">${L('إلغاء','Cancel')}</button><button type="submit" class="btn pri"${m.busy?' disabled':''}>${m.busy?L('جارٍ الإرسال…','Sending…'):m.id?L('حفظ وإرسال','Save & send'):L('إرسال الطلب','Send request')}</button></div></form></div>`}
+const payFk=k=>k==='inv'?L('الفاتورة','Invoice'):k==='rcp'?L('إيصال التحويل','Transfer receipt'):L('مرفق','Attachment');
+function payRead(){const f=$('#payrq'),m=S.modal;if(!f||!m||m.kind!=='payn')return;const d=m.d;
+ ['co','supName','invNo','invDate','amount','cur','due','benName','bankName','iban','reason'].concat(PAYINTL.map(p=>p[0])).forEach(n=>{const el=f.elements.namedItem(n);if(el&&el.type!=='radio')d[n]=el.value});
+ const k=f.querySelector('input[name=kind]:checked');if(k)d.kind=k.value;const ss=f.elements.namedItem('saveSup');if(ss)d.saveSup=ss.checked;const dk=$('#pf-dupok');if(dk)m.dupOk=dk.checked}
+function payReRender(noRead){if(!noRead)payRead();const sc=document.querySelector('#payrq .sh-b'),y=sc?sc.scrollTop:0;renderOv();const s2=document.querySelector('#payrq .sh-b');if(s2)s2.scrollTop=y}
+async function payAddFile(file,k){const m=S.modal;if(!file||!m||m.kind!=='payn')return;if(!/^(application\/pdf|image\/)/.test(file.type)){toast(L('ارفع صورة أو ملف PDF فقط.','Upload an image or a PDF only.'));return}
+ if(file.type.startsWith('image/'))file=await shrinkImg(file);if(file.size>5*1024*1024){toast(L('الملف أكبر من 5 ميجابايت.','The file is larger than 5 MB.'));return}
+ payRead();m.newFiles=(m.newFiles||[]).concat([{k,file}]);payReRender()}
+async function paySubmit(){payRead();const m=S.modal,d=m.d,er=t=>{m.err=t;m.busy=false;payReRender();const e=$('#pf-err');if(e)e.scrollIntoView({block:'nearest'})};
+ if(!d.co)return er(L('اختر الشركة اللي تطلع منها الحوالة.','Choose the paying company.'));
+ const intl=d.kind==='intl',amt=+String(d.amount||'').replace(/,/g,'');
+ if(!String(d.supName||'').trim())return er(L('اكتب اسم المورد.','Enter the supplier name.'));
+ if(!String(d.invNo||'').trim())return er(L('اكتب رقم الفاتورة.','Enter the invoice number.'));
+ if(!(amt>0))return er(L('اكتب المبلغ بالأرقام.','Enter the amount as a number.'));
+ if(intl){const miss=PAYINTL.filter(p=>p[0]!=='supPost'&&!String(d[p[0]]||'').trim());if(miss.length)return er(L('أكمل بيانات الحوالة الدولية: ','Complete the international details: ')+miss.map(p=>L(p[1],p[2])).join('، '))}
+ else{if(!String(d.benName||'').trim())return er(L('اكتب اسم المستفيد.','Enter the beneficiary name.'));if(!ibanOK(d.iban))return er(L('الآيبان غير صحيح. الآيبان السعودي 24 خانة ويبدأ بـ SA.','The IBAN is not valid. A Saudi IBAN is 24 characters starting with SA.'))}
+ if(!String(d.reason||'').trim())return er(L('اكتب السبب أو الملاحظات.','Enter the reason or notes.'));
+ const keep=d.files.filter(f=>!f.rm),nf=m.newFiles||[];if(!keep.concat(nf).some(f=>f.k==='inv'))return er(L('أرفق الفاتورة.','Attach the invoice.'));
+ const appr=m.id?d.appr:payApprOf(S.user);if(!appr)return er(L('ما فيه معتمد متاح لطلبك. راجع مدير النظام.','There is no approver available for your request. Contact the system admin.'));
+ m.busy=true;m.err='';payReRender();
+ try{const invH=(await sha([d.co,String(d.supName).trim().toLowerCase().replace(/\s+/g,''),String(d.invNo).trim().toLowerCase().replace(/[\s-]+/g,'')].join('|'))).slice(0,32);
+  if(!m.dupOk){const dup=await BE.payInvGet(invH);if(dup&&dup.id!==m.id){m.dup=dup.ref;m.busy=false;m.err=L('تأكد من التكرار قبل الإرسال.','Check the duplicate before sending.');payReRender();return}}
+  const data={co:d.co,kind:intl?'intl':'local',supName:String(d.supName).trim(),invNo:String(d.invNo).trim(),invDate:d.invDate||'',amount:amt,cur:d.cur||'SAR',due:d.due||'',reason:String(d.reason).trim(),invH};
+  if(intl){PAYINTL.forEach(p=>{data[p[0]]=String(d[p[0]]||'').trim()});data.benName='';data.bankName=data.bankName;data.iban=''}else{data.benName=String(d.benName).trim();data.bankName=String(d.bankName||'').trim();data.iban=ibanClean(d.iban);PAYINTL.forEach(p=>{if(p[0]!=='supName'&&p[0]!=='bankName')data[p[0]]=''})}
+  if(m.dupOk&&m.dup)data.dupOf=m.dup;
+  let id=m.id,ref=d.ref;const ev={a:m.id?'resubmit':'submit',by:payMe(),at:now()};
+  if(!id){ref=await BE.payNextRef();id=await BE.payCreate(Object.assign(data,{ref,emp:S.user,appr,status:'pending',at:now(),files:[],hist:[ev]}))}
+  const files=keep.map(f=>({k:f.k,name:f.name,type:f.type,size:f.size,n:f.n,pid:f.pid}));
+  for(const x of nf){const b=await blob2b64(x.file),parts=b64chunks(b,700000),pid='f'+now().toString(36)+Math.random().toString(36).slice(2,6);await BE.payPutParts(id,pid,parts);files.push({k:x.k,name:x.file.name.slice(0,120),type:x.file.type,size:x.file.size,n:parts.length,pid})}
+  if(m.id)await BE.payUpdate(id,Object.assign(data,{status:'pending',files,hist:(d.hist||[]).concat([ev])}),'edit');
+  else await BE.payUpdate(id,{files},'files');
+  if(!m.dup)BE.payInvSet(invH,{ref,id,at:now(),by:payMe()}).catch(()=>{});
+  if(intl&&d.saveSup!==false){const s={};PAYINTL.forEach(p=>{s[p[0]]=data[p[0]]});s.cur=data.cur;BE.paySupSave(d.supId||'',s).catch(()=>{})}
+  S.modal=null;render();toast(L(`أُرسل الطلب ${ref} للموافقة.`,`Request ${ref} sent for approval.`))}
+ catch(e){console.error(e);er(saveErr(e))}}
+
+/* --- detail --- */
+function payDetOv(m){const r=PAY.reqs.find(x=>x.id===m.id);if(!r){S.modal=null;return ''}const x=`<button type="button" class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button>`,intl=r.kind==='intl';
+ const kv=p=>`<dl class="kv">${p.filter(Boolean).map(z=>`<dt>${z[0]}</dt><dd>${z[1]}</dd>`).join('')}</dl>`,t=v=>esc(v||'—'),n=v=>`<span class="num" dir="ltr">${esc(v||'—')}</span>`;
+ const evs={submit:L('رفع الطلب','Submitted'),resubmit:L('عدّل الطلب وأرسله مرة ثانية','Edited and resent'),approve:L('وافق','Approved'),reject:L('رفض','Rejected'),paid:L('سجّل التحويل','Recorded the transfer'),cancel:L('ألغى الطلب','Cancelled')};
+ const fl=(r.files||[]);
+ return `<div class="ov" data-act="close-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pd-t"><div class="sh-h"><h2 id="pd-t">${L('طلب سداد','Payment request')} <span class="num">${esc(r.ref)}</span></h2>${x}</div><div class="sh-b">
+ <div class="chips">${payChip(r)}<span class="chip">${esc(payCoName(r.co))}</span><span class="chip">${intl?L('حوالة دولية','International transfer'):L('حوالة محلية','Local transfer')}</span></div>
+ ${r.dupOf?`<p class="err">${L('تنبيه: رقم الفاتورة نفسه مرفوع من قبل في الطلب','Warning: the same invoice number was already submitted in')} <b class="num">${esc(r.dupOf)}</b>. ${L('مقدّم الطلب أكّد إنها مو مكررة.','The requester confirmed it is not a duplicate.')}</p>`:''}
+ ${kv([[L('مقدّم الطلب','Requested by'),t(nm(emp(r.emp)))],[L('المبلغ','Amount'),`<b>${payAmt(r)}</b>`],[L('المورد','Supplier'),t(r.supName)],[L('رقم الفاتورة','Invoice no.'),n(r.invNo)],r.invDate?[L('تاريخ الفاتورة','Invoice date'),fS(d2ts(r.invDate))]:null,r.due?[L('الاستحقاق','Due'),fS(d2ts(r.due))]:null,[L('السبب والملاحظات','Reason & notes'),t(r.reason)]])}
+ <h3 class="pay-h">${intl?L('بيانات المورد والبنك','Supplier & bank details'):L('بيانات المستفيد','Beneficiary')}</h3>
+ ${intl?kv(PAYINTL.map(p=>[L(p[1],p[2]),/^(swift|acct|supPost)$/.test(p[0])?n(r[p[0]]):t(r[p[0]])]).concat([[L('العملة','Currency'),n(r.cur)]])):kv([[L('اسم المستفيد','Beneficiary'),t(r.benName)],[L('البنك','Bank'),t(r.bankName)],[L('الآيبان','IBAN'),`${n(r.iban)} <button class="btn sm" data-act="pay-copy" data-v="${esc(r.iban)}">${L('نسخ','Copy')}</button>`]])}
+ <h3 class="pay-h">${L('المرفقات','Attachments')}</h3>
+ ${fl.length?`<ul class="pay-files">${fl.map(f=>`<li>${IC.doc}<span>${esc(payFk(f.k))}: ${esc(f.name)} <small class="note num">${fN(f.size/1024)} KB</small></span><button class="btn sm" data-act="pay-fview" data-id="${esc(r.id)}" data-pid="${esc(f.pid)}">${L('عرض','View')}</button><button class="btn sm" data-act="pay-fdl" data-id="${esc(r.id)}" data-pid="${esc(f.pid)}">${L('تنزيل','Download')}</button></li>`).join('')}</ul>`:`<p class="note">${L('لا توجد مرفقات.','No attachments.')}</p>`}
+ ${r.status==='paid'?`<h3 class="pay-h">${L('التحويل','Transfer')}</h3>${kv([[L('حوّلها','Transferred by'),t(nm(emp(r.paidBy)))],[L('تاريخ التحويل','Transfer date'),r.trDate?fS(d2ts(r.trDate)):fS(r.paidAt)],[L('مرجع الحوالة','Transfer reference'),n(r.trRef)],r.trNote?[L('ملاحظة','Note'),t(r.trNote)]:null])}`:''}
+ <h3 class="pay-h">${L('سير الطلب','History')}</h3>
+ <ol class="pay-tl">${(r.hist||[]).map(h=>`<li><b>${evs[h.a]||esc(h.a)}</b> — ${esc(nm(emp(h.by)))}<small class="note"> · ${fS(h.at)} ${fT(h.at)}</small>${h.note?`<q>${esc(h.note)}</q>`:''}</li>`).join('')}${r.status==='pending'?`<li class="now"><b>${L('بانتظار موافقة','Awaiting approval by')}</b> ${esc(nm(emp(r.appr)))}</li>`:r.status==='approved'?`<li class="now"><b>${L('بانتظار التحويل من','Awaiting transfer by')}</b> ${esc(nm(emp(pcfg().payer)))}</li>`:''}</ol>
+ ${payCanDecide(r)?`<div class="pay-act"><label for="pd-note">${L('ملاحظتك (إلزامية عند الرفض)','Your note (required when rejecting)')}</label><textarea id="pd-note" rows="2" maxlength="800"></textarea><div class="hr-acts"><button class="btn pri" data-act="pay-ok" data-id="${esc(r.id)}">${L('موافقة','Approve')}</button><button class="btn danger" data-act="pay-no" data-id="${esc(r.id)}">${L('رفض','Reject')}</button></div></div>`:''}
+ ${payCanPay(r)?`<div class="pay-act"><b>${L('تسجيل التحويل','Record the transfer')}</b><div class="grid2"><div class="f"><label for="pd-trd">${L('تاريخ التحويل','Transfer date')}</label><input id="pd-trd" type="date" value="${iso(now())}"></div><div class="f"><label for="pd-trr">${L('مرجع الحوالة','Transfer reference')} <small class="note">(${L('اختياري','optional')})</small></label><input id="pd-trr" dir="ltr" maxlength="80"></div></div><div class="f"><label for="pd-trn">${L('ملاحظة','Note')} <small class="note">(${L('اختياري','optional')})</small></label><input id="pd-trn" maxlength="300"></div><div class="hr-acts"><label class="btn" for="pd-rcp">${L('إرفاق إيصال التحويل','Attach the transfer receipt')}</label><input type="file" id="pd-rcp" accept="application/pdf,image/*" hidden><span class="note" id="pd-rcpn">${m.rcp?esc(m.rcp.name):''}</span><button class="btn pri" data-act="pay-paid" data-id="${esc(r.id)}"${m.busy?' disabled':''}>${L('تم التحويل','Transferred')}</button></div></div>`:''}
+ </div><div class="sh-f">${payCanEdit(r)?`<button class="btn" data-act="pay-cancel" data-id="${esc(r.id)}">${S.ask==='pc'+r.id?L('تأكيد الإلغاء','Confirm cancel'):L('إلغاء الطلب','Cancel request')}</button><button class="btn" data-act="pay-edit" data-id="${esc(r.id)}">${L('تعديل','Edit')}</button>`:''}<button class="btn pri" data-act="pay-zip" data-id="${esc(r.id)}">${IC.dl}${L('تنزيل الطلب ومرفقاته','Download request & files')}</button></div></div></div>`}
+
+/* --- files & downloads --- */
+async function payBlob(r,f){return b642blob(await BE.payGetParts(r.id,f.pid,f.n),f.type)}
+const payFolder=r=>safeName(`${r.ref} - ${r.supName||''} - ${fN(+r.amount||0,2)} ${r.cur||''}`);
+function paySheetHTML(r){const e=emp(r.emp),intl=r.kind==='intl',row=(a,b)=>`<tr><th>${a}</th><td>${esc(b==null||b===''?'—':b)}</td></tr>`,st=PAYST[r.status]||PAYST.pending,evs={submit:'رفع الطلب',resubmit:'تعديل وإعادة إرسال',approve:'موافقة',reject:'رفض',paid:'تسجيل التحويل',cancel:'إلغاء'};
+ return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>طلب سداد ${esc(r.ref)}</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:28px;color:#1c2925;font-size:13px;line-height:1.7}h1{font-size:19px;margin:0 0 4px}h2{font-size:15px;margin:20px 0 6px;color:#3c6252;border-bottom:2px solid #557D6C;padding-bottom:3px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #9fb3a9;padding:5px 9px;text-align:right;vertical-align:top}th{background:#e8f0ec;width:32%;font-weight:600}.sm{color:#55665e;font-size:11.5px}.ltr{direction:ltr;unicode-bidi:embed}</style>
+ <h1>طلب سداد فاتورة ${esc(r.ref)}</h1><div class="sm">${esc(payCoName(r.co,'ar'))} · الحالة: ${st[0]} · استُخرج ${fS(now())} ${fT(now())}</div>
+ <h2>الطلب</h2><table>${row('مقدّم الطلب',e.ar+(e.no&&e.no!=='—'?' ('+e.no+')':''))}${row('الشركة المحوِّلة',payCoName(r.co,'ar'))}${row('نوع الحوالة',intl?'دولية':'محلية')}${row('المورد',r.supName)}${row('رقم الفاتورة',r.invNo)}${row('تاريخ الفاتورة',r.invDate)}${row('المبلغ',fN(+r.amount||0,2)+' '+(r.cur||''))}${row('تاريخ الاستحقاق',r.due)}${row('السبب والملاحظات',r.reason)}${r.dupOf?row('تنبيه تكرار','نفس الفاتورة في '+r.dupOf+' (أكّد مقدّم الطلب أنها غير مكررة)'):''}</table>
+ <h2>${intl?'بيانات المورد والبنك':'بيانات المستفيد'}</h2><table>${intl?PAYINTL.map(p=>row(p[1],r[p[0]])).join('')+row('العملة',r.cur):row('اسم المستفيد',r.benName)+row('البنك',r.bankName)+row('الآيبان',r.iban)}</table>
+ <h2>سير الطلب</h2><table>${(r.hist||[]).map(h=>row(fS(h.at)+' '+fT(h.at),(evs[h.a]||h.a)+' — '+emp(h.by).ar+(h.note?' — '+h.note:''))).join('')}${r.status==='paid'?row('التحويل','بتاريخ '+(r.trDate||iso(r.paidAt))+(r.trRef?' · مرجع '+r.trRef:'')+(r.trNote?' · '+r.trNote:'')):''}</table>
+ <h2>المرفقات</h2><table>${(r.files||[]).map(f=>row(payFk(f.k),f.name)).join('')||row('—','لا توجد')}</table></html>`}
+async function payAddToZip(dir,r){dir.file('بيانات الطلب.html',paySheetHTML(r));let bad=0;const used={};for(const f of r.files||[]){try{const b=await payBlob(r,f);let nmf=safeName(payFk(f.k)+' - '+f.name);if(used[nmf])nmf=safeName(payFk(f.k)+' '+(++used[nmf])+' - '+f.name);else used[nmf]=1;dir.file(nmf,b)}catch(e){console.error(e);bad++}}return bad}
+async function payMarkSaved(rs){if(!payIsArch())return;const k=S.user.replace(/\./g,'_');for(const r of rs){if(r.status==='paid'&&!(r.saved||{})[k]){try{await BE.paySaved(r.id,k)}catch(e){console.error(e)}}}}
+async function payZip(rs,name){if(S.payBusy)return;S.payBusy=true;toast(L('جارٍ تجهيز الملفات…','Preparing the files…'));
+ try{await loadZip();const z=new window.JSZip();let bad=0;
+  if(rs.length===1){bad=await payAddToZip(z.folder(safeName(nm(emp(rs[0].emp),'ar'))).folder(payFolder(rs[0])),rs[0])}
+  else{for(const r of rs){bad+=await payAddToZip(z.folder(safeName(payCoName(r.co,'ar'))).folder(safeName(nm(emp(r.emp),'ar'))).folder(payFolder(r)),r)}z.file('كشف طلبات السداد.xlsx',await payXlsxBlob(rs))}
+  await saveFile(name,await z.generateAsync({type:'blob',compression:'DEFLATE'}));await payMarkSaved(rs);toast(bad?L(`نُزّلت الملفات، وتعذّر ${bad} مرفق.`,`Downloaded; ${bad} attachment(s) failed.`):L('نُزّلت الملفات.','Files downloaded.'))}
+ catch(e){console.error(e);toast(L('تعذّر تجهيز الملفات.','Could not prepare the files.'))}S.payBusy=false}
+async function payXlsxBlob(rs){await loadXLSX();const X=window.XLSX,st=s=>(PAYST[s]||PAYST.pending)[0];
+ const rows=[['رقم الطلب','تاريخ الطلب','مقدّم الطلب','الشركة','نوع الحوالة','المورد','رقم الفاتورة','تاريخ الفاتورة','المبلغ','العملة','الاستحقاق','المستفيد / البنك','الآيبان / الحساب','السويفت','السبب','الحالة','المعتمد','تاريخ القرار','ملاحظة القرار','تاريخ التحويل','مرجع الحوالة','حوّلها']].concat(rs.map(r=>[r.ref,iso(r.at),emp(r.emp).ar,payCoName(r.co,'ar'),r.kind==='intl'?'دولية':'محلية',r.supName||'',r.invNo||'',r.invDate||'',+r.amount||0,r.cur||'',r.due||'',r.kind==='intl'?(r.bankName||''):(r.benName||'')+(r.bankName?' / '+r.bankName:''),r.kind==='intl'?(r.acct||''):(r.iban||''),r.swift||'',r.reason||'',st(r.status),r.decBy?emp(r.decBy).ar:'',r.decAt?iso(r.decAt):'',r.decNote||'',r.status==='paid'?(r.trDate||iso(r.paidAt)):'',r.trRef||'',r.paidBy?emp(r.paidBy).ar:'']));
+ const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((h,i)=>({wch:[12,11,24,26,8,28,14,11,12,6,11,26,26,12,30,22,20,11,24,11,16,20][i]||14}));ws['!views']=[{RTL:true}];const wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};X.utils.book_append_sheet(wb,ws,'طلبات السداد');
+ return new Blob([X.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+
+/* --- settings --- */
+function payCfgOv(m){const c=m.c,x=`<button type="button" class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button>`,es=allEmps().filter(e=>!noAcc(e.key)).sort((a,b)=>nm(a).localeCompare(nm(b))),sel=(id,v)=>`<select id="${id}"><option value="">${L('— لا أحد —','— None —')}</option>${es.map(e=>`<option value="${esc(e.key)}" ${v===e.key?'selected':''}>${esc(nm(e))}</option>`).join('')}</select>`;
+ return `<div class="ov mid" data-act="close-bg"><form class="sheet" id="paycf" role="dialog" aria-modal="true" novalidate><div class="sh-h"><h2>${L('إعدادات طلبات السداد','Payment request settings')}</h2>${x}</div><div class="sh-b">
+ <div class="f"><label for="pc-a">${L('المعتمد (يوافق أو يرفض)','Approver (approves or rejects)')}</label>${sel('pc-a',c.approver)}</div>
+ <div class="f"><label for="pc-b">${L('المعتمد البديل (لطلبات المعتمد نفسه)','Backup approver (for the approver’s own requests)')}</label>${sel('pc-b',c.backup)}<small class="note">${L('إذا ما حددت أحد، طلبات المعتمد نفسه يعتمدها مدير النظام.','If empty, the approver’s own requests are approved by an admin.')}</small></div>
+ <div class="f"><label for="pc-p">${L('منفّذ التحويل','Transfer officer')}</label>${sel('pc-p',c.payer)}</div>
+ <fieldset class="f"><legend>${L('الاطلاع والحفظ (يشوفون كل الطلبات وينزّلونها)','View & file (see and download all requests)')}</legend><div class="pay-chks">${es.map(e=>`<label class="chk"><input type="checkbox" name="pc-ar" value="${esc(e.key)}" ${(c.archive||[]).includes(e.key)?'checked':''}> ${esc(nm(e))}</label>`).join('')}</div></fieldset>
+ </div><div class="sh-f"><button type="button" class="btn" data-act="close">${L('إلغاء','Cancel')}</button><button type="submit" class="btn pri">${L('حفظ','Save')}</button></div></form></div>`}
+async function payCfgSave(){const v=id=>($('#'+id)||{}).value||'',c={approver:v('pc-a'),backup:v('pc-b'),payer:v('pc-p'),archive:[...document.querySelectorAll('input[name=pc-ar]:checked')].map(i=>i.value)};
+ if(c.backup&&c.backup===c.approver)c.backup='';try{await BE.payCfgSave(c);S.modal=null;render();toast(L('حُفظت الإعدادات.','Settings saved.'))}catch(e){console.error(e);toast(saveErr(e))}}
+
+/* --- actions --- */
+Object.assign(ACT,{
+ 'pay-new':()=>{if(BE.paySups)BE.paySups().then(s=>{PAY.sups=s;if(S.modal&&S.modal.kind==='payn')payReRender()}).catch(()=>{});S.modal={kind:'payn',d:payBlank(),newFiles:[]};renderOv()},
+ 'pay-open':el=>{S.ask=null;S.modal={kind:'payd',id:el.dataset.id};renderOv()},
+ 'pay-edit':el=>{const r=PAY.reqs.find(x=>x.id===el.dataset.id);if(!r)return;if(BE.paySups)BE.paySups().then(s=>{PAY.sups=s}).catch(()=>{});S.modal={kind:'payn',id:r.id,d:Object.assign(JSON.parse(JSON.stringify(r)),{amount:String(r.amount),files:(r.files||[]).filter(f=>f.k!=='rcp').map(f=>Object.assign({},f)),saveSup:false}),newFiles:[],keepRcp:(r.files||[]).filter(f=>f.k==='rcp')};renderOv()},
+ 'pay-frm':el=>{payRead();const f=S.modal.d.files.find(f=>f.pid===el.dataset.pid);if(f)f.rm=true;payReRender()},
+ 'pay-fnrm':el=>{payRead();S.modal.newFiles.splice(+el.dataset.i,1);payReRender()},
+ 'pay-cfg':()=>{S.modal={kind:'paycf',c:JSON.parse(JSON.stringify(pcfg()))};renderOv()},
+ 'pay-copy':el=>{const v=el.dataset.v||'';try{navigator.clipboard.writeText(v).then(()=>toast(L('نُسخ.','Copied.')),()=>toast(v))}catch(e){toast(v)}},
+ 'pay-fview':async el=>{const r=PAY.reqs.find(x=>x.id===el.dataset.id),f=r&&(r.files||[]).find(f=>f.pid===el.dataset.pid);if(!f)return;const w=window.open('','_blank');try{const b=await payBlob(r,f),u=URL.createObjectURL(b);if(w)w.location=u;else await saveFile(f.name,b)}catch(e){console.error(e);if(w)w.close();toast(L('تعذّر فتح الملف.','Could not open the file.'))}},
+ 'pay-fdl':async el=>{const r=PAY.reqs.find(x=>x.id===el.dataset.id),f=r&&(r.files||[]).find(f=>f.pid===el.dataset.pid);if(!f)return;try{await saveFile(safeName(r.ref+' - '+payFk(f.k)+' - '+f.name),await payBlob(r,f))}catch(e){console.error(e);toast(L('تعذّر التنزيل.','Could not download.'))}},
+ 'pay-zip':el=>{const r=PAY.reqs.find(x=>x.id===el.dataset.id);if(r)payZip([r],safeName(`سداد ${r.ref} - ${nm(emp(r.emp),'ar')} - ${r.supName||''} - ${fN(+r.amount||0,2)} ${r.cur||''}`)+'.zip')},
+ 'pay-zipall':()=>{const rs=payFilter();if(rs.length)payZip(rs,'طلبات-السداد-'+iso(now())+'.zip')},
+ 'pay-xlsx':async()=>{try{await saveFile('كشف-طلبات-السداد-'+iso(now())+'.xlsx',await payXlsxBlob(payFilter()))}catch(e){console.error(e);toast(L('تعذّر التنزيل.','Could not download.'))}},
+ 'pay-ok':el=>payDecide(el.dataset.id,'approved'),
+ 'pay-no':el=>payDecide(el.dataset.id,'rejected'),
+ 'pay-cancel':async el=>{const id=el.dataset.id;if(S.ask!=='pc'+id){S.ask='pc'+id;renderOv();return}S.ask=null;const r=PAY.reqs.find(x=>x.id===id);try{await BE.payUpdate(id,{status:'cancelled',hist:(r.hist||[]).concat([{a:'cancel',by:payMe(),at:now()}])},'cancel');toast(L('أُلغي الطلب.','Request cancelled.'))}catch(e){console.error(e);toast(saveErr(e))}},
+ 'pay-paid':async el=>{const id=el.dataset.id,r=PAY.reqs.find(x=>x.id===id),m=S.modal;if(!r||m.busy)return;const trDate=($('#pd-trd')||{}).value||iso(now()),trRef=(($('#pd-trr')||{}).value||'').trim(),trNote=(($('#pd-trn')||{}).value||'').trim();m.busy=true;renderOv();
+  try{const files=(r.files||[]).slice();if(m.rcp){const b=await blob2b64(m.rcp),parts=b64chunks(b,700000),pid='r'+now().toString(36);await BE.payPutParts(id,pid,parts);files.push({k:'rcp',name:m.rcp.name.slice(0,120),type:m.rcp.type,size:m.rcp.size,n:parts.length,pid})}
+   await BE.payUpdate(id,{status:'paid',paidBy:payMe(),paidAt:now(),trDate,trRef,trNote,files,hist:(r.hist||[]).concat([{a:'paid',by:payMe(),at:now(),note:trRef?('مرجع '+trRef):''}])},'paid');m.busy=false;m.rcp=null;toast(L('سُجّل التحويل.','Transfer recorded.'))}catch(e){console.error(e);m.busy=false;renderOv();toast(saveErr(e))}}
+});
+async function payDecide(id,st){const r=PAY.reqs.find(x=>x.id===id);if(!r)return;const note=(($('#pd-note')||{}).value||'').trim();if(st==='rejected'&&!note){toast(L('اكتب سبب الرفض.','Write the reason for rejecting.'));const n=$('#pd-note');if(n)n.focus();return}
+ try{await BE.payUpdate(id,{status:st,decBy:payMe(),decAt:now(),decNote:note,hist:(r.hist||[]).concat([{a:st==='approved'?'approve':'reject',by:payMe(),at:now(),note}])},st==='approved'?'approve':'reject');toast(st==='approved'?L('تمت الموافقة، وراح للتحويل.','Approved and sent for transfer.'):L('رُفض الطلب ورجع لمقدّمه.','Rejected and returned to the requester.'))}catch(e){console.error(e);toast(saveErr(e))}}
+document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;
+ if(t.id==='pay-st'||t.id==='pay-co'||t.id==='pay-m'){S.payF=Object.assign({},S.payF,{[t.id.slice(4)]:t.value});renderApp()}
+ else if(t.dataset&&t.dataset.payk){const f=t.files&&t.files[0];t.value='';payAddFile(f,t.dataset.payk)}
+ else if(t.id==='pd-rcp'){const f=t.files&&t.files[0];t.value='';if(!f)return;if(!/^(application\/pdf|image\/)/.test(f.type)){toast(L('ارفع صورة أو ملف PDF فقط.','Upload an image or a PDF only.'));return}(f.type.startsWith('image/')?shrinkImg(f):Promise.resolve(f)).then(g=>{if(g.size>5*1024*1024){toast(L('الملف أكبر من 5 ميجابايت.','The file is larger than 5 MB.'));return}S.modal.rcp=g;const n=$('#pd-rcpn');if(n)n.textContent=g.name})}
+ else if(t.closest&&t.closest('#payrq')){if(t.name==='kind')payReRender();else if(t.id==='pf-sup'){payRead();const s=(PAY.sups||[]).find(x=>x.id===t.value),d=S.modal.d;d.supId=t.value;if(s){PAYINTL.forEach(p=>{d[p[0]]=s[p[0]]||''});if(s.cur)d.cur=s.cur}payReRender(true)}else if(t.id==='pf-dupok'){S.modal.dupOk=t.checked}}});
+document.addEventListener('input',ev=>{const t=ev.target;if(t&&t.id==='pay-q'){S.payF=Object.assign({},S.payF,{q:t.value});const p=$('#panel');if(p){const pos=t.selectionStart;p.innerHTML=panel();const q=$('#pay-q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(e){}}}}});
+document.addEventListener('submit',ev=>{if(ev.target.id==='payrq')paySubmit();else if(ev.target.id==='paycf')payCfgSave()});
+document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.dataset&&t.dataset.act==='pay-open'&&t.tagName==='TR'){ACT['pay-open'](t)}});
+
+/* --- backends --- */
+function payFbBE(){const db=firebase.firestore(),C=db.collection('payreqs'),snap=q=>{const a=[];q.forEach(x=>a.push(Object.assign({id:x.id},x.data())));return a};
+ return {
+  payCfgWatch(cb){return db.collection('config').doc('pay').onSnapshot(d=>cb(d.exists?d.data():{}),e=>{console.error(e);cb({})})},
+  async payCfgSave(c){await db.collection('config').doc('pay').set(c)},
+  payWatch(empKey,cb,err){return (empKey?C.where('emp','==',empKey):C).onSnapshot(q=>cb(snap(q)),err)},
+  async payNextRef(){const y=new Date().getFullYear(),ref=db.collection('counters').doc('pay'+y);const n=await db.runTransaction(async t=>{const d=await t.get(ref),n=(d.exists?d.data().n:0)+1;t.set(ref,{n});return n});return 'PAY-'+y+'-'+String(n).padStart(4,'0')},
+  async payCreate(o){const r=C.doc();await r.set(o);return r.id},
+  async payUpdate(id,p){await C.doc(id).update(p)},
+  async paySaved(id,k){await C.doc(id).update({['saved.'+k]:now()})},
+  async payPutParts(id,pid,parts){for(let i=0;i<parts.length;i++)await C.doc(id).collection('parts').doc(pid+'_'+i).set({d:parts[i]})},
+  async payGetParts(id,pid,n){let s='';for(let i=0;i<n;i++){const d=await C.doc(id).collection('parts').doc(pid+'_'+i).get();s+=d.data().d}return s},
+  async payInvGet(h){const d=await db.collection('payinv').doc(h).get();return d.exists?d.data():null},
+  async payInvSet(h,o){await db.collection('payinv').doc(h).set(o)},
+  async paySups(){const q=await db.collection('paysup').get();return snap(q).sort((a,b)=>String(a.supName).localeCompare(String(b.supName)))},
+  async paySupSave(id,s){s.by=payMe();s.at=now();if(id){try{await db.collection('paysup').doc(id).update(s);return}catch(e){}}await db.collection('paysup').add(s)}
+ }}
+function payMockBE(){const K='uti-mock-pay',ld=()=>{try{return JSON.parse(store.get(K)||'null')||{}}catch(e){return {}}},M=Object.assign({cfg:{},reqs:{},parts:{},inv:{},sup:{},n:0},ld()),sv=()=>store.set(K,JSON.stringify(M)),L2=[],cf=[],fire=()=>{L2.forEach(l=>l.cb(Object.keys(M.reqs).map(id=>Object.assign({id},JSON.parse(JSON.stringify(M.reqs[id])))).filter(r=>!l.k||r.emp===l.k)));cf.forEach(f=>f(JSON.parse(JSON.stringify(M.cfg))))};
+ return {
+  payCfgWatch(cb){cf.push(cb);setTimeout(()=>cb(JSON.parse(JSON.stringify(M.cfg))));return ()=>{}},
+  async payCfgSave(c){if(!isAdmin())throw {code:'permission-denied'};M.cfg=c;sv();fire()},
+  payWatch(k,cb){const l={k,cb};L2.push(l);setTimeout(fire);return ()=>{const i=L2.indexOf(l);if(i>=0)L2.splice(i,1)}},
+  async payNextRef(){M.n++;sv();return 'PAY-'+new Date().getFullYear()+'-'+String(M.n).padStart(4,'0')},
+  async payCreate(o){const id='p'+now().toString(36)+Math.random().toString(36).slice(2,5);M.reqs[id]=JSON.parse(JSON.stringify(o));sv();fire();return id},
+  async payUpdate(id,p){Object.assign(M.reqs[id],JSON.parse(JSON.stringify(p)));sv();fire()},
+  async paySaved(id,k){const r=M.reqs[id];r.saved=Object.assign({},r.saved,{[k]:now()});sv();fire()},
+  async payPutParts(id,pid,parts){parts.forEach((p,i)=>{M.parts[id+'/'+pid+'_'+i]=p});sv()},
+  async payGetParts(id,pid,n){let s='';for(let i=0;i<n;i++)s+=M.parts[id+'/'+pid+'_'+i]||'';return s},
+  async payInvGet(h){return M.inv[h]||null},async payInvSet(h,o){M.inv[h]=o;sv()},
+  async paySups(){return Object.keys(M.sup).map(id=>Object.assign({id},M.sup[id]))},
+  async paySupSave(id,s){M.sup[id||('s'+now().toString(36))]=Object.assign({},M.sup[id],s);sv()}
+ }}
+
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){audAct(el);f(el,ev)}});
 document.addEventListener('change',ev=>{const t=ev.target;
  if(t.id==='tk-file'){const f=t.files&&t.files[0];t.value='';tkImport(f)}
@@ -2132,7 +2380,7 @@ function mockBE(){const K='uti.mock.v1',UK='uti.mock.user';let M=null;try{M=JSON
   async saveConfig(id,data){if(!isAdmin())throw {code:'permission-denied'};M[id]=Object.assign({},M[id],data);persist();sync()}
  }}
 let BE;
-try{BE=CFG.mock?mockBE():fbBE()}catch(e){console.error(e);S.auth='in';S.err='config';BE={init(){render()},signOut(){location.reload()}}}
+try{BE=CFG.mock?mockBE():fbBE();Object.assign(BE,CFG.mock?payMockBE():payFbBE())}catch(e){console.error(e);S.auth='in';S.err='config';BE={init(){render()},signOut(){location.reload()}}}
 audWrap();render();BE.init();setInterval(()=>{if(document.visibilityState==='visible')presPing(false)},240000);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{Object.keys(stampCache).forEach(k=>delete stampCache[k]);Object.keys(lvlCache).forEach(k=>delete lvlCache[k]);if(S.modal&&S.modal.kind==='doc')renderOv()});
 
