@@ -571,6 +571,7 @@ fieldset.f legend{font-weight:600;margin-bottom:4px;font-size:13.5px}
 .pay-chks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 14px;max-height:260px;overflow:auto}
 .btn.danger{color:var(--bad);border-color:var(--bad-line)}
 tr[data-act="pay-open"]{cursor:pointer}
+.ok-note{color:var(--ok)}
 td.num small{display:block;color:var(--ink-3);font-size:11px;font-family:inherit}
 </style>
 </head>
@@ -2029,7 +2030,7 @@ function payNewOv(m){const d=m.d,x=`<button type="button" class="x" data-act="cl
   ${sups.length?`<div class="f"><label for="pf-sup">${L('مورد محفوظ','Saved supplier')}</label><select id="pf-sup"><option value="">${L('مورد جديد أو اختر من المحفوظين…','New supplier, or choose a saved one…')}</option>${sups.map(s=>`<option value="${esc(s.id)}" ${d.supId===s.id?'selected':''}>${esc(s.supName)} — ${esc(s.bankName||'')}</option>`).join('')}</select></div>`:''}
   <div class="grid2">${PAYINTL.map(p=>inp(p[0],L(p[1],p[2]),{ltr:/^(swift|acct|supPost)$/.test(p[0])?1:0,attr:`maxlength="200" ${p[0]==='supPost'?'':'required'}`})).join('')}</div>
   <label class="chk"><input type="checkbox" name="saveSup" ${d.saveSup!==false?'checked':''}> ${L('احفظ بيانات المورد للطلبات الجاية','Save this supplier for next time')}</label></fieldset>`
- :`<fieldset class="f pay-box"><legend>${L('بيانات المستفيد (حوالة محلية)','Beneficiary (local transfer)')}</legend><div class="grid2">${inp('benName',L('اسم المستفيد (مطابق للآيبان)','Beneficiary name (as on the IBAN)'),{attr:'maxlength="150" required'})}${inp('bankName',L('اسم البنك','Bank name'),{attr:'maxlength="100"',opt:1})}</div>${inp('iban',L('الآيبان','IBAN'),{ltr:1,attr:'maxlength="34" placeholder="SA00 0000 0000 0000 0000 0000" required'})}</fieldset>`}
+ :`<fieldset class="f pay-box"><legend>${L('بيانات المستفيد (حوالة محلية)','Beneficiary (local transfer)')}</legend><div class="hr-acts" style="align-items:center"><label class="btn sm" for="pf-ibanf">${L('قراءة البيانات من خطاب الآيبان','Read details from the IBAN letter')}</label><input type="file" id="pf-ibanf" accept="application/pdf,image/*" hidden${m.ocr&&m.ocr.st==='busy'?' disabled':''}><small class="note">${L('اختياري: ارفع صورة أو PDF لخطاب الآيبان وتتعبى الخانات، أو عبّها يدوي.','Optional: upload the IBAN letter (image or PDF) to fill the fields, or type them yourself.')}</small></div>${payOcrNote(m)}<div class="grid2">${inp('benName',L('اسم المستفيد (مطابق للآيبان)','Beneficiary name (as on the IBAN)'),{attr:'maxlength="150" required'})}${inp('bankName',L('اسم البنك','Bank name'),{attr:'maxlength="100"',opt:1})}</div>${inp('iban',L('الآيبان','IBAN'),{ltr:1,attr:'maxlength="34" placeholder="SA00 0000 0000 0000 0000 0000" required'})}</fieldset>`}
  <div class="f"><label for="pf-reason">${L('السبب والملاحظات','Reason & notes')}</label><textarea id="pf-reason" name="reason" rows="3" maxlength="1500" required>${esc(d.reason||'')}</textarea></div>
  <fieldset class="f"><legend>${L('المرفقات','Attachments')}</legend>
   <ul class="pay-files">${fl.map(f=>`<li>${IC.doc}<span>${esc(payFk(f.k))}: ${esc(f.name)}</span><button type="button" class="btn sm" data-act="pay-frm" data-pid="${esc(f.pid)}">${L('حذف','Remove')}</button></li>`).join('')}${nf.map((f,i)=>`<li>${IC.doc}<span>${esc(payFk(f.k))}: ${esc(f.file.name)} <small class="note">(${L('جديد','new')})</small></span><button type="button" class="btn sm" data-act="pay-fnrm" data-i="${i}">${L('حذف','Remove')}</button></li>`).join('')}</ul>
@@ -2038,7 +2039,7 @@ function payNewOv(m){const d=m.d,x=`<button type="button" class="x" data-act="cl
  ${m.dup?`<div class="guide"><b>${L('تنبيه: احتمال تكرار','Warning: possible duplicate')}</b><span>${L('نفس رقم الفاتورة لنفس المورد والشركة مرفوع من قبل في الطلب','The same invoice number for this supplier and company was already submitted in request')} <b class="num">${esc(m.dup)}</b>.</span><label class="chk"><input type="checkbox" id="pf-dupok" ${m.dupOk?'checked':''}> ${L('متأكد إنها مو مكررة، أرسلها','I am sure it is not a duplicate, send it')}</label></div>`:''}
  <p class="err" role="alert" id="pf-err">${esc(m.err||'')}</p>
  </div><div class="sh-f"><button type="button" class="btn" data-act="close">${L('إلغاء','Cancel')}</button><button type="submit" class="btn pri"${m.busy?' disabled':''}>${m.busy?L('جارٍ الإرسال…','Sending…'):m.id?L('حفظ وإرسال','Save & send'):L('إرسال الطلب','Send request')}</button></div></form></div>`}
-const payFk=k=>k==='inv'?L('الفاتورة','Invoice'):k==='rcp'?L('إيصال التحويل','Transfer receipt'):L('مرفق','Attachment');
+const payFk=k=>k==='inv'?L('الفاتورة','Invoice'):k==='iban'?L('خطاب الآيبان','IBAN letter'):k==='rcp'?L('إيصال التحويل','Transfer receipt'):L('مرفق','Attachment');
 function payRead(){const f=$('#payrq'),m=S.modal;if(!f||!m||m.kind!=='payn')return;const d=m.d;
  ['co','supName','invNo','invDate','amount','cur','due','benName','bankName','iban','reason'].concat(PAYINTL.map(p=>p[0])).forEach(n=>{const el=f.elements.namedItem(n);if(el&&el.type!=='radio')d[n]=el.value});
  const k=f.querySelector('input[name=kind]:checked');if(k)d.kind=k.value;const ss=f.elements.namedItem('saveSup');if(ss)d.saveSup=ss.checked;const dk=$('#pf-dupok');if(dk)m.dupOk=dk.checked}
@@ -2073,6 +2074,45 @@ async function paySubmit(){payRead();const m=S.modal,d=m.d,er=t=>{m.err=t;m.busy
   if(intl&&d.saveSup!==false){const s={};PAYINTL.forEach(p=>{s[p[0]]=data[p[0]]});s.cur=data.cur;BE.paySupSave(d.supId||'',s).catch(()=>{})}
   S.modal=null;render();toast(L(`أُرسل الطلب ${ref} للموافقة.`,`Request ${ref} sent for approval.`))}
  catch(e){console.error(e);er(saveErr(e))}}
+
+/* --- قراءة الآيبان آلياً من خطاب البنك (اختياري) --- */
+const SABANK={'05':['مصرف الإنماء','Alinma Bank'],'10':['البنك الأهلي السعودي','Saudi National Bank'],'15':['بنك البلاد','Bank Albilad'],'20':['بنك الرياض','Riyad Bank'],'30':['البنك العربي الوطني','Arab National Bank'],'40':['البنك الأهلي السعودي','Saudi National Bank'],'45':['البنك السعودي الأول (ساب)','Saudi Awwal Bank (SAB)'],'50':['البنك السعودي الأول (ساب)','Saudi Awwal Bank (SAB)'],'55':['البنك السعودي الفرنسي','Banque Saudi Fransi'],'60':['بنك الجزيرة','Bank AlJazira'],'65':['البنك السعودي للاستثمار','Saudi Investment Bank'],'80':['مصرف الراجحي','Al Rajhi Bank']};
+const ibanBank=s=>{s=ibanClean(s);const b=/^SA\d{4}/.test(s)&&SABANK[s.slice(4,6)];return b?(S.lang==='ar'?b[0]:b[1]):''};
+const ibanFmt=s=>ibanClean(s).replace(/(.{4})/g,'$1 ').trim();
+function loadJS(src,glob){return window[glob]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok();s.onerror=()=>no(new Error(glob));document.head.appendChild(s)})}
+async function pdfLib(){await loadJS('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return window.pdfjsLib}
+async function ocrImg(src,prog){await loadJS('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js','Tesseract');const w=await window.Tesseract.createWorker(['eng','ara'],1,{logger:m=>{if(prog&&m.status==='recognizing text')prog(Math.round(m.progress*100))}});try{const r=await w.recognize(src);return r.data.text||''}finally{w.terminate()}}
+async function ibanText(file,prog){
+ if(file.type==='application/pdf'){const lib=await pdfLib(),pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let t='';
+  for(let i=1;i<=Math.min(pdf.numPages,3);i++){const pg=await pdf.getPage(i),tc=await pg.getTextContent();let y=null;tc.items.forEach(it=>{const yy=Math.round(it.transform[5]);t+=(y!==null&&Math.abs(yy-y)>3?'\n':' ')+it.str;y=yy});t+='\n'}
+  if(/SA\s*\d/i.test(t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))))return t;
+  const pg=await pdf.getPage(1),vp=pg.getViewport({scale:2.5}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;return t+'\n'+await ocrImg(c,prog)}
+ return ocrImg(file,prog)}
+function ibanParse(txt){const t=String(txt||'').normalize('NFKC').replace(/[‎‏‪-‮]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+ let iban='';const flat=t.toUpperCase().replace(/[^0-9A-Z$|]/g,''),fix=x=>x.replace(/[OQDU]/g,'0').replace(/[IL|T]/g,'1').replace(/Z/g,'2').replace(/B/g,'8').replace(/G/g,'6').replace(/S/g,'5');
+ for(let k=0;k+24<=flat.length&&!iban;k++){const w=flat.slice(k,k+24);if(/[S5$]/.test(w[0])&&/[A48]/.test(w[1])){const c='SA'+fix(w.slice(2));if(/^SA\d{22}$/.test(c)&&ibanOK(c))iban=c}}
+ if(!iban){const dg=fix(flat).replace(/[^0-9]/g,' ');for(const m of dg.matchAll(/\d{22,}/g)){for(let k=0;k+22<=m[0].length&&!iban;k++){const c='SA'+m[0].slice(k,k+22);if(ibanOK(c))iban=c}if(iban)break}}
+ const ar=/[؀-ۿﭐ-ﻼ]/,nz=x=>x.normalize('NFKC').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),vis=l=>{const ws=l.split(/\s{2,}/).map(w=>w.replace(/\s/g,''));return ws.map(w=>ar.test(w)?[...w].reverse().join(''):w).reverse().join(' ')};
+ const raw=String(txt||'').replace(/[‎‏‪-‮]/g,'').split(/\n+/).map(x=>x.trim()).filter(Boolean),lines=[];raw.forEach(l=>{lines.push(nz(l).replace(/\s+/g,' '));if(/[؀-ۿﭐ-ﻼ] [؀-ۿﭐ-ﻼ] [؀-ۿﭐ-ﻼ]/.test(l))lines.push(nz(vis(l)))});
+ let name='';const keyRe=/(اسم\s*(العميل|المستفيد|صاحب\s*الحساب|الحساب)|Customer\s*Name|Account\s*(Holder\s*)?Name|Beneficiary(\s*Name)?|Name\s*of\s*(the\s*)?Account|اسم\s*الشركة|اسم\s*المؤسسة|Company\s*Name)\s*[:：\-]?\s*/i;
+ for(let i=0;i<lines.length&&!name;i++){const m=lines[i].match(keyRe);if(!m)continue;let rest=lines[i].slice(m.index+m[0].length).replace(keyRe,'').trim();if(!rest){const pre=lines[i].slice(0,m.index).replace(/[:：\-]\s*$/,'').trim();if(pre.length>=3)rest=pre}rest=rest.replace(/^[:：\-\s]+/,'').replace(/\s*(IBAN|رقم\s*الآيبان|رقم\s*الحساب|Account\s*No).*$/i,'').trim();if(rest.length<3&&lines[i+1]&&!keyRe.test(lines[i+1]))rest=lines[i+1];if(rest.length>=3&&!/\d{6,}/.test(rest))name=rest.slice(0,150)}
+ return {iban,name}}
+async function payIbanRead(file){const m=S.modal;if(!file||!m||m.kind!=='payn')return;if(!/^(application\/pdf|image\/)/.test(file.type)){toast(L('ارفع صورة أو ملف PDF فقط.','Upload an image or a PDF only.'));return}
+ payRead();if(file.size>5*1024*1024&&!file.type.startsWith('image/')){toast(L('الملف أكبر من 5 ميجابايت.','The file is larger than 5 MB.'));return}
+ m.ocr={st:'busy',p:0};payReRender();const prog=p=>{m.ocr.p=p;const e=$('#pf-ocr');if(e)e.textContent=L(`جارٍ قراءة الملف… ${p}%`,`Reading the file… ${p}%`)};
+ try{const txt=await ibanText(file,prog),r=ibanParse(txt),d=m.d,got=[];
+  if(r.iban){d.iban=ibanFmt(r.iban);got.push('iban');const b=ibanBank(r.iban);if(b){d.bankName=b;got.push('bank')}}
+  if(r.name&&!String(d.benName||'').trim()){d.benName=r.name;got.push('name')}
+  if(!String(d.supName||'').trim()&&r.name)d.supName=r.name;
+  const keep=file.type.startsWith('image/')?await shrinkImg(file):file;if(keep.size<=5*1024*1024&&!(m.newFiles||[]).some(x=>x.k==='iban'))m.newFiles=(m.newFiles||[]).concat([{k:'iban',file:keep}]);
+  m.ocr={st:r.iban?'ok':(got.length?'part':'none'),got}}
+ catch(e){console.error(e);m.ocr={st:'fail'}}
+ if(S.modal===m)payReRender(true)}
+function payOcrNote(m){const o=m.ocr;if(!o)return '';if(o.st==='busy')return `<p class="note" id="pf-ocr" role="status">${L(`جارٍ قراءة الملف… ${o.p||0}%`,`Reading the file… ${o.p||0}%`)} ${L('(أول مرة قد تأخذ دقيقة)','(the first time may take a minute)')}</p>`;
+ if(o.st==='fail')return `<p class="err" role="status">${L('ما قدرت أقرأ الملف. عبّ البيانات يدوي.','Could not read the file. Fill the details by hand.')}</p>`;
+ if(o.st==='part')return `<p class="err" role="status">${L('قرأت اسم المستفيد بس، وما لقيت الآيبان. اكتبه يدوي وراجع الاسم.','Read the beneficiary name only; no IBAN found. Type it and check the name.')}</p>`;
+ if(o.st==='none')return `<p class="err" role="status">${L('ما لقيت آيبان واضح في الملف. عبّ البيانات يدوي.','No clear IBAN found in the file. Fill the details by hand.')}</p>`;
+ const w={iban:L('الآيبان','IBAN'),bank:L('البنك','bank'),name:L('اسم المستفيد','beneficiary name')};return `<p class="note ok-note" role="status">${L('قرأت من الملف','Read from the file')}: ${o.got.map(k=>w[k]).join('، ')}. ${L('راجعها وتأكد إنها مطابقة للخطاب، وعدّل أي خانة لو احتجت.','Check them against the letter and edit any field if needed.')} ${L('وأُرفق الخطاب مع الطلب.','The letter was attached to the request.')}</p>`}
 
 /* --- detail --- */
 function payDetOv(m){const r=PAY.reqs.find(x=>x.id===m.id);if(!r){S.modal=null;return ''}const x=`<button type="button" class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button>`,intl=r.kind==='intl';
@@ -2154,9 +2194,11 @@ async function payDecide(id,st){const r=PAY.reqs.find(x=>x.id===id);if(!r)return
 document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;
  if(t.id==='pay-st'||t.id==='pay-co'||t.id==='pay-m'){S.payF=Object.assign({},S.payF,{[t.id.slice(4)]:t.value});renderApp()}
  else if(t.dataset&&t.dataset.payk){const f=t.files&&t.files[0];t.value='';payAddFile(f,t.dataset.payk)}
+ else if(t.id==='pf-ibanf'){const f=t.files&&t.files[0];t.value='';payIbanRead(f)}
  else if(t.id==='pd-rcp'){const f=t.files&&t.files[0];t.value='';if(!f)return;if(!/^(application\/pdf|image\/)/.test(f.type)){toast(L('ارفع صورة أو ملف PDF فقط.','Upload an image or a PDF only.'));return}(f.type.startsWith('image/')?shrinkImg(f):Promise.resolve(f)).then(g=>{if(g.size>5*1024*1024){toast(L('الملف أكبر من 5 ميجابايت.','The file is larger than 5 MB.'));return}S.modal.rcp=g;const n=$('#pd-rcpn');if(n)n.textContent=g.name})}
  else if(t.closest&&t.closest('#payrq')){if(t.name==='kind')payReRender();else if(t.id==='pf-sup'){payRead();const s=(PAY.sups||[]).find(x=>x.id===t.value),d=S.modal.d;d.supId=t.value;if(s){PAYINTL.forEach(p=>{d[p[0]]=s[p[0]]||''});if(s.cur)d.cur=s.cur}payReRender(true)}else if(t.id==='pf-dupok'){S.modal.dupOk=t.checked}}});
 document.addEventListener('input',ev=>{const t=ev.target;if(t&&t.id==='pay-q'){S.payF=Object.assign({},S.payF,{q:t.value});const p=$('#panel');if(p){const pos=t.selectionStart;p.innerHTML=panel();const q=$('#pay-q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(e){}}}}});
+document.addEventListener('focusout',ev=>{const t=ev.target;if(t&&t.id==='pf-iban'){const b=ibanBank(t.value),bn=$('#pf-bankName');if(b&&bn&&!bn.value.trim())bn.value=b;if(ibanClean(t.value).length===24)t.value=ibanFmt(t.value)}});
 document.addEventListener('submit',ev=>{if(ev.target.id==='payrq')paySubmit();else if(ev.target.id==='paycf')payCfgSave()});
 document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.dataset&&t.dataset.act==='pay-open'&&t.tagName==='TR'){ACT['pay-open'](t)}});
 
