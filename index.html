@@ -3212,7 +3212,7 @@ function toolsBox(){const nR=(S.reqs||[]).length,nP=PAY.ready?PAY.reqs.length:0,
 Object.assign(ACT,{'demo-start':()=>demoStart(),'demo-end':()=>demoEnd(),'rst-open':()=>{S.rst={};renderApp()},'rst-cancel':()=>{S.rst=null;renderApp()},'rst-go':()=>resetRun()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demoBadge);else setTimeout(demoBadge,0);
 
-/* ===== Email: notifications + invitations (via the utit-mail worker → Microsoft Graph) ===== */
+/* ===== Email: notifications + invitations (via the utit-mail worker → Gmail SMTP) ===== */
 const MAIL_URL=String((window.UTI_CONFIG||{}).mailUrl||'https://utit-mail.hamad-d85.workers.dev').replace(/\/$/,'');
 const SITE_URL='https://utitco.github.io/requests/';
 const MAIL={health:null};
@@ -3241,7 +3241,7 @@ async function mailSend(msgs,self){
  if(CFG.mock){window.__mails=(window.__mails||[]).concat(msgs.map(m=>Object.assign({self:!!self},m)));return {from:self?S.user:'(system)',results:msgs.map(m=>({to:m.to,ok:true}))}}
  const u=firebase.auth().currentUser;if(!u)throw new Error('signed out');
  const t=await u.getIdToken();
- const r=await fetch(MAIL_URL+'/send',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({msgs,self:!!self})});
+ const r=await fetch(MAIL_URL+'/send',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({msgs,self:!!self,name:self?mNm(S.user):undefined})});
  let j={};try{j=await r.json()}catch(e){}
  if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status,results:j.results});
  return j}
@@ -3300,7 +3300,7 @@ function mailBox(){const I=S.inv=S.inv||Object.assign({sel:null,step:'',done:nul
  if(!I.sel)I.sel=new Set(rs.map(e=>e.key).filter(k=>!sent[k]&&k!==S.user));
  const n=[...I.sel].filter(k=>rs.some(e=>e.key===k)).length,H=MAIL.health,busy=I.step==='sending',P=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
  if(H===null&&!CFG.mock){MAIL.health='…';fetch(MAIL_URL+'/health').then(r=>r.json()).then(j=>{MAIL.health=j.configured?'on':'off';renderApp()}).catch(()=>{MAIL.health='down';renderApp()})}
- const hs=CFG.mock?['on',L('وضع تجريبي: الرسائل لا تُرسل فعلاً','Preview mode: nothing is actually sent')]:H==='on'?['on',L('مفعّل · الإشعارات تُرسل تلقائياً','On · notifications are sent automatically')]:H==='off'?['off',L('ينتظر ربط Microsoft 365 (خطوات الإعداد في دليل التسليم، القسم 22)','Waiting for the Microsoft 365 link (setup steps: handover guide, section 22)')]:H==='down'?['off',L('خدمة الإرسال غير منشورة بعد','The mail service is not deployed yet')]:['',L('جارٍ الفحص…','Checking…')];
+ const hs=CFG.mock?['on',L('وضع تجريبي: الرسائل لا تُرسل فعلاً','Preview mode: nothing is actually sent')]:H==='on'?['on',L('مفعّل · الإشعارات تُرسل تلقائياً','On · notifications are sent automatically')]:H==='off'?['off',L('ينتظر «كلمة مرور التطبيق» من حساب Google (الخطوات في دليل التسليم، القسم 22)','Waiting for a Google app password (steps: handover guide, section 22)')]:H==='down'?['off',L('خدمة الإرسال غير منشورة بعد','The mail service is not deployed yet')]:['',L('جارٍ الفحص…','Checking…')];
  const first=[...I.sel][0]||(rs[0]||{}).key||S.user;
  return `<section class="tl">
  <div class="tl-card"><div class="tl-ic">${P('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>')}</div><div class="tl-b"><h3>${L('إشعارات الإيميل','Email notifications')} <span class="ml-st ${hs[0]}">${esc(hs[1])}</span></h3>
