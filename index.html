@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>نظام الطلبات الداخلية | UTiTCo</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap">
 <style>
 html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 /* Layout: sticky brand bar, identity band with leave balance, tabbed worklists; details in a side sheet; official A4 forms on fixed white paper. */
@@ -671,11 +671,53 @@ html[dir=rtl] .ox-bar i{--org:right}
 .rv{animation:oxIn .55s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
 @keyframes oxIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .ox-rank li{animation:oxIn .45s var(--ease) both;animation-delay:calc(var(--i,0)*50ms + .2s)}
-.ox.noanim *,.ox.noanim{animation:none!important}
+.ox.noanim,.ox.noanim *:not(.ox-dr-wrap):not(.ox-dr-wrap *){animation:none!important}
 @media (max-width:1100px){.ox-main{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.ox-grid{grid-template-columns:minmax(0,1fr)}.ox-wide{grid-column:auto}.ox-hero{padding:20px 18px 22px;gap:22px}.ox-stats{grid-template-columns:minmax(0,1fr)}.ox-stats>*{border-inline-start:0;border-top:1px solid var(--hl)}.ox-stats>*:first-child{border-top:0}.ox-trend{height:180px;gap:8px}.ox-col>span{font-size:13px}}
 @media (max-width:420px){.ox-mini{grid-template-columns:repeat(2,minmax(0,1fr))}.ox-seg{width:100%;flex-wrap:nowrap}.ox-seg button{flex:1;padding-inline:4px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){.ox *,.ox{animation:none!important}}
+
+/* clickable analytics + detail drawer */
+button.ox-fig{background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:start;border-radius:6px}
+button.ox-fig:hover>.num{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px;text-decoration-color:var(--hl)}
+.ox-rank li,.ox-leg li,.ox-list li{cursor:pointer;border-radius:6px;transition:background .2s}
+.ox-rank li:hover,.ox-list li:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.ox-leg li:hover span{color:var(--ink)}
+button.ox-col{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+button.ox-col:hover i{filter:brightness(1.12)}button.ox-col:hover small{color:var(--ink)}
+.ox-mini>button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:8px;background:var(--surface-2);border:1px solid transparent;font:inherit;color:inherit;cursor:pointer;text-align:start;min-width:0;transition:border-color .2s,background .2s}
+.ox-mini>button:hover{border-color:var(--line-2);background:var(--surface)}
+.ox-dr-wrap{position:fixed;inset:0;z-index:15;display:flex;justify-content:flex-end}
+.ox-dr-scrim{position:absolute;inset:0;border:0;background:rgba(14,18,16,.38);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);cursor:pointer}
+.ox-dr{position:relative;width:min(480px,100%);height:100%;background:var(--surface);border-inline-start:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column}
+.ox-dr>header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:24px 24px 16px;padding-top:max(24px,env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
+.ox-dr h3{margin:0;font-size:20px;font-weight:600}.ox-dr header p{margin:4px 0 0;color:var(--ink-3);font-size:13px}
+.ox-dr header .iconbtn{width:38px;height:38px;flex:none;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line)}.ox-dr header .iconbtn svg{width:18px;height:18px}
+.ox-db{flex:1;overflow-y:auto;padding:8px 24px max(24px,env(safe-area-inset-bottom,0px))}
+.ox-dsum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 16px;margin:8px 0 6px;border-radius:8px;background:var(--brand-soft);color:var(--brand-ink)}
+.ox-dsum span{font-size:13px}.ox-dsum b{font-size:20px;font-weight:600}.ox-dsum small{font-size:13px}
+.ox-dl{list-style:none;margin:0;padding:0}
+.ox-dl li>*{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:start}
+.ox-dl li>button{cursor:pointer;transition:background .2s,padding .2s}.ox-dl li>button:hover{background:var(--surface-2);padding-inline:10px}
+.ox-dm{min-width:0;display:flex;flex-direction:column}.ox-dm b{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ox-dm small{color:var(--ink-3);font-size:13px}
+.ox-dv{display:flex;flex-direction:column;align-items:flex-end;flex:none;text-align:end}.ox-dv b{font-size:16px;font-weight:600}.ox-dv small{color:var(--ink-3);font-size:13px}
+.ox-bad{color:var(--bad)!important}.ox-warn{color:var(--wait)!important}
+.ox-dr-wrap.anim .ox-dr-scrim{animation:oxFade .45s ease both}
+.ox-dr-wrap.anim .ox-dr{animation:oxSlide .6s cubic-bezier(.16,1,.3,1) both}
+.ox-dr-wrap.anim .ox-db>*{animation:oxIn .5s var(--ease) both;animation-delay:.18s}
+.ox-dr-wrap.anim .ox-dl li{animation:oxIn .45s var(--ease) both;animation-delay:calc(.22s + var(--n,0)*40ms)}
+.ox-dr-wrap.closing .ox-dr{animation:oxSlideOut .32s cubic-bezier(.7,0,.84,0) both}
+.ox-dr-wrap.closing .ox-dr-scrim{animation:oxFade .32s ease reverse both}
+@keyframes oxFade{from{opacity:0}to{opacity:1}}
+@keyframes oxSlide{from{transform:translateX(calc(var(--dir,1)*100%))}to{transform:none}}
+@keyframes oxSlideOut{to{transform:translateX(calc(var(--dir,1)*100%))}}
+body:has(.ox-dr-wrap){overflow:hidden}
+@media (max-width:900px){.ox-dr-wrap{align-items:flex-end;justify-content:stretch}.ox-dr{width:100%;height:88dvh;border:0;border-radius:16px 16px 0 0}
+ .ox-dr-wrap.anim .ox-dr{animation-name:oxUp}.ox-dr-wrap.closing .ox-dr{animation-name:oxDown}
+ .ox-dr>header{padding:20px 18px 14px}.ox-db{padding:6px 18px calc(18px + env(safe-area-inset-bottom,0px))}}
+@keyframes oxUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes oxDown{to{transform:translateY(100%)}}
+.ox-dsum>div{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.ox-sc{display:block}
 td.num small{display:block;color:var(--ink-3);font-size:13px;font-family:inherit}
 /* ===== Redesign 2026-12 (approved): warm white + company green, IBM Plex AR/EN, grouped sidebar ===== */
 :root{
@@ -685,11 +727,11 @@ td.num small{display:block;color:var(--ink-3);font-size:13px;font-family:inherit
  --coral:#1F5A43; --coral-ink:#1F5A43; --coral-soft:#E9F1EC;
  --side:#F5F5F2; --side-line:#E7E6E1; --sel:#FFFFFF; --sel-ink:#1C1F1D;
  --shadow:0 18px 48px -18px rgba(20,24,22,.28); --scrim:rgba(18,20,19,.40); --sh-1:none;
- --f-text:'IBM Plex Sans Arabic','IBM Plex Sans','Segoe UI',Tahoma,Arial,sans-serif;
- --f-head:'IBM Plex Sans Arabic','IBM Plex Sans','Segoe UI',Tahoma,sans-serif;
+ --f-text:'Noto Kufi Arabic','Noto Sans','Segoe UI',Tahoma,Arial,sans-serif;
+ --f-head:'Noto Kufi Arabic','Noto Sans','Segoe UI',Tahoma,sans-serif;
  --ease:cubic-bezier(.2,.7,.2,1); --tabbar:0px;
 }
-html[lang=en]{--f-text:'IBM Plex Sans','IBM Plex Sans Arabic','Segoe UI',Arial,sans-serif;--f-head:'IBM Plex Sans','IBM Plex Sans Arabic','Segoe UI',Arial,sans-serif}
+html[lang=en]{--f-text:'Noto Sans','Noto Kufi Arabic','Segoe UI',Arial,sans-serif;--f-head:'Noto Sans','Noto Kufi Arabic','Segoe UI',Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
  --bg:#111312; --surface:#171A19; --surface-2:#1D2120; --line:#282C2A; --line-2:#363B38;
  --ink:#ECEDEB; --ink-2:#AAB0AC; --ink-3:#8A908C;
@@ -702,9 +744,10 @@ html[lang=en]{--f-text:'IBM Plex Sans','IBM Plex Sans Arabic','Segoe UI',Arial,s
  --brand:#74BC98; --brand-ink:#8FCDAE; --brand-soft:#1A2A22; --btn:#2E7A5B; --btn-ink:#FFFFFF;
  --coral:#2E7A5B; --coral-ink:#8FCDAE; --coral-soft:#1A2A22;
  --side:#141716; --side-line:#262A28; --sel:#1F2422; --sel-ink:#ECEDEB; color-scheme:dark}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-text);font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-text);font-size:14px;line-height:1.75;-webkit-font-smoothing:antialiased}
 body::before{background:var(--side)}
-h1,h2,h3,h4{font-family:var(--f-head);font-weight:600;letter-spacing:0}
+h1,h2,h3,h4{font-family:var(--f-head);font-weight:600;letter-spacing:0;line-height:1.5}
+input,select,textarea,button{font-family:inherit}
 html[lang=en] h1,html[lang=en] h2{letter-spacing:-.01em}
 /* Arabic is never tracked */
 html[lang=ar] .brand small,html[lang=ar] .rhead,html[lang=ar] .sec h3,html[lang=ar] .s-brand small,html[lang=ar] .kpi b,html[lang=ar] .phead h1,html[lang=ar] .gcard h1,html[lang=ar] .gtop{letter-spacing:0}
@@ -743,8 +786,8 @@ html[dir=rtl] .s-me .iconbtn svg{transform:scaleX(-1)}
 .bar .iconbtn{height:38px;min-width:38px;border-radius:6px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2);font:inherit;font-size:14px;font-weight:500;padding-inline:10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none}
 .bar .iconbtn:hover{color:var(--ink);border-color:var(--line-2)}
 .bar .iconbtn svg{width:17px;height:17px}
-.lang-t{font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif!important}
-html[lang=en] .lang-t{font-family:'IBM Plex Sans Arabic','IBM Plex Sans',sans-serif!important}
+.lang-t{font-family:'Noto Sans','Noto Kufi Arabic',sans-serif!important}
+html[lang=en] .lang-t{font-family:'Noto Kufi Arabic','Noto Sans',sans-serif!important}
 .content{width:100%;max-width:1200px;padding:32px 32px 48px;margin-inline:auto;flex:1}
 .phead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
 .phead h1{font-size:28px;line-height:1.3;font-weight:600;margin:0;text-wrap:balance}.phead p{color:var(--ink-2);margin:4px 0 0;font-size:16px}
@@ -1103,7 +1146,7 @@ function renderApp(){
  if(canManage())tabs.push(['emps',L('الموظفون','Employees')]);
  if(isAdmin())tabs.push(['settings',L('الإعدادات','Settings')]);
  if(audOK())tabs.push(['audit',L('المراقبة','Monitoring')]);
- if(isExec()){const keep=['queue','all','pay','att','team','stats'],t2=tabs.filter(t=>keep.includes(t[0])&&(t[0]!=='queue'||t[2]));tabs.length=0;tabs.push(['dash',L('لوحة المدير العام','Executive overview')],...t2);if(!S.exTab){S.exTab=1;S.tab='dash'}}
+ if(isExec()){const keep=['queue','all','pay','att','team','stats'],t2=tabs.filter(t=>keep.includes(t[0])&&(t[0]!=='queue'||t[2]));tabs.length=0;tabs.push(['dash',L('لوحة الإدارة','Leadership overview')],...t2);if(!S.exTab){S.exTab=1;S.tab='dash'}}
  if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
  const noRoute=!R.hr||!R.fin||!R.ceo,nEmps=Object.keys(S.emps).length;
  let setup='';
@@ -2515,7 +2558,7 @@ function exRange(p){const d=new Date(),y=d.getFullYear(),mo=d.getMonth();if(p===
 const EXP=[['m','هذا الشهر','This month'],['pm','الشهر الماضي','Last month'],['y','هذه السنة','This year'],['all','الكل','All time']];
 function exToday(){const d=iso(now());attLoad(false,d,d);if(!ATT.key.endsWith('|'+d+'|'+d))return null;const grp={};ATT.rows.forEach(r=>{(grp[r.pin]=grp[r.pin]||[]).push(r)});
  const st=allEmps().filter(e=>attPinOf(e)&&e.active!==false).map(e=>[e,dayStat(e,d,pinsPunch(e,grp))]),c=k=>st.filter(x=>x[1].st===k);
- return {present:c('ok').length+c('extra').length,late:c('late'),absent:c('absent'),leave:c('leave'),wait:c('wait').length,tot:st.length}}
+ return {present:c('ok').length+c('extra').length,pres:c('ok').concat(c('extra')),late:c('late'),absent:c('absent'),leave:c('leave'),wait:c('wait').length,tot:st.length}}
 const pl=(n,one,many)=>n===1?one:many;
 const OXC=['#1F5A43','#5C9479','#A9C7B6','#D9E5DD','#7B8580'];
 function oxCount(v,dec){return `<span class="num" data-count="${v}" data-dec="${dec||0}">${fN(v,dec||0)}</span>`}
@@ -2549,14 +2592,15 @@ function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR
  const devOff=(ATT.dev||[]).filter(d=>d.allowed&&now()-(d.last||0)>3*3600000);
  const tkLateN=H.key===hrKey()?(H.tk||[]).filter(tkLate).length:0;
  const alerts=[];
- if(pend.length)alerts.push(['warn',L(`${pend.length} طلب سداد بانتظار موافقة ${nm(emp(pcfg().approver))}`,`${pend.length} payment ${pend.length>1?'requests':'request'} waiting for ${nm(emp(pcfg().approver))}`),'pay']);
- if(appr.length)alerts.push(['warn',L(`${appr.length} طلب سداد موافق عليه بانتظار التحويل`,`${appr.length} approved ${appr.length>1?'payments':'payment'} not yet transferred`),'pay']);
- if(rLate.length)alerts.push(['bad',L(`${rLate.length} طلب داخلي متأخر أكثر من يومين بدون قرار`,`${rLate.length} ${rLate.length>1?'requests have':'request has'} waited more than 2 days for a decision`),'all']);
- devOff.forEach(d=>alerts.push(['bad',L(`جهاز البصمة «${d.name||d.sn}» منقطع من ${fS(d.last)} ${fT(d.last)}`,`Fingerprint device “${d.name||d.sn}” offline since ${fS(d.last)}`),'att']));
- if(soon.length)alerts.push(['warn',L(`${soon.length} عقد ينتهي خلال 60 يوماً`,`${soon.length} ${soon.length>1?'contracts end':'contract ends'} in the next 60 days`),'']);
- if(tkLateN)alerts.push(['warn',L(`${tkLateN} مهمة متأخرة عن موعدها`,`${tkLateN} overdue ${tkLateN>1?'tasks':'task'}`),'team']);
+ const meAppr=pcfg().approver===S.user;
+ if(pend.length)alerts.push(['warn',meAppr?L(`${pend.length} طلب سداد بانتظار موافقتك`,`${pend.length} payment ${pend.length>1?'requests are':'request is'} waiting for your approval`):L(`${pend.length} طلب سداد بانتظار موافقة ${nm(emp(pcfg().approver))}`,`${pend.length} payment ${pend.length>1?'requests':'request'} waiting for ${nm(emp(pcfg().approver))}`),'pay-pend']);
+ if(appr.length)alerts.push(['warn',L(`${appr.length} طلب سداد موافق عليه بانتظار التحويل`,`${appr.length} approved ${appr.length>1?'payments':'payment'} not yet transferred`),'pay-appr']);
+ if(rLate.length)alerts.push(['bad',L(`${rLate.length} طلب داخلي متأخر أكثر من يومين بدون قرار`,`${rLate.length} ${rLate.length>1?'requests have':'request has'} waited more than 2 days for a decision`),'req-late']);
+
+
+
  const h=new Date().getHours(),g=h<12?L('صباح الخير','Good morning'):L('مساء الخير','Good evening'),first=nm(emp(S.user)).split(' ')[0];
- const card=(i,cls,title,more,body)=>`<section class="ox-card rv ${cls||''}" style="--i:${i}"><header><h3>${title}</h3>${more?`<button class="ox-more" data-act="tab" data-tab="${more}">${L('عرض الكل','View all')}${NAVI.chev||''}</button>`:''}</header>${body}</section>`;
+ const card=(i,cls,title,more,body)=>`<section class="ox-card rv ${cls||''}" style="--i:${i}"><header><h3>${title}</h3>${more?`<button class="ox-more" data-act="ox-d" data-k="${more}">${L('التفاصيل','Details')}${NAVI.chev||''}</button>`:''}</header>${body}</section>`;
  const empty=t=>`<p class="ox-empty">${t}</p>`;
  const ini=k=>esc(nm(emp(k)).split(' ').map(w=>w.replace(/^(Al-|ال)/,'')[0]||'').slice(0,2).join(S.lang==='ar'?' ':''));
  return `<div class="ox">
@@ -2565,25 +2609,65 @@ function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR
    <div class="ox-seg" role="group" aria-label="${L('الفترة','Period')}">${EXP.map(x=>`<button class="${p===x[0]?'on':''}" data-act="ex-p" data-p="${x[0]}" aria-pressed="${p===x[0]}">${L(x[1],x[2])}</button>`).join('')}</div></div>
   <div class="ox-main">
    <div class="ox-big"><span class="ox-lbl">${L('إجمالي المحوَّل','Total transferred')} · ${perL}</span>
-    <div class="ox-fig">${PAY.ready?oxCount(Math.round(tot)):'…'}<small>${L('ر.س','SAR')}</small></div>
+    <button class="ox-fig" data-act="ox-d" data-k="pay-paid" aria-label="${L('تفاصيل التحويلات','Transfer details')}">${PAY.ready?oxCount(Math.round(tot)):'…'}<small>${L('ر.س','SAR')}</small></button>
     <div class="ox-sub">${delta!==null?`<span class="ox-delta ${delta>=0?'up':'down'}"><bdi dir="ltr">${delta>=0?'+':'−'}${Math.abs(delta)}%</bdi></span> ${prL}`:''}${other(paid)?`<span class="ox-oth">${L('وبعملات أخرى','Plus other currencies')}: ${other(paid)}</span>`:''}<span><span class="num">${paid.length}</span> ${L('حوالة',pl(paid.length,'transfer','transfers'))}</span></div></div>
    <div class="ox-stats">
-    <button data-act="tab" data-tab="pay"><span>${L('بانتظار الموافقة','Awaiting approval')}</span><b>${oxCount(Math.round(sar(pend)))} <small>${L('ر.س','SAR')}</small></b><em><span class="num">${pend.length}</span> ${L('طلب',pl(pend.length,'request','requests'))}</em></button>
-    <button data-act="tab" data-tab="pay"><span>${L('موافق عليه بانتظار التحويل','Approved, not yet transferred')}</span><b>${oxCount(Math.round(sar(appr)))} <small>${L('ر.س','SAR')}</small></b><em><span class="num">${appr.length}</span> ${L('طلب',pl(appr.length,'request','requests'))}</em></button>
-    <div><span>${L('على رأس العمل','Active employees')}</span><b>${oxCount(act)}</b><em>${T?`<span class="num">${T.present}</span> ${L('حاضر اليوم','in today')}`:L('الحضور يُحمَّل…','Loading attendance…')}</em></div>
+    <button data-act="ox-d" data-k="pay-pend"><span>${meAppr?L('بانتظار موافقتك','Awaiting your approval'):L('بانتظار الموافقة','Awaiting approval')}</span><b>${oxCount(Math.round(sar(pend)))} <small>${L('ر.س','SAR')}</small></b><em><span class="num">${pend.length}</span> ${L('طلب',pl(pend.length,'request','requests'))}</em></button>
+    <button data-act="ox-d" data-k="pay-appr"><span>${L('موافق عليه بانتظار التحويل','Approved, not yet transferred')}</span><b>${oxCount(Math.round(sar(appr)))} <small>${L('ر.س','SAR')}</small></b><em><span class="num">${appr.length}</span> ${L('طلب',pl(appr.length,'request','requests'))}</em></button>
+    <button data-act="ox-d" data-k="att-pres"><span>${L('على رأس العمل','Active employees')}</span><b>${oxCount(act)}</b><em>${T?`<span class="num">${T.present}</span> ${L('حاضر اليوم','in today')}`:L('الحضور يُحمَّل…','Loading attendance…')}</em></button>
    </div></div>
  </section>
- ${alerts.length?`<section class="ox-alerts rv" style="--i:1"><h3>${L('يحتاج قرارك أو انتباهك','Needs your attention')}</h3><ul>${alerts.map(x=>`<li class="${x[0]}"><i></i>${x[2]?`<button data-act="tab" data-tab="${x[2]}">${esc(x[1])}</button>`:`<span>${esc(x[1])}</span>`}</li>`).join('')}</ul>${soon.length?`<details class="ex-det"><summary>${L('العقود اللي تنتهي قريباً','Contracts ending soon')} (<span class="num">${soon.length}</span>)</summary><div class="hr-wrap"><table class="hr-t ex-t"><thead><tr><th>${L('الموظف','Employee')}</th><th>${L('نهاية العقد','Contract end')}</th></tr></thead><tbody>${soon.map(x=>`<tr><td>${esc(nm(x[0]))}</td><td class="num">${fS(d2ts(x[1]))}</td></tr>`).join('')}</tbody></table></div></details>`:''}</section>`:''}
+ ${alerts.length?`<section class="ox-alerts rv" style="--i:1"><h3>${L('يحتاج قرارك أو انتباهك','Needs your attention')}</h3><ul>${alerts.map(x=>`<li class="${x[0]}"><i></i><button data-act="ox-d" data-k="${x[2]}">${esc(x[1])}</button></li>`).join('')}</ul></section>`:''}
  <div class="ox-grid">
-  ${card(2,'ox-wide',L('مَن طلب كم','Who requested what'),'pay',PAY.ready&&byEmp.length?`<ol class="ox-rank">${byEmp.map((x,i)=>`<li style="--i:${i}"><span class="ox-av" aria-hidden="true">${ini(x.k)}</span><div class="ox-rn"><b>${esc(nm(emp(x.k)))}</b><small><span class="num">${x.n}</span> ${L('طلب',pl(x.n,'request','requests'))} · <span class="num">${x.pd}</span> ${L('محوَّل','transferred')}${x.open?` · <span class="num">${fN(Math.round(x.open))}</span> ${L('ر.س قيد الإجراء','SAR in progress')}`:''}</small><div class="ox-bar"><i style="--w:${x.amt/maxA}"></i></div></div><div class="ox-ra"><b class="num">${fN(Math.round(x.amt))}</b><small>${L('ر.س','SAR')}${tot?` · <span class="num">${Math.round(x.amt/tot*100)}</span>%`:''}</small>${x.oth?`<small>${x.oth}</small>`:''}</div></li>`).join('')}</ol>`:empty(L('لا توجد طلبات سداد في هذه الفترة.','No payment requests in this period.')))}
-  ${card(3,'',L('حسب الشركة الدافعة','By paying company'),'',byCo.length?`<div class="ox-dwrap">${oxDonut(byCo,tot)}<div class="ox-dc"><b class="num">${byCo.length}</b><small>${L(byCo.length===1?'شركة':'شركات',pl(byCo.length,'company','companies'))}</small></div></div><ul class="ox-leg">${byCo.map((c,i)=>`<li><i style="background:${OXC[i%OXC.length]}"></i><span>${esc(payCoName(c[0]))}</span><b class="num">${fN(Math.round(c[1]))}</b></li>`).join('')}</ul>`:empty(L('لا توجد تحويلات في هذه الفترة.','No transfers in this period.')))}
-  ${card(4,'ox-wide',L('المحوَّل شهرياً','Transferred per month'),'',`<div class="ox-trend">${months.map((m,i)=>`<div class="ox-col${i===5?' cur':''}" style="--i:${i}"><span class="num">${m[1]?fN(Math.round(m[1]/1000*10)/10,m[1]<10000?1:0)+(S.lang==='ar'?' ألف':'k'):'—'}</span><div><i style="--h:${m[1]/maxM}"></i></div><small>${mFmt.format(m[0])}</small></div>`).join('')}</div><p class="ox-note">${L('بالريال السعودي، حسب تاريخ التحويل.','In SAR, by transfer date.')}</p>`)}
-  ${card(5,'',L('أعلى المورّدين','Top suppliers'),'',bySup.length?`<ol class="ox-list">${bySup.map(x=>`<li><bdi>${esc(x[0])}</bdi><small><span class="num">${x[2]}</span> ${L('حوالة',pl(x[2],'transfer','transfers'))}</small><b class="num">${x[1]?fN(Math.round(x[1])):''}${x[3]?(x[1]?' · ':'')+x[3]:''}</b></li>`).join('')}</ol>`:empty(L('لا توجد تحويلات في هذه الفترة.','No transfers in this period.')))}
-  ${card(6,'',L('منفّذو التحويل','Transfers made by'),'',byPayer.length?`<ol class="ox-list">${byPayer.map(x=>`<li><span>${esc(x[0]==='—'?'—':nm(emp(x[0])))}</span><small><span class="num">${x[2]}</span> ${L('حوالة',pl(x[2],'transfer','transfers'))}</small><b class="num">${fN(Math.round(x[1]))}</b></li>`).join('')}</ol>`:empty(L('لا توجد تحويلات في هذه الفترة.','No transfers in this period.')))}
-  ${card(7,'',L('الحضور اليوم','Attendance today'),'att',T?`<div class="ox-mini">${[[L('حاضر','In'),T.present,'ok'],[L('متأخر','Late'),T.late.length,'warn'],[L('غائب','Absent'),T.absent.length,'bad'],[L('إجازة','Leave'),lvToday.length,'']].map(x=>`<div class="${x[2]}"><b class="num">${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>${T.absent.length?`<p class="ox-note">${L('الغائبون','Absent')}: ${T.absent.slice(0,6).map(x=>esc(nm(x[0]))).join('، ')}${T.absent.length>6?' …':''}</p>`:''}`:`<p class="ox-empty ld">${L('جارٍ التحميل…','Loading…')}</p>`)}
-  ${card(8,'',L('الطلبات الداخلية','Internal requests'),'all',`<div class="ox-mini">${[[L('قيد المراجعة','In review'),rPend.length,''],[L('متأخرة','Overdue'),rLate.length,rLate.length?'bad':''],[L('مقدّمة','Submitted'),rMon.length,''],[L('معتمدة','Approved'),rMon.filter(r=>r.status==='approved').length,'ok']].map(x=>`<div class="${x[2]}"><b class="num">${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>`)}
- </div></div>`}
+  ${card(2,'ox-wide',L('مَن طلب كم','Who requested what'),'pay-all',PAY.ready&&byEmp.length?`<ol class="ox-rank">${byEmp.map((x,i)=>`<li style="--i:${i}" data-act="ox-d" data-k="emp:${esc(x.k)}" tabindex="0" role="button"><span class="ox-av" aria-hidden="true">${ini(x.k)}</span><div class="ox-rn"><b>${esc(nm(emp(x.k)))}</b><small><span class="num">${x.n}</span> ${L('طلب',pl(x.n,'request','requests'))} · <span class="num">${x.pd}</span> ${L('محوَّل','transferred')}${x.open?` · <span class="num">${fN(Math.round(x.open))}</span> ${L('ر.س قيد الإجراء','SAR in progress')}`:''}</small><div class="ox-bar"><i style="--w:${x.amt/maxA}"></i></div></div><div class="ox-ra"><b class="num">${fN(Math.round(x.amt))}</b><small>${L('ر.س','SAR')}${tot?` · <span class="num">${Math.round(x.amt/tot*100)}</span>%`:''}</small>${x.oth?`<small>${x.oth}</small>`:''}</div></li>`).join('')}</ol>`:empty(L('لا توجد طلبات سداد في هذه الفترة.','No payment requests in this period.')))}
+  ${card(3,'',L('حسب الشركة الدافعة','By paying company'),'',byCo.length?`<div class="ox-dwrap">${oxDonut(byCo,tot)}<div class="ox-dc"><b class="num">${byCo.length}</b><small>${L(byCo.length===1?'شركة':'شركات',pl(byCo.length,'company','companies'))}</small></div></div><ul class="ox-leg">${byCo.map((c,i)=>`<li data-act="ox-d" data-k="co:${c[0]}" tabindex="0" role="button"><i style="background:${OXC[i%OXC.length]}"></i><span>${esc(payCoName(c[0]))}</span><b class="num">${fN(Math.round(c[1]))}</b></li>`).join('')}</ul>`:empty(L('لا توجد تحويلات في هذه الفترة.','No transfers in this period.')))}
+  ${card(4,'ox-wide',L('المحوَّل شهرياً','Transferred per month'),'',`<div class="ox-trend">${months.map((m,i)=>`<button class="ox-col${i===5?' cur':''}" style="--i:${i}" data-act="ox-d" data-k="mon:${i}"><span class="num">${m[1]?fN(Math.round(m[1]/1000*10)/10,m[1]<10000?1:0)+(S.lang==='ar'?' ألف':'k'):'—'}</span><div><i style="--h:${m[1]/maxM}"></i></div><small>${mFmt.format(m[0])}</small></button>`).join('')}</div><p class="ox-note">${L('بالريال السعودي، حسب تاريخ التحويل.','In SAR, by transfer date.')}</p>`)}
+  ${card(5,'',L('أعلى المورّدين','Top suppliers'),'',bySup.length?`<ol class="ox-list">${bySup.map(x=>`<li data-act="ox-d" data-k="sup:${esc(x[0])}" tabindex="0" role="button"><bdi>${esc(x[0])}</bdi><small><span class="num">${x[2]}</span> ${L('حوالة',pl(x[2],'transfer','transfers'))}</small><b class="num">${x[1]?fN(Math.round(x[1])):''}${x[3]?(x[1]?' · ':'')+x[3]:''}</b></li>`).join('')}</ol>`:empty(L('لا توجد تحويلات في هذه الفترة.','No transfers in this period.')))}
+  ${card(6,'',L('منفّذو التحويل','Transfers made by'),'',byPayer.length?`<ol class="ox-list">${byPayer.map(x=>`<li data-act="ox-d" data-k="payer:${esc(x[0])}" tabindex="0" role="button"><span>${esc(x[0]==='—'?'—':nm(emp(x[0])))}</span><small><span class="num">${x[2]}</span> ${L('حوالة',pl(x[2],'transfer','transfers'))}</small><b class="num">${fN(Math.round(x[1]))}</b></li>`).join('')}</ol>`:empty(L('لا توجد تحويلات في هذه الفترة.','No transfers in this period.')))}
+  ${card(7,'',L('الحضور اليوم','Attendance today'),'',T?`<div class="ox-mini">${[[L('حاضر','In'),T.present,'ok','att-pres'],[L('متأخر','Late'),T.late.length,'warn','att-late'],[L('غائب','Absent'),T.absent.length,'bad','att-abs'],[L('إجازة','Leave'),lvToday.length,'','att-lv']].map(x=>`<button class="${x[2]}" data-act="ox-d" data-k="${x[3]}"><b class="num">${x[1]}</b><span>${x[0]}</span></button>`).join('')}</div>`:`<p class="ox-empty ld">${L('جارٍ التحميل…','Loading…')}</p>`)}
+  ${card(8,'',L('الطلبات الداخلية','Internal requests'),'',`<div class="ox-mini">${[[L('قيد المراجعة','In review'),rPend.length,'','req-pend'],[L('متأخرة','Overdue'),rLate.length,rLate.length?'bad':'','req-late'],[L('مقدّمة','Submitted'),rMon.length,'','req-mon'],[L('معتمدة','Approved'),rMon.filter(r=>r.status==='approved').length,'ok','req-ok']].map(x=>`<button class="${x[2]}" data-act="ox-d" data-k="${x[3]}"><b class="num">${x[1]}</b><span>${x[0]}</span></button>`).join('')}</div>`)}
+ </div>${oxDrawer({T,lvToday,P,paidAll,paid,pend,appr,rPend,rLate,rMon,months,inR,sar,other,perL,mFmt})}</div>`}
 Object.assign(ACT,{'ex-p':el=>{S.exP=el.dataset.p;renderApp()}});
+
+let OXLAST=null;
+function oxDrawer(c){const k=S.oxD;if(!k){OXLAST=null;return ''}
+ const anim=k!==OXLAST;OXLAST=k;
+ const payRow=r=>`<li><button data-act="pay-open" data-id="${r.id}"><span class="ox-dm"><b>${esc(r.supName||'—')}</b><small><span class="num">${esc(r.ref)}</span> · ${esc(nm(emp(r.emp)))} · ${esc(payCoName(r.co))}</small></span><span class="ox-dv"><b class="num">${fN(+r.amount||0,0)}</b><small>${esc(r.cur||'SAR')} · <span class="num">${fS(r.status==='paid'?r.paidAt:r.at)}</span></small></span></button></li>`;
+ const reqRow=r=>`<li><button data-act="open" data-id="${r.id}"><span class="ox-dm"><b>${L(TYPES[r.type].ar,TYPES[r.type].en)}</b><small>${esc(nm(emp(r.emp)))} · <span class="num">${esc(r.ref||'')}</span></small></span><span class="ox-dv"><small><span class="num">${fS(r.at)}</span></small>${isLate(r)?`<small class="ox-bad">${L('متأخر','Overdue')}</small>`:''}</span></button></li>`;
+ const empRow=(x,extra)=>{const e=x[0]||x,o=x[1]||{};return `<li><div><span class="ox-dm"><b>${esc(nm(e))}</b><small>${esc(ttl(e)||dpt(e)||'')}</small></span><span class="ox-dv">${extra(o,e)}</span></div></li>`};
+ const att=(l,f)=>l.length?`<ul class="ox-dl">${l.map(x=>empRow(x,f)).join('')}</ul>`:'';
+ const sum=rs=>{const m=exSum(rs);return Object.keys(m).sort((x,y)=>(y==='SAR')-(x==='SAR')).map(cu=>`<bdi class="ox-sc"><b class="num">${fN(Math.round(m[cu]))}</b> <small>${esc(cu)}</small></bdi>`).join('')||'—'};
+ let t='',sub='',body='',list=null,rows=null;
+ const P=c.P;
+ if(k==='pay-pend'){t=L('بانتظار الموافقة','Awaiting approval');list=c.pend}
+ else if(k==='pay-appr'){t=L('موافق عليه بانتظار التحويل','Approved, not yet transferred');list=c.appr}
+ else if(k==='pay-paid'){t=L('التحويلات','Transfers')+' · '+c.perL;list=c.paid}
+ else if(k==='pay-all'){t=L('كل طلبات السداد','All payment requests')+' · '+c.perL;list=P.filter(r=>c.inR(r.at)||(r.status==='paid'&&c.inR(r.paidAt||0)))}
+ else if(k.startsWith('emp:')){const e=k.slice(4);t=nm(emp(e));sub=L('طلبات السداد','Payment requests')+' · '+c.perL;list=P.filter(r=>r.emp===e&&(c.inR(r.at)||(r.status==='paid'&&c.inR(r.paidAt||0))))}
+ else if(k.startsWith('co:')){const co=k.slice(3);t=payCoName(co);sub=L('التحويلات','Transfers')+' · '+c.perL;list=c.paid.filter(r=>r.co===co)}
+ else if(k.startsWith('sup:')){const sp=k.slice(4);t=sp;sub=L('التحويلات','Transfers')+' · '+c.perL;list=c.paid.filter(r=>(r.supName||'—').trim()===sp)}
+ else if(k.startsWith('payer:')){const py=k.slice(6);t=py==='—'?'—':nm(emp(py));sub=L('التحويلات المنفّذة','Transfers made')+' · '+c.perL;list=c.paid.filter(r=>(r.paidBy||'—')===py)}
+ else if(k.startsWith('mon:')){const i=+k.slice(4),s0=c.months[i][0],e0=i<5?c.months[i+1][0]:Infinity;t=L('تحويلات ','Transfers · ')+c.mFmt.format(s0);list=c.paidAll.filter(r=>(r.paidAt||0)>=s0&&(r.paidAt||0)<e0)}
+ else if(k==='req-pend'){t=L('طلبات قيد المراجعة','Requests in review');rows=c.rPend}
+ else if(k==='req-late'){t=L('طلبات متأخرة','Overdue requests');sub=L('أكثر من يومين بدون قرار','Over 2 days without a decision');rows=c.rLate}
+ else if(k==='req-mon'){t=L('طلبات مقدّمة','Requests submitted')+' · '+c.perL;rows=c.rMon}
+ else if(k==='req-ok'){t=L('طلبات معتمدة','Requests approved')+' · '+c.perL;rows=c.rMon.filter(r=>r.status==='approved')}
+ else if(k.startsWith('att-')){const T=c.T;sub=fG(now());
+  if(!T)body=`<p class="ox-empty ld">${L('جارٍ التحميل…','Loading…')}</p>`;
+  else if(k==='att-pres'){t=L('الحاضرون اليوم','In today');body=att(T.pres,o=>`<b class="num">${o.first||'—'}</b><small>${L('وقت الحضور','Checked in')}</small>`)}
+  else if(k==='att-late'){t=L('المتأخرون اليوم','Late today');body=att(T.late,o=>`<b class="num">${o.first||'—'}</b><small class="ox-warn"><span class="num">${o.late}</span> ${L('دقيقة تأخير','min late')}</small>`)}
+  else if(k==='att-abs'){t=L('الغائبون اليوم','Absent today');body=att(T.absent,()=>`<small class="ox-bad">${L('لم يسجّل حضور','No check-in')}</small>`)}
+  else if(k==='att-lv'){t=L('في إجازة اليوم','On leave today');body=att(c.lvToday.map(e=>[e,{}]),()=>`<small>${L('إجازة','Leave')}</small>`)}
+  if(T&&!body)body=`<p class="ox-empty">${L('لا أحد.','Nobody.')}</p>`;
+  const n=T?({'att-pres':T.pres.length,'att-late':T.late.length,'att-abs':T.absent.length,'att-lv':c.lvToday.length}[k]):0;sub=`<span class="num">${n}</span> ${L('موظف','employees')} · ${sub}`}
+ if(list){list=list.slice().sort((a,b)=>(b.paidAt||b.at)-(a.paidAt||a.at));if(!sub)sub=`<span class="num">${list.length}</span> ${L('طلب','requests')}`;else sub=`<span class="num">${list.length}</span> · ${sub}`;
+  body=list.length?`<div class="ox-dsum"><span>${L('الإجمالي','Total')}</span><div>${sum(list)}</div></div><ul class="ox-dl">${list.map(payRow).join('')}</ul>`:`<p class="ox-empty">${L('لا يوجد شيء هنا.','Nothing here.')}</p>`}
+ if(rows){rows=rows.slice().sort((a,b)=>b.at-a.at);sub=`<span class="num">${rows.length}</span> ${L('طلب','requests')}${sub?' · '+sub:''}`;body=rows.length?`<ul class="ox-dl">${rows.map(reqRow).join('')}</ul>`:`<p class="ox-empty">${L('لا يوجد شيء هنا.','Nothing here.')}</p>`}
+ return `<div class="ox-dr-wrap${anim?' anim':''}" role="dialog" aria-modal="true" aria-label="${esc(t)}"><button class="ox-dr-scrim" data-act="ox-x" aria-label="${L('إغلاق','Close')}" tabindex="-1"></button><aside class="ox-dr"><header><div><h3>${esc(t)}</h3><p>${sub}</p></div><button class="iconbtn" data-act="ox-x" aria-label="${L('إغلاق','Close')}">${IC.x||'×'}</button></header><div class="ox-db">${body}</div></aside></div>`}
+Object.assign(ACT,{'ox-d':el=>{S.oxD=el.dataset.k;renderApp()},'ox-x':()=>{const w=document.querySelector('.ox-dr-wrap');if(w&&!matchMedia('(prefers-reduced-motion: reduce)').matches){w.classList.add('closing');setTimeout(()=>{S.oxD=null;renderApp()},320)}else{S.oxD=null;renderApp()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.oxD&&!S.modal)ACT['ox-x']()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('li[data-act="ox-d"]')){e.preventDefault();e.target.click()}});
+if(ACT.tab){const _t=ACT.tab;ACT.tab=function(){S.oxD=null;return _t.apply(this,arguments)}}
 
 /* ===== App shell: sidebar + top bar (2026-12 redesign) ===== */
 const NAVI={dash:P('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
