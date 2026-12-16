@@ -1101,6 +1101,13 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .lv-box ul{list-style:none;margin:0;padding:0}.lv-box li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
 .lv-box li:first-child{border-top:0}.lv-box li span{color:var(--ink-3);font-size:13px}.lv-box li small{color:#9A6700;font-size:12px}
 .lv-n{margin:4px 0 12px}
+
+.lv-bal{margin-bottom:12px}.lv-bal h3{flex-wrap:wrap}.lv-bal h3 input{margin-inline-start:auto;font:inherit;font-size:13px;font-weight:400;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0;width:200px;max-width:100%}
+.lv-bal .note{margin:0 0 8px}.lv-tw{overflow-x:auto;max-height:420px;overflow-y:auto}
+.lv-t{width:100%;border-collapse:collapse;font-size:14px}.lv-t th{text-align:start;font-size:12px;color:var(--ink-3);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
+.lv-t td{padding:7px 8px;border-top:1px solid var(--line)}.lv-t td:last-child{width:28%;min-width:90px}.lv-t .meter{height:6px;margin:0}
+.lv-low{color:#9A6700;font-weight:700}.lv-neg{color:#B42318;font-weight:700}.lv-on{color:var(--brand);font-size:12px}
+.lv-t td.num{text-align:start}
 </style>
 </head>
 <body>
@@ -3511,7 +3518,16 @@ function leavesTop(){const T=d2ts(iso(now())),all=S.reqs.filter(r=>r.type==='lea
  return `<div class="lv-top"><div class="lv-box"><h3>${L('في إجازة اليوم','On leave today')} <span class="num">${onNow.length}</span></h3>${onNow.length?`<ul>${onNow.map(r=>row(r,1)).join('')}</ul>`:`<p class="note">${L('ما أحد في إجازة اليوم.','Nobody is on leave today.')}</p>`}</div>
  <div class="lv-box"><h3>${L('خلال 30 يوم','Next 30 days')} <span class="num">${soon.length}</span></h3>${soon.length?`<ul>${soon.map(r=>row(r,0)).join('')}</ul>`:`<p class="note">${L('ما فيه إجازات قادمة.','No upcoming leave.')}</p>`}</div></div>
  <p class="note lv-n">${L('كل طلبات الإجازة تحت، بكل حالاتها. اطلاع فقط.','All leave requests below, any status. View only.')}${pend?' '+L(`منها ${pend} قيد المراجعة.`,`${pend} in review.`):''}</p>`}
-{const __pn=panel;panel=function(){if(S.tab==='leaves'){const of=S.f.type;S.f.type='';const h=__pn();S.f.type=of;return leavesTop()+h}return __pn()}}
+function lvBal(){const full=hasPerm('leaves')||isAdmin(),T=d2ts(iso(now()));
+ const es=allEmps().filter(e=>full||e.mgr===S.user).sort((a,b)=>nm(a).localeCompare(nm(b),'ar'));if(!es.length)return'';
+ const rows=es.map(e=>{const b=balance(e.key),u=ANNUAL-b,lv=S.reqs.filter(r=>r.emp===e.key&&r.type==='leave'),
+  on=lv.some(r=>r.status==='approved'&&d2ts(r.d.from)<=T&&d2ts(r.d.to)>=T),pd=lv.filter(r=>r.status==='pending'&&r.d.kind==='annual').reduce((a,r)=>a+lDays(r.d),0);
+  return `<tr data-q="${esc((nm(e)+' '+(e.no||'')).toLowerCase())}"><td><b>${esc(nm(e))}</b>${on?` <small class="lv-on">${L('في إجازة','On leave')}</small>`:''}</td><td class="num">${u}</td><td class="num ${b<=0?'lv-neg':b<=5?'lv-low':''}">${b}</td><td class="num">${pd||'—'}</td><td><div class="meter"><i style="width:${Math.max(0,Math.min(ANNUAL,b))/ANNUAL*100}%"></i></div></td></tr>`}).join('');
+ return `<div class="lv-box lv-bal"><h3>${L('أرصدة الإجازة السنوية','Annual leave balances')} <span class="num">${es.length}</span><input id="lv-q" type="search" placeholder="${L('بحث بالاسم أو الرقم','Search name or no.')}" autocomplete="off"></h3>
+ <p class="note">${L(`الرصيد من ${ANNUAL} يوم في السنة، بعد خصم الإجازات السنوية المعتمدة والمستخدم سابقاً.`,`Out of ${ANNUAL} days a year, after approved annual leave and prior usage.`)}</p>
+ <div class="lv-tw"><table class="lv-t"><thead><tr><th>${L('الموظف','Employee')}</th><th>${L('المستخدم','Used')}</th><th>${L('المتبقي','Left')}</th><th>${L('قيد المراجعة','In review')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
+document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='lv-q'){const q=ev.target.value.trim().toLowerCase();document.querySelectorAll('.lv-t tbody tr').forEach(tr=>{tr.hidden=!!q&&tr.dataset.q.indexOf(q)<0})}});
+{const __pn=panel;panel=function(){if(S.tab==='leaves'){const of=S.f.type;S.f.type='';const h=__pn();S.f.type=of;return leavesTop()+lvBal()+h}return __pn()}}
 
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){audAct(el);f(el,ev)}});
 document.addEventListener('change',ev=>{const t=ev.target;
