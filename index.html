@@ -1108,6 +1108,12 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .lv-t td{padding:7px 8px;border-top:1px solid var(--line)}.lv-t td:last-child{width:28%;min-width:90px}.lv-t .meter{height:6px;margin:0}
 .lv-low{color:#9A6700;font-weight:700}.lv-neg{color:#B42318;font-weight:700}.lv-on{color:var(--brand);font-size:12px}
 .lv-t td.num{text-align:start}
+
+#lvov .ov{z-index:400}.lv-ed{margin-inline-start:6px;font:inherit;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--brand);cursor:pointer}
+.lv-ed:hover{border-color:var(--brand)}.lv-add{font-weight:700;color:var(--brand)}
+.lv-hist{list-style:none;margin:0 0 10px;padding:0}.lv-hist li{padding:8px 0;border-top:1px solid var(--line);font-size:14px}.lv-hist li:first-child{border-top:0}.lv-hist q{display:block;margin-top:4px;color:var(--ink-3);font-size:13px}
+.lv-sec .bts{display:flex;gap:8px;flex-wrap:wrap}
+.pill.cancelled{background:var(--surface-2);color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -1270,7 +1276,7 @@ function since(r){const i=r.stages.findIndex(s=>!s.decision);return i<=0?r.at:r.
 const isLate=r=>r.status==='pending'&&now()-since(r)>2*DAY;
 const lDays=d=>Math.round((d2ts(d.to)-d2ts(d.from))/DAY)+1;
 function resume(to){let t=d2ts(to)+DAY;while([5,6].includes(new Date(t).getDay()))t+=DAY;return t}
-function balance(id,reqs){const e=emp(id);return ANNUAL-(+e.used||0)-(reqs||S.reqs).filter(r=>r.emp===id&&r.type==='leave'&&r.status==='approved'&&r.d.kind==='annual').reduce((a,r)=>a+lDays(r.d),0)}
+function balance(id,reqs){const e=emp(id);return ANNUAL+(+e.lvAdd||0)-(+e.used||0)-(reqs||S.reqs).filter(r=>r.emp===id&&r.type==='leave'&&r.status==='approved'&&r.d.kind==='annual').reduce((a,r)=>a+lDays(r.d),0)}
 function pTotals(d){const sub=d.items.reduce((a,i)=>a+i.qty*i.price,0),vat=Math.round(sub*VAT*100)/100;return{sub,vat,total:Math.round((sub+vat)*100)/100}}
 function schedule(r){const n=r.d.months,amt=r.d.amount,per=Math.floor(amt/n*100)/100,base=new Date(r.closedAt||r.at),rows=[];let left=amt;for(let i=1;i<=n;i++){const a=i===n?Math.round(left*100)/100:per;left=Math.round((left-a)*100)/100;rows.push({i,ts:new Date(base.getFullYear(),base.getMonth()+i,1,12).getTime(),a,left})}return rows}
 function finalPatch(r,at){const p={status:'approved',closedAt:at,pendingWith:null};if(r.type==='leave'&&r.d.kind==='annual')p.snap=balance(r.emp);return p}
@@ -1311,7 +1317,7 @@ function listFor(tab){let l=tab==='mine'?S.reqs.filter(r=>r.emp===S.user):tab===
  const q=S.f.q.trim().toLowerCase();
  return l.filter(r=>{if(S.f.type&&r.type!==S.f.type)return false;if(S.f.status){if(S.f.status==='late'){if(!isLate(r))return false}else if(r.status!==S.f.status)return false}
   if(q){const e=emp(r.emp),t=TYPES[r.type];const hay=[r.ref,t.ar,t.en,e.ar,e.en,e.no,summary(r,'ar'),summary(r,'en')].join(' ').toLowerCase();if(!hay.includes(q))return false}return true})}
-function pill(r){const st={pending:L('قيد المراجعة','In review'),approved:L('معتمد','Approved'),rejected:L('مرفوض','Rejected')}[r.status];
+function pill(r){const st={pending:L('قيد المراجعة','In review'),approved:L('معتمد','Approved'),rejected:L('مرفوض','Rejected'),cancelled:L('ملغاة','Cancelled')}[r.status];
  let h=`<span class="pill ${r.status}">${st}</span>`;if(isLate(r))h+=`<span class="pill late">${L('متأخر','Overdue')} · ${fDur(now()-since(r))}</span>`;return h}
 
 /* ---------- render: shell ---------- */
@@ -2086,7 +2092,7 @@ const AUD={payCreate:o=>['رفع طلب سداد',o.ref+' · '+o.supName+' · '+
  saveConfig:id=>['تعديل الإعدادات',{company:'بيانات الشركة والختم',routing:'المعتمدون',wrtasks:'المهام الجاهزة'}[id]||id],hrSaveFile:k=>['تعديل ملف موظف',k],hrSaveNote:k=>['ملاحظة في ملف موظف',k],
  hrPutDoc:m=>['رفع مستند',m.emp+' · '+m.name],hrDelDoc:id=>['حذف مستند',((H.docs||[]).find(d=>d.id===id)||{}).name||id],hrPatchRep:(id,p)=>p&&p.status?['إعادة تقرير أسبوعي للتعديل',id]:null,hrSaveRep:(id,d)=>d&&d.status==='sent'?['إرسال تقرير أسبوعي',d.week]:null,
  repDel:id=>['حذف تقرير أسبوعي',id],reqDel:id=>['حذف طلب',((S.reqs||[]).find(r=>r.id===id)||{}).ref||id],addRequest:r=>['تقديم طلب',r.ref],
- updateRequest:(id,p)=>[p.status==='rejected'?'رفض طلب':p.status?'اعتماد نهائي لطلب':p.stages?'اعتماد مرحلة في طلب':'تحديث طلب',((S.reqs||[]).find(r=>r.id===id)||{}).ref||id],
+ updateRequest:(id,p)=>[p.status==='cancelled'?'إلغاء إجازة':p.edits?'تعديل إجازة':p.status==='rejected'?'رفض طلب':p.status?'اعتماد نهائي لطلب':p.stages?'اعتماد مرحلة في طلب':'تحديث طلب',((S.reqs||[]).find(r=>r.id===id)||{}).ref||id],
  tkAdd:d=>['إضافة مهمة',(d.emp?d.emp+' · ':'')+d.title],tkPatch:(id,p)=>p.status==='done'?['تسجيل إنجاز مهمة',id]:p.status?['إعادة فتح مهمة',id]:('emp' in p)?['إسناد مهمة',p.emp||'—']:null,tkDel:id=>['حذف مهمة',id],
  attMap:(k,p)=>['ربط رقم بصمة بموظف',k+' · '+p],staffDecide:(q,k,ok)=>[ok?'موافقة على دخول برقم الهوية':'رفض طلب دخول برقم الهوية',(q.name||'')+' · '+L('الهوية تنتهي بـ ','ID ending ')+(q.last4||'')+(k&&!isStaffKey(k)?' → '+((S.emps[k]&&nm(S.emps[k]))||k):'')],attAlt:(k,a)=>['أرقام بصمة إضافية لموظف',k+' · '+(a.join('، ')||'—')],attFix:o=>['تصحيح بصمات حضور',o.map(x=>x.create?'إضافة '+x.data.pin+' · '+x.data.t.slice(0,16):(x.data.del?'حذف ':'تعديل ')+(x.lbl||x.id)+(x.data.ed?' ← '+x.data.ed.slice(11,16):'')).join(' · ')+' — '+((o[0]||{}).data||{}).why],attDev:(sn,p)=>[p&&p.allowed?'اعتماد جهاز بصمة':'تسمية جهاز بصمة',sn],attSaveCfg:()=>['تعديل أوقات الدوام',''],
  savePurch:c=>['حفظ في مشتريات المورّدين',c],delPurch:c=>['حذف من مشتريات المورّدين',c],delSupplier:()=>['حذف مورّد',''],importPurch:()=>['استيراد بيانات المشتريات','']};
@@ -3469,13 +3475,14 @@ if(CFG.mock)window.__mailT={decide:(...a)=>decide(...a),buildStages:(...a)=>buil
 /* ===== Detailed permissions + leave overview ===== */
 const PERMS=[
  ['leaves','الإجازات','Leaves','يشوف إجازات كل الموظفين (اطلاع فقط)','Sees everyone’s leave (view only)'],
+ ['lvedit','تعديل الإجازات','Edit leave','يعدّل ويلغي الإجازات ويعدّل أرصدة الموظفين','Edits/cancels leave and adjusts balances'],
  ['payview','طلبات السداد','Payments','يشوف كل طلبات السداد وينزّلها (بدون اعتماد)','Sees and downloads all payment requests (no approval)'],
  ['watch','متابعة الفريق','Team follow-up','تقارير الفريق ومهامه وحضوره (اطلاع فقط)','Team reports, tasks and attendance (view only)'],
  ['purch','المشتريات','Purchasing','أوامر الشراء والمورّدين','Purchase orders and suppliers'],
  ['admin','مدير نظام','System admin','كل شيء: الإعدادات والموظفين وكل الطلبات','Everything: settings, employees, all requests']];
 const hasPerm=(k,u)=>{u=u||S.user;const e=S.emps[u]||{};return !!(e.perms&&e.perms[k])};
 function permVal(k,u){const e=S.emps[u]||{};
- if(k==='leaves')return !!(e.perms&&e.perms.leaves);
+ if(k==='leaves'||k==='lvedit')return !!(e.perms&&e.perms[k]);
  if(k==='payview')return (pcfg().archive||[]).includes(u);
  if(k==='watch')return Array.isArray(R.watch)&&R.watch.includes(u);
  if(k==='purch')return e.purch===true;
@@ -3498,7 +3505,7 @@ function permBox(){const P=S.perm=S.perm||{q:'',busy:''},q=P.q.trim().toLowerCas
  </tbody></table></div></div></div></section>`}
 async function permSet(k,u,v){const P=S.perm,e=S.emps[u]||{};P.busy=u+k;renderApp();
  try{
-  if(k==='leaves')await BE.saveEmployee(u,{perms:Object.assign({},e.perms||{},{leaves:v})});
+  if(k==='leaves'||k==='lvedit')await BE.saveEmployee(u,{perms:Object.assign({},e.perms||{},{[k]:v})});
   else if(k==='purch')await BE.saveEmployee(u,{purch:v});
   else if(k==='admin'){if(!(realOwner()&&!S.as))throw {code:'permission-denied'};await BE.saveEmployee(u,{admin:v})}
   else if(k==='payview'){const c=Object.assign({},PAY.cfg||{}),a=new Set(c.archive||[]);v?a.add(u):a.delete(u);c.archive=[...a];if(!c.approver||!c.payer)throw {message:L('حدّد معتمد السداد ومنفّذ التحويل أولاً من «إعدادات السداد».','Set the payment approver and transfer officer first.')};await BE.payCfgSave(c)}
@@ -3510,24 +3517,78 @@ document.addEventListener('input',ev=>{const t=ev.target;if(t&&t.id==='pm-q'&&S.
 {const __sp3=settingsPanel;settingsPanel=function(){const h=__sp3();return isAdmin()?permBox()+h:h}}
 
 /* leave overview tab */
-const canLeaves=()=>!!S.user&&(hasPerm('leaves')||isAdmin()||canManage());
-function leavesTop(){const T=d2ts(iso(now())),all=S.reqs.filter(r=>r.type==='leave'&&r.status!=='rejected'),
+const canLvEdit=()=>!!S.user&&(isAdmin()||hasPerm('lvedit'));
+const canLeaves=()=>!!S.user&&(hasPerm('leaves')||canLvEdit()||canManage());
+function leavesTop(){const T=d2ts(iso(now())),all=S.reqs.filter(r=>r.type==='leave'&&/^(pending|approved)$/.test(r.status)),
  onNow=all.filter(r=>r.status==='approved'&&d2ts(r.d.from)<=T&&d2ts(r.d.to)>=T).sort((a,b)=>d2ts(a.d.to)-d2ts(b.d.to)),
  soon=all.filter(r=>d2ts(r.d.from)>T&&d2ts(r.d.from)<=T+30*DAY).sort((a,b)=>d2ts(a.d.from)-d2ts(b.d.from)),pend=all.filter(r=>r.status==='pending').length;
  const row=(r,now)=>`<li data-act="open" data-id="${esc(r.id)}" tabindex="0"><b>${esc(nm(emp(r.emp)))}</b><span>${esc(o2(OPT.leave[r.d.kind]))} · ${now?L('يرجع','back')+' '+fS(resume(r.d.to)):fS(d2ts(r.d.from))+' – '+fS(d2ts(r.d.to))}</span>${r.status==='pending'?`<small>${L('قيد المراجعة','In review')}</small>`:''}</li>`;
  return `<div class="lv-top"><div class="lv-box"><h3>${L('في إجازة اليوم','On leave today')} <span class="num">${onNow.length}</span></h3>${onNow.length?`<ul>${onNow.map(r=>row(r,1)).join('')}</ul>`:`<p class="note">${L('ما أحد في إجازة اليوم.','Nobody is on leave today.')}</p>`}</div>
  <div class="lv-box"><h3>${L('خلال 30 يوم','Next 30 days')} <span class="num">${soon.length}</span></h3>${soon.length?`<ul>${soon.map(r=>row(r,0)).join('')}</ul>`:`<p class="note">${L('ما فيه إجازات قادمة.','No upcoming leave.')}</p>`}</div></div>
  <p class="note lv-n">${L('كل طلبات الإجازة تحت، بكل حالاتها. اطلاع فقط.','All leave requests below, any status. View only.')}${pend?' '+L(`منها ${pend} قيد المراجعة.`,`${pend} in review.`):''}</p>`}
-function lvBal(){const full=hasPerm('leaves')||isAdmin(),T=d2ts(iso(now()));
+function lvBal(){const full=hasPerm('leaves')||canLvEdit(),T=d2ts(iso(now()));
  const es=allEmps().filter(e=>full||e.mgr===S.user).sort((a,b)=>nm(a).localeCompare(nm(b),'ar'));if(!es.length)return'';
- const rows=es.map(e=>{const b=balance(e.key),u=ANNUAL-b,lv=S.reqs.filter(r=>r.emp===e.key&&r.type==='leave'),
+ const rows=es.map(e=>{const b=balance(e.key),lv=S.reqs.filter(r=>r.emp===e.key&&r.type==='leave'),
   on=lv.some(r=>r.status==='approved'&&d2ts(r.d.from)<=T&&d2ts(r.d.to)>=T),pd=lv.filter(r=>r.status==='pending'&&r.d.kind==='annual').reduce((a,r)=>a+lDays(r.d),0);
-  return `<tr data-q="${esc((nm(e)+' '+(e.no||'')).toLowerCase())}"><td><b>${esc(nm(e))}</b>${on?` <small class="lv-on">${L('في إجازة','On leave')}</small>`:''}</td><td class="num">${u}</td><td class="num ${b<=0?'lv-neg':b<=5?'lv-low':''}">${b}</td><td class="num">${pd||'—'}</td><td><div class="meter"><i style="width:${Math.max(0,Math.min(ANNUAL,b))/ANNUAL*100}%"></i></div></td></tr>`}).join('');
+  const ad=+e.lvAdd||0,ed=canLvEdit();
+  return `<tr data-q="${esc((nm(e)+' '+(e.no||'')).toLowerCase())}"><td><b>${esc(nm(e))}</b>${on?` <small class="lv-on">${L('في إجازة','On leave')}</small>`:''}${ed?` <button class="lv-ed" data-act="lv-adj" data-k="${esc(e.key)}" aria-label="${esc(L('تعديل رصيد ','Edit balance of ')+nm(e))}">${L('تعديل','Edit')}</button>`:''}</td><td class="num">${ad?`<span class="lv-add" title="${esc(e.lvNote||'')}">${ad>0?'+':''}${ad}</span>`:'—'}</td><td class="num">${ANNUAL+ad-b}</td><td class="num ${b<=0?'lv-neg':b<=5?'lv-low':''}">${b}</td><td class="num">${pd||'—'}</td><td><div class="meter"><i style="width:${Math.max(0,Math.min(ANNUAL,b))/ANNUAL*100}%"></i></div></td></tr>`}).join('');
  return `<div class="lv-box lv-bal"><h3>${L('أرصدة الإجازة السنوية','Annual leave balances')} <span class="num">${es.length}</span><input id="lv-q" type="search" placeholder="${L('بحث بالاسم أو الرقم','Search name or no.')}" autocomplete="off"></h3>
- <p class="note">${L(`الرصيد من ${ANNUAL} يوم في السنة، بعد خصم الإجازات السنوية المعتمدة والمستخدم سابقاً.`,`Out of ${ANNUAL} days a year, after approved annual leave and prior usage.`)}</p>
- <div class="lv-tw"><table class="lv-t"><thead><tr><th>${L('الموظف','Employee')}</th><th>${L('المستخدم','Used')}</th><th>${L('المتبقي','Left')}</th><th>${L('قيد المراجعة','In review')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
+ <p class="note">${L(`الرصيد = ${ANNUAL} يوم + الإضافة أو الخصم − المستخدم (الإجازات السنوية المعتمدة والمستخدم قبل النظام).`,`Out of ${ANNUAL} days a year, after approved annual leave and prior usage.`)}</p>
+ <div class="lv-tw"><table class="lv-t"><thead><tr><th>${L('الموظف','Employee')}</th><th>${L('إضافة/خصم','Adjust')}</th><th>${L('المستخدم','Used')}</th><th>${L('المتبقي','Left')}</th><th>${L('قيد المراجعة','In review')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
 document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='lv-q'){const q=ev.target.value.trim().toLowerCase();document.querySelectorAll('.lv-t tbody tr').forEach(tr=>{tr.hidden=!!q&&tr.dataset.q.indexOf(q)<0})}});
 {const __pn=panel;panel=function(){if(S.tab==='leaves'){const of=S.f.type;S.f.type='';const h=__pn();S.f.type=of;return leavesTop()+lvBal()+h}return __pn()}}
+
+/* leave editing: balances + leave requests (admin or lvedit) */
+function lvOv(h){let o=document.getElementById('lvov');if(!o){o=document.createElement('div');o.id='lvov';document.body.appendChild(o)}o.innerHTML=h?`<div class="ov mid lv-ov" data-lv="bg"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`:'';const f=o.querySelector('input,select,textarea');if(f)f.focus()}
+const lvHead=t=>`<div class="sh-h"><h2>${t}</h2><button class="x" data-lv="x" aria-label="${L('إغلاق','Close')}">${IC.x}</button></div>`;
+function lvAdjOpen(k){const e=S.emps[k];if(!e||!canLvEdit())return;const ap=S.reqs.filter(r=>r.emp===k&&r.type==='leave'&&r.status==='approved'&&r.d.kind==='annual').reduce((a,r)=>a+lDays(r.d),0);
+ lvOv(lvHead(L('تعديل رصيد الإجازة','Edit leave balance')+' · '+esc(nm(e)))+`<form id="lvadjf" class="sh-b" data-k="${esc(k)}" novalidate>
+ <p class="note">${L(`الرصيد الحالي: <b class="num">${balance(k)}</b> يوم. الإجازات السنوية المعتمدة في النظام: <b class="num">${ap}</b> يوم (تتحدث تلقائياً).`,`Current balance: <b class="num">${balance(k)}</b> days. Approved annual leave in the system: <b class="num">${ap}</b> days (automatic).`)}</p>
+ <div class="grid2"><div class="f"><label for="lva-add">${L('إضافة أو خصم أيام (مرحّل، تعويض… بالسالب للخصم)','Add or deduct days (carry-over, compensation… negative to deduct)')}</label><input type="number" id="lva-add" step="1" min="-365" max="365" value="${+e.lvAdd||0}"></div>
+ <div class="f"><label for="lva-used">${L('أيام مستخدمة قبل النظام','Days used before the system')}</label><input type="number" id="lva-used" step="1" min="0" max="365" value="${+e.used||0}"></div></div>
+ <div class="f"><label for="lva-note">${L('السبب (مطلوب)','Reason (required)')}</label><input id="lva-note" maxlength="200" value="${esc(e.lvNote||'')}"></div>
+ <p class="note" id="lva-prev"></p>
+ <div class="sh-f"><button type="button" class="btn" data-lv="x">${L('إلغاء','Cancel')}</button><button type="submit" class="btn pri">${L('حفظ','Save')}</button></div></form>`);lvAdjPrev()}
+function lvAdjPrev(){const f=document.getElementById('lvadjf');if(!f)return;const e=S.emps[f.dataset.k]||{},a=Math.round(+document.getElementById('lva-add').value||0),u=Math.round(+document.getElementById('lva-used').value||0),nb=balance(f.dataset.k)-(+e.lvAdd||0)+(+e.used||0)+a-u;document.getElementById('lva-prev').innerHTML=L(`الرصيد بعد الحفظ: <b class="num">${nb}</b> يوم.`,`Balance after saving: <b class="num">${nb}</b> days.`)}
+async function lvAdjSave(f){const k=f.dataset.k,e=S.emps[k]||{},a=Math.round(+document.getElementById('lva-add').value||0),u=Math.max(0,Math.round(+document.getElementById('lva-used').value||0)),n=document.getElementById('lva-note').value.trim();
+ if(!n){toast(L('اكتب سبب التعديل.','Write the reason.'));document.getElementById('lva-note').focus();return}
+ const b0=balance(k);f.querySelector('[type=submit]').disabled=true;
+ try{await BE.saveEmployee(k,{lvAdd:a,used:u,lvNote:n,lvBy:S.user,lvAt:now()});Object.assign(S.emps[k]||{},{lvAdd:a,used:u,lvNote:n});
+  logA('تعديل رصيد إجازة',`${nm(emp(k),'ar')}: ${b0} ← ${balance(k)} يوم (إضافة ${a}، مستخدم ${u}) · ${n}`.slice(0,200));lvOv('');toast(L('حُفظ الرصيد.','Balance saved.'));renderApp()}
+ catch(x){console.error(x);toast(saveErr(x));f.querySelector('[type=submit]').disabled=false}}
+function lvEditOpen(id,cancel){const r=S.reqs.find(x=>x.id===id);if(!r||!canLvEdit())return;const d=r.d;
+ if(cancel)return lvOv(lvHead(L('إلغاء الإجازة','Cancel leave')+' · <span class="num">'+esc(r.ref)+'</span>')+`<form id="lvcanf" class="sh-b" data-id="${esc(id)}" novalidate><p>${L(`إجازة ${esc(nm(emp(r.emp)))} (${esc(summary(r))}) راح تصير «ملغاة»، وأيامها ترجع لرصيده. يوصله إيميل بالإلغاء.`,`${esc(nm(emp(r.emp)))}'s leave (${esc(summary(r))}) becomes «Cancelled» and its days return to the balance. They get an email.`)}</p>
+ <div class="f"><label for="lvc-note">${L('سبب الإلغاء (مطلوب)','Reason (required)')}</label><input id="lvc-note" maxlength="200"></div>
+ <div class="sh-f"><button type="button" class="btn" data-lv="x">${L('رجوع','Back')}</button><button type="submit" class="btn no">${L('تأكيد الإلغاء','Confirm cancel')}</button></div></form>`);
+ lvOv(lvHead(L('تعديل الإجازة','Edit leave')+' · <span class="num">'+esc(r.ref)+'</span>')+`<form id="lvedf" class="sh-b" data-id="${esc(id)}" novalidate>
+ <div class="f"><label for="lve-kind">${L('نوع الإجازة','Leave type')}</label><select id="lve-kind">${Object.keys(OPT.leave).map(k=>`<option value="${k}"${k===d.kind?' selected':''}>${esc(o2(OPT.leave[k]))}</option>`).join('')}</select></div>
+ <div class="grid2"><div class="f"><label for="lve-from">${L('من','From')}</label><input type="date" id="lve-from" value="${esc(d.from)}"></div><div class="f"><label for="lve-to">${L('إلى','To')}</label><input type="date" id="lve-to" value="${esc(d.to)}"></div></div>
+ <div class="f"><label for="lve-note">${L('سبب التعديل (مطلوب)','Reason (required)')}</label><input id="lve-note" maxlength="200"></div>
+ <p class="note">${L('الحالة والاعتمادات تبقى مثل ما هي، والرصيد يتحدث تلقائياً. يوصل الموظف إيميل بالتعديل.','Status and approvals stay as they are; the balance updates automatically. The employee gets an email.')}</p>
+ <div class="sh-f"><button type="button" class="btn" data-lv="x">${L('إلغاء','Cancel')}</button><button type="submit" class="btn pri">${L('حفظ التعديل','Save')}</button></div></form>`)}
+async function lvEditSave(f,cancel){const r=S.reqs.find(x=>x.id===f.dataset.id);if(!r)return;const g=i=>document.getElementById(i).value.trim(),n=g(cancel?'lvc-note':'lve-note'),at=now();
+ if(!n){toast(L('اكتب السبب.','Write the reason.'));return}
+ let p,msg;const old={kind:r.d.kind,from:r.d.from,to:r.d.to};
+ if(cancel){p={status:'cancelled',cancelBy:S.user,cancelAt:at,cancelNote:n,edits:(r.edits||[]).concat([{a:'cancel',by:S.user,at,note:n,old}])};if(r.status==='pending')Object.assign(p,{pendingWith:null,closedAt:at})}
+ else{const nw={kind:g('lve-kind'),from:g('lve-from'),to:g('lve-to')};if(!nw.from||!nw.to||d2ts(nw.to)<d2ts(nw.from)){toast(L('تاريخ النهاية لازم يكون بعد البداية.','End date must be after the start.'));return}
+  if(nw.kind===old.kind&&nw.from===old.from&&nw.to===old.to){toast(L('ما فيه تغيير.','Nothing changed.'));return}
+  p={d:Object.assign({},r.d,nw),edits:(r.edits||[]).concat([{a:'edit',by:S.user,at,note:n,old,new:nw}])}}
+ f.querySelector('[type=submit]').disabled=true;
+ try{await BE.updateRequest(r.id,p);Object.assign(r,p);lvOv('');toast(cancel?L('أُلغيت الإجازة.','Leave cancelled.'):L('حُفظ التعديل.','Leave updated.'));
+  try{notify(r.emp,cancel?`أُلغيت إجازتك ${r.ref}`:`تعديل على إجازتك ${r.ref}`,{title:cancel?'أُلغيت إجازتك':'عُدّلت إجازتك',paras:[(cancel?'ألغى ':'عدّل ')+esc(nm(emp(S.user),'ar'))+(cancel?' هذه الإجازة، وأيامها رجعت لرصيدك.':' هذه الإجازة. التفاصيل الجديدة تحت.')],rows:mReqRows(r).concat([['السبب',n]]),btn:'افتح الطلب'})}catch(x){}
+  render()}
+ catch(x){console.error(x);toast(saveErr(x));f.querySelector('[type=submit]').disabled=false}}
+function lvEditSec(r){const K=k=>o2(OPT.leave[k]),rng=o=>`${K(o.kind)} · ${fS(d2ts(o.from))} – ${fS(d2ts(o.to))}`;
+ const hist=(r.edits||[]).map(x=>`<li><b>${x.a==='cancel'?L('إلغاء','Cancelled'):L('تعديل','Edited')}</b> — ${esc(nm(emp(x.by)))} · <span class="num">${fS(x.at)}</span><div class="note">${x.a==='cancel'?esc(L('كانت: ','Was: ')+rng(x.old)):esc(rng(x.old))+' ← '+esc(rng(x.new))}</div>${x.note?`<q>${esc(x.note)}</q>`:''}</li>`).join('');
+ const can=canLvEdit()&&/^(pending|approved)$/.test(r.status);if(!hist&&!can)return'';
+ return `<div class="sec lv-sec"><h3>${L('تعديلات الإجازة','Leave changes')}</h3>${hist?`<ul class="lv-hist">${hist}</ul>`:''}${can?`<div class="bts"><button class="btn" data-act="lv-ed" data-id="${esc(r.id)}">${L('تعديل التواريخ أو النوع','Edit dates or type')}</button><button class="btn no" data-act="lv-cn" data-id="${esc(r.id)}">${L('إلغاء الإجازة','Cancel leave')}</button></div>`:''}</div>`}
+{const __dt=detail;detail=function(m){const h=__dt(m),r=S.reqs.find(x=>x.id===m.id);if(!r||r.type!=='leave')return h;const sec=lvEditSec(r);if(!sec)return h;const mk=`<div class="sec"><h3>${L('مسار الاعتماد','Approval trail')}</h3>`,i=h.indexOf(mk);return i<0?h:h.slice(0,i)+sec+h.slice(i)}}
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-act="lv-adj"],[data-act="lv-ed"],[data-act="lv-cn"],[data-lv]');if(!t)return;
+ if(t.dataset.lv){if(t.dataset.lv==='x'||ev.target===t){ev.preventDefault();lvOv('')}return}
+ ev.preventDefault();ev.stopPropagation();const a=t.dataset.act;if(a==='lv-adj')lvAdjOpen(t.dataset.k);else lvEditOpen(t.dataset.id,a==='lv-cn')},true);
+document.addEventListener('submit',ev=>{const f=ev.target;if(!f||!/^(lvadjf|lvedf|lvcanf)$/.test(f.id))return;ev.preventDefault();ev.stopPropagation();if(f.id==='lvadjf')lvAdjSave(f);else lvEditSave(f,f.id==='lvcanf')},true);
+document.addEventListener('input',ev=>{if(ev.target&&/^lva-(add|used)$/.test(ev.target.id))lvAdjPrev()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const o=document.getElementById('lvov');if(o&&o.innerHTML){ev.stopPropagation();lvOv('')}}},true);
 
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){audAct(el);f(el,ev)}});
 document.addEventListener('change',ev=>{const t=ev.target;
@@ -3578,12 +3639,12 @@ function fbBE(){
  function watchData(){const u=S.user,src=[new Map(),new Map(),new Map(),new Map(),new Map()];
   const merge=()=>{const m=new Map();src.forEach(s=>s.forEach((v,k)=>m.set(k,v)));S.reqs=[...m.values()];refresh()};
   const sub=(q,i)=>unsubs.push(q.onSnapshot(s=>{const mp=new Map();s.forEach(d=>mp.set(d.id,Object.assign({},d.data(),{id:d.id})));src[i]=mp;merge()},fail));
-  if(isBoss(u))sub(RQ,0);else{sub(RQ.where('emp','==',u),0);{const al=((S.emps[u]||{}).aliases||[]).slice(0,10);if(al.length)sub(RQ.where('emp','in',al),3)}sub(RQ.where('empMgr','==',u),1);sub(RQ.where('approvers','array-contains',u),2);if(((S.emps[u]||{}).perms||{}).leaves)sub(RQ.where('type','==','leave'),4)}
+  if(isBoss(u))sub(RQ,0);else{sub(RQ.where('emp','==',u),0);{const al=((S.emps[u]||{}).aliases||[]).slice(0,10);if(al.length)sub(RQ.where('emp','in',al),3)}sub(RQ.where('empMgr','==',u),1);sub(RQ.where('approvers','array-contains',u),2);{const pm=(S.emps[u]||{}).perms||{};if(pm.leaves||pm.lvedit)sub(RQ.where('type','==','leave'),4)}}
   S.sal={};
   if(canManage())unsubs.push(db.collection('loginreq').where('status','==','pending').onSnapshot(q=>{S.lreq=q.docs.map(d=>Object.assign(d.data(),{id:d.id}));refresh()},e=>console.warn(e)));
   if(canPurch()){unsubs.push(db.collection('suppliers').onSnapshot(q=>{const m={};q.forEach(d=>{m[d.id]=Object.assign({},d.data(),{id:d.id})});S.sups=m;refresh()},fail));unsubs.push(db.collection('porders').onSnapshot(q=>{const a=[];q.forEach(d=>a.push(Object.assign({},d.data(),{id:d.id})));S.pos=a;refresh()},fail))}}
  function watch(){let gotE=false,gotR=false;
-  const go=()=>{if(!gotE||!gotR)return;S.ready=true;const b=asReal(()=>isBoss(S.user)+'|'+canSeeSal()+'|'+canPurch()+'|'+!!((S.emps[S.user]||{}).perms||{}).leaves);if(!started){started=true;wasBoss=b;if(S.emps[S.user]||isAdmin())watchData()}else if(b!==wasBoss){location.reload();return}refresh()};
+  const go=()=>{if(!gotE||!gotR)return;S.ready=true;const b=asReal(()=>isBoss(S.user)+'|'+canSeeSal()+'|'+canPurch()+'|'+!!((S.emps[S.user]||{}).perms||{}).leaves+'|'+!!((S.emps[S.user]||{}).perms||{}).lvedit);if(!started){started=true;wasBoss=b;if(S.emps[S.user]||isAdmin())watchData()}else if(b!==wasBoss){location.reload();return}refresh()};
   unsubs.push(CF.doc('company').onSnapshot(d=>{CO=Object.assign({},CO_DEF,d.exists?d.data():{});if(S.ready)refresh()},fail));
   unsubs.push(CF.doc('att').onSnapshot(d=>{S.attCfg=d.exists?d.data():null},()=>{}));unsubs.push(CF.doc('routing').onSnapshot(d=>{R=Object.assign({hr:'',fin:'',ceo:''},d.exists?d.data():{});gotR=true;go()},fail));
   unsubs.push(E.onSnapshot(q=>{const m={};q.forEach(d=>{m[d.id]=Object.assign({},d.data(),{key:d.id})});S.emps=m;gotE=true;go()},fail))}
@@ -3705,8 +3766,8 @@ function mockBE(){const K='uti.mock.v1',UK='uti.mock.user';let M=null;try{M=JSON
   signOut(){login(null);return Promise.resolve()},
   async nextRef(){M.n++;persist();return 'UTI-'+new Date().getFullYear()+'-'+String(M.n).padStart(4,'0')},
   async addRequest(r){const d=cl(r);d.id='m'+now().toString(36)+M.reqs.length;M.reqs.push(d);persist();sync();return d.id},
-  async updateRequest(id,p){const r=M.reqs.find(x=>x.id===id);if(!r||r.pendingWith!==S.user)throw {code:'permission-denied'};Object.assign(r,cl(p));persist();sync()},
-  async saveEmployee(key,data,sal){if(!canManage())throw {code:'permission-denied'};M.emps[key]=Object.assign({},M.emps[key],data);if(sal===null)delete M.sal[key];else if(sal!==undefined)M.sal[key]=sal;persist();sync()},
+  async updateRequest(id,p){const r=M.reqs.find(x=>x.id===id);if(!r||(r.pendingWith!==S.user&&!(r.type==='leave'&&typeof canLvEdit==='function'&&canLvEdit())))throw {code:'permission-denied'};Object.assign(r,cl(p));persist();sync()},
+  async saveEmployee(key,data,sal){if(!canManage()&&!(typeof canLvEdit==='function'&&canLvEdit()&&Object.keys(data).every(k=>['used','lvAdd','lvNote','lvBy','lvAt'].includes(k))))throw {code:'permission-denied'};M.emps[key]=Object.assign({},M.emps[key],data);if(sal===null)delete M.sal[key];else if(sal!==undefined)M.sal[key]=sal;persist();sync()},
   async importEmployees(items){if(!canManage())throw {code:'permission-denied'};items.forEach(x=>{M.emps[x.key]=Object.assign({},M.emps[x.key],x.data);if(x.sal!==undefined)M.sal[x.key]=x.sal});persist();sync()},
   async savePurch(col,id,data){if(!canPurch())throw {code:'permission-denied'};M.sups=M.sups||{};M.pos=M.pos||[];const nid=id||'p'+now().toString(36)+Math.round(Math.random()*999);if(col==='suppliers')M.sups[nid]=cl(data);else{const i=M.pos.findIndex(o=>o.id===nid),d=Object.assign(cl(data),{id:nid});if(i>=0)M.pos[i]=d;else M.pos.push(d)}persist();sync();return nid},
   async delPurch(col,id){if(!canPurch())throw {code:'permission-denied'};M.pos=(M.pos||[]).filter(o=>o.id!==id);persist();sync()},
