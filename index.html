@@ -1330,7 +1330,7 @@ function themeNow(){return document.documentElement.dataset.theme||(matchMedia('
 function gateOld(inner){return `<div class="gate"><div class="gcard"><img src="${LOGO}" alt="UTiTCo"><h1>${L('نظام الطلبات الداخلية','Internal Requests')}</h1>${inner}<div class="grow"><button class="iconbtn" data-act="lang">${L('English','عربي')}</button><button class="iconbtn" data-act="theme" aria-label="${L('تبديل الوضع الفاتح والداكن','Toggle light and dark')}">${themeNow()==='dark'?IC.sun:IC.moon}</button></div></div></div>`}
 function refresh(){viewApply();const m=S.modal;{const a=document.activeElement;if(!m&&S.tab==='wr'&&a&&a.closest&&a.closest('#wrform')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return}if(m&&m.kind==='hrf')hrRead();if(m&&m.kind==='tki')tkiRead();wrRead();if(m&&(m.kind==='new'||m.kind==='emp'||m.kind==='doc'||m.kind==='imp'||m.kind==='pof'||m.kind==='pit'||m.kind==='psup'||m.kind==='pxi'||m.kind==='wt'||m.kind==='pp'||m.kind==='tkn')){renderApp();return}render()}
 function render(){renderApp();renderOv()}
-function renderApp(){
+function renderApp(){(S.reqs||[]).forEach(safeRef);
  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
  const app=$('#app'),out=`<button class="btn" data-act="signout">${L('تسجيل الخروج','Sign out')}</button>`,who=S.user?`<p class="note num">${esc(S.user)}</p>`:'';
  if(S.auth==='out'){S.modal=null;if(S.staff){app.innerHTML=gate(staffForm());return}app.innerHTML=gate(`<p>${L('سجّل دخولك بإيميل الشركة','Sign in with your company email')} <bdi class="num">@${DOMAIN}</bdi></p><button class="btn pri big" data-act="signin">${L('الدخول بحساب Google','Sign in with Google')}</button>${S.loginErr?`<p class="err">${esc(S.loginErr)}</p>`:''}<div class="gor"><span>${L('أو','or')}</span></div><button class="btn big" data-act="staff-open">${L('الدخول برقم الهوية','Sign in with your ID number')}</button><p class="note">${L('إذا ما عندك إيميل شركة','If you don’t have a company email')}</p>${waHelp()}`);return}
@@ -2523,7 +2523,7 @@ const payTodo=()=>{const me=S.user;return PAY.reqs.filter(r=>(r.status==='pendin
 function payWatch(){if(S.auth!=='in'||!S.ready||!S.user||!BE.payCfgWatch)return;
  if(!PAY.cfgOn){PAY.cfgOn=true;BE.payCfgWatch(c=>{PAY.cfg=c||{};payWatch();renderApp()})}
  if(!PAY.cfg)return;const k=S.user+'|'+(paySees()?'all':'mine');if(k===PAY.key)return;PAY.key=k;PAY.un.forEach(f=>{try{f()}catch(e){}});PAY.un=[];PAY.ready=false;
- PAY.un.push(BE.payWatch(paySees()?null:S.user,rs=>{PAY.reqs=rs;PAY.ready=true;renderApp();if(S.modal&&/^pay/.test(S.modal.kind))renderOv()},e=>{console.error(e);PAY.ready=true;PAY.err=1;renderApp()}))}
+ PAY.un.push(BE.payWatch(paySees()?null:S.user,rs=>{PAY.reqs=(rs||[]).map(x=>typeof safeRef==="function"?safeRef(x):x);PAY.ready=true;renderApp();if(S.modal&&/^pay/.test(S.modal.kind))renderOv()},e=>{console.error(e);PAY.ready=true;PAY.err=1;renderApp()}))}
 function payFilter(){const f=S.payF||{},q=(f.q||'').trim().toLowerCase();return PAY.reqs.filter(r=>(!f.st||(f.st==='todo'?payTodoOne(r):r.status===f.st))&&(!f.co||r.co===f.co)&&(!f.m||String(r.invDate||iso(r.at)).slice(0,7)===f.m||iso(r.at).slice(0,7)===f.m)&&(!q||[r.ref,r.supName,r.invNo,nm(emp(r.emp)),r.reason,r.benName].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.at-a.at)}
 const payTodoOne=r=>{const me=S.user;return (r.status==='pending'&&r.appr===me&&r.emp!==me)||(r.status==='finrev'&&payIsFin()&&r.emp!==me)||(r.status==='approved'&&payIsPayer())||(r.status==='rejected'&&r.emp===me)||(r.status==='paid'&&payIsArch()&&!(r.saved||{})[me.replace(/\./g,'_')])};
 function payPanel(){payWatch();if(!PAY.cfg||!PAY.ready)return `<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`;
@@ -3644,13 +3644,14 @@ function onUser(email,verified){if(S._lw){try{S._lw()}catch(e){}S._lw=null}S.myL
  S.user=email.toLowerCase();if(!isStaffKey(S.user)&&(!S.user.endsWith('@'+DOMAIN)||!verified)){S.auth='denied';render();return false}
  S.auth='in';S.loginErr=null;render();setTimeout(()=>presPing(true),5000);return true}
 const pslug=v=>String(v).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
+function safeRef(r){if(r&&(typeof r.ref!=='string'||!/^[A-Za-z0-9._\/-]{1,40}$/.test(r.ref)))r.ref=String((r&&r.ref)||'').replace(/[^A-Za-z0-9._\/-]/g,'').slice(0,40)||'—';return r}
 function fbBE(){
  firebase.initializeApp(CFG.firebase);const auth=firebase.auth(),db=firebase.firestore();let unsubs=[],started=false,wasBoss=false;
  const E=db.collection('employees'),RQ=db.collection('requests'),SAL=db.collection('salaries'),CF=db.collection('config');
  const stop=()=>{unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];started=false};
  const fail=e=>{console.error(e);if(!S.ready){S.err=(e&&e.code)||'error';render()}else toast(L('تعذّر تحميل بعض البيانات. حدّث الصفحة.','Some data could not load. Reload the page.'))};
  function watchData(){const u=S.user,src=[new Map(),new Map(),new Map(),new Map(),new Map()];
-  const merge=()=>{const m=new Map();src.forEach(s=>s.forEach((v,k)=>m.set(k,v)));S.reqs=[...m.values()];refresh()};
+  const merge=()=>{const m=new Map();src.forEach(s=>s.forEach((v,k)=>m.set(k,v)));S.reqs=[...m.values()].map(safeRef);refresh()};
   const sub=(q,i)=>unsubs.push(q.onSnapshot(s=>{const mp=new Map();s.forEach(d=>mp.set(d.id,Object.assign({},d.data(),{id:d.id})));src[i]=mp;merge()},fail));
   if(isBoss(u))sub(RQ,0);else{sub(RQ.where('emp','==',u),0);{const al=((S.emps[u]||{}).aliases||[]).slice(0,10);if(al.length)sub(RQ.where('emp','in',al),3)}sub(RQ.where('empMgr','==',u),1);sub(RQ.where('approvers','array-contains',u),2);{const pm=(S.emps[u]||{}).perms||{};if(pm.leaves||pm.lvedit)sub(RQ.where('type','==','leave'),4)}}
   S.sal={};
