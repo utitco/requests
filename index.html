@@ -1130,6 +1130,10 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .g-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 .g-safe{display:inline-flex;align-items:center;gap:6px;color:var(--ink-3)}.g-safe svg{width:14px;height:14px;flex:none}
 .gate .gs-stage{height:388px}
+
+.pay-bankwarn{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding:12px 14px;border-radius:10px;border:1px solid #F04438;background:#FEF3F2;color:#912018;font-size:14px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pay-bankwarn{background:#3a1512;color:#fecdca;border-color:#b42318}}
+:root[data-theme="dark"] .pay-bankwarn{background:#3a1512;color:#fecdca;border-color:#b42318}
 </style>
 </head>
 <body>
@@ -1173,7 +1177,7 @@ const LHK=Object.keys(CO_DEF);
 const coFull=l=>l==='ar'?(CO.n1Ar+' '+CO.n2Ar).trim():((/^[A-Z ]+$/.test(CO.n1En)?CO.n1En.charAt(0)+CO.n1En.slice(1).toLowerCase():CO.n1En)+' '+CO.n2En).trim();
 let CO=Object.assign({},CO_DEF);
 let R={hr:'',fin:'',ceo:''};
-const ghost=k=>({key:k,no:'—',ar:k||'—',en:k||'—',g:'m',deptAr:'—',deptEn:'—',tAr:'—',tEn:'—',hire:'2000-01-01',used:0,mgr:'',active:false});
+const ghost=k=>({key:k,no:'—',ar:String(k||'—').replace(/[<>"'&`]/g,''),en:String(k||'—').replace(/[<>"'&`]/g,''),g:'m',deptAr:'—',deptEn:'—',tAr:'—',tEn:'—',hire:'2000-01-01',used:0,mgr:'',active:false});
 const emp=k=>S.emps[k]||ghost(k);
 const allEmps=()=>Object.values(S.emps).filter(e=>e.active!==false);
 const noAcc=k=>!!k&&String(k).indexOf('@')<0,noKey=no=>'noacc-'+String(no==null?'':no).trim().replace(/[^0-9A-Za-z_-]/g,''),keyLbl=k=>noAcc(k)?L('بدون حساب دخول','No sign-in account'):isStaffKey(k)?L('يدخل برقم الهوية','Signs in with ID number'):k;
@@ -1390,9 +1394,9 @@ function list(){const l=listFor(S.tab),mine=S.tab==='mine';
  ${l.map(r=>{const e=emp(r.emp),c=cur(r);return `<button class="row${isLate(r)?' late':''}" data-act="open" data-id="${r.id}">
   <span class="c-ref"><b class="num">${r.ref}</b><small>${fG(r.at)}</small></span>
   <span class="c-type"><i class="ic">${IC[r.type]}</i>${L(TYPES[r.type].ar,TYPES[r.type].en)}</span>
-  <span class="c-who">${nm(e)}<small>${dpt(e)}</small></span>
+  <span class="c-who">${esc(nm(e))}<small>${esc(dpt(e))}</small></span>
   <span class="c-sum">${esc(summary(r))}</span>
-  <span class="c-st"><span class="pills">${pill(r)}</span>${c?`<small>${L('لدى','With')} ${nm(emp(c.by))} (${stLbl(c)})</small>`:''}</span>
+  <span class="c-st"><span class="pills">${pill(r)}</span>${c?`<small>${L('لدى','With')} ${esc(nm(emp(c.by)))} (${stLbl(c)})</small>`:''}</span>
  </button>`}).join('')}</div>`}
 
 /* ---------- stats ---------- */
@@ -1443,10 +1447,10 @@ function detailBody(r,l){const d=r.d,A=(l||S.lang)==='ar',kv=p=>`<dl class="kv">
  case 'letter':return kv([[L('الجهة الموجّه لها','Addressed to'),esc(d.to)||L('إلى من يهمه الأمر','To whom it may concern')],[L('إظهار الراتب','Show salary'),d.salary?L('نعم','Yes'):L('لا','No')],[L('لغة الخطاب','Letter language'),d.lang==='ar'?L('العربية','Arabic'):L('الإنجليزية','English')]]);
  case 'advance':{const s=schedule(r);return kv([[L('المبلغ','Amount'),sar(d.amount)],[L('مدة السداد','Repayment'),monWord(d.months)],[L('القسط الشهري','Monthly instalment'),sar(s[0].a)],[L('أول استقطاع','First deduction'),fM(s[0].ts)],[L('السبب','Reason'),esc(d.reason)]])}}}
 function detail(m){const r=S.reqs.find(x=>x.id===m.id);if(!r){S.modal=null;return ''}const e=emp(r.emp),c=cur(r),mineTurn=c&&c.by===S.user;let dead=false;
- const tl=[`<li><span class="dot approved">✓</span><div><b>${L('قُدّم الطلب','Request submitted')}</b> — ${nm(e)}<div class="when">${fG(r.at)} · ${fH(r.at)} · <span class="num">${fT(r.at)}</span></div>${r.via?`<div class="via">${L('نُفّذ من حساب مدير النظام للتجربة','Done from the system admin account for testing')}</div>`:''}</div></li>`]
+ const tl=[`<li><span class="dot approved">✓</span><div><b>${L('قُدّم الطلب','Request submitted')}</b> — ${esc(nm(e))}<div class="when">${fG(r.at)} · ${fH(r.at)} · <span class="num">${fT(r.at)}</span></div>${r.via?`<div class="via">${L('نُفّذ من حساب مدير النظام للتجربة','Done from the system admin account for testing')}</div>`:''}</div></li>`]
  .concat(r.stages.map((s,i)=>{const a=emp(s.by),prev=i?r.stages[i-1].at:r.at;let cls='',mark=i+1,st='';
   if(s.decision==='approved'){cls='approved';mark='✓';st=L('اعتمد','Approved')}else if(s.decision==='rejected'){cls='rejected';mark='✕';st=L('رفض','Rejected');dead=true}else if(c===s){cls='now';st=L('بانتظار الاعتماد','Awaiting approval')}else st=dead?L('لم يصل إلى هذه المرحلة','Not reached'):L('مرحلة قادمة','Upcoming');
-  return `<li class="${s.decision==='rejected'?'rej':''}"><span class="dot ${cls}">${mark}</span><div><b>${stLbl(s)}</b> — ${nm(a)} · ${st}
+  return `<li class="${s.decision==='rejected'?'rej':''}"><span class="dot ${cls}">${mark}</span><div><b>${stLbl(s)}</b> — ${esc(nm(a))} · ${st}
    ${s.at?`<div class="when">${fG(s.at)} · ${fH(s.at)} · <span class="num">${fT(s.at)}</span> · ${L('بعد','after')} ${fDur(s.at-prev)}</div>`:c===s?`<div class="when">${L('منذ','Waiting for')} ${fDur(now()-prev)}</div>`:''}
    ${s.via&&s.decision?`<div class="via">${L('نُفّذ من حساب مدير النظام للتجربة','Done from the system admin account for testing')}</div>`:''}${s.note?`<q>${esc(s.note)}</q>`:''}</div></li>`}));
  if(r.status==='approved')tl.push(`<li><span class="dot approved">✓</span><div><b>${L('اكتمل الاعتماد','Fully approved')}</b><div class="when">${L('المدة الكلية','Total time')}: ${fDur(r.closedAt-r.at)}</div></div></li>`);
@@ -1706,8 +1710,8 @@ function docHTML(r,dl,lvl){
  const appr=sec(D('الاعتمادات','Approvals'),`<table class="dc-t dc-appr"><colgroup><col style="width:19%"><col style="width:25%"><col style="width:14%"><col style="width:42%"></colgroup><thead><tr><th>${D('المرحلة','Stage')}</th><th>${D('الاسم','Name')}</th><th class="c">${D('القرار','Decision')}</th><th class="c">${D('الاعتماد الإلكتروني (التاريخ والوقت)','Electronic approval (date and time)')}</th></tr></thead><tbody>${aRows.join('')}</tbody></table>`);
  const rej=r.stages.find(s=>s.decision==='rejected');
  const sealTxt=r.status==='approved'?D(`اعتُمد هذا الطلب نهائياً بتاريخ ${both(r.closedAt)}، وأصبح نافذاً من تاريخه.`,`This request received final approval on ${g(r.closedAt)} (${h(r.closedAt)}) and is effective from that date.`)
-  :rej?`<b>${D('سبب الرفض','Reason for rejection')}:</b> ${esc(rej.note)} <br>(${nm(emp(rej.by),dl)}، ${stLbl(rej,dl)})`
-  :D(`هذا المستند غير نافذ إلى حين اكتمال جميع الاعتمادات. المرحلة الحالية: ${stLbl(c,dl)} (${nm(emp(c.by),dl)}).`,`This document is not effective until all approvals are complete. Current stage: ${stLbl(c,dl)} (${nm(emp(c.by),dl)}).`);
+  :rej?`<b>${D('سبب الرفض','Reason for rejection')}:</b> ${esc(rej.note)} <br>(${esc(nm(emp(rej.by),dl))}، ${stLbl(rej,dl)})`
+  :D(`هذا المستند غير نافذ إلى حين اكتمال جميع الاعتمادات. المرحلة الحالية: ${stLbl(c,dl)} (${esc(nm(emp(c.by),dl))}).`,`This document is not effective until all approvals are complete. Current stage: ${stLbl(c,dl)} (${esc(nm(emp(c.by),dl))}).`);
  const sealImg=r.status==='approved'?`<img${CO.stamp?' class="co"':''} src="${stampURL(r)}" alt="${CO.stamp?D('ختم الشركة','Company stamp'):D('ختم معتمد','Approved stamp')}">`:`<div class="dc-ph">${rej?D('غير معتمد','Not approved'):D('موضع الختم','Stamp here')}</div>`;
  const seal=`<div class="dc-seal"><p>${sealTxt}</p>${sealImg}</div>`;
 
@@ -1749,7 +1753,7 @@ function docHTML(r,dl,lvl){
    <p>${p2t}</p>
    <div>${A?'وتقبلوا وافر التحية والتقدير،':'Yours faithfully,'}</div>
    <div class="lt-sign">${signed?`<img${CO.stamp?' class="co"':''} src="${stampURL(r)}" alt="">`:`<div class="dc-ph">${rej?D('غير معتمد','Not approved'):D('موضع الختم','Stamp here')}</div>`}
-    <div class="blk"><b>${ttl(a,dl)}</b>${signed?`<span class="eap">${D('تمت الموافقة إلكترونياً','Approved electronically')}<br><span class="ltr">${fS(r.closedAt)}</span> ${D('الساعة','at')} <span class="ltr">${fT(r.closedAt)}</span>${(r.via||r.stages.some(x=>x.via))?`<small>${D('نُفّذ من حساب مدير النظام للتجربة','Done from the system admin account for testing')}</small>`:''}</span>`:`<div style="height:46px;font-size:11px;color:#8a9a92;padding-top:14px">${rej?D('رُفض الطلب: ','Rejected: ')+esc(rej.note):D('بانتظار الاعتماد','Awaiting approval')}</div>`}<b>${nm(a,dl)}</b></div></div>
+    <div class="blk"><b>${esc(ttl(a,dl))}</b>${signed?`<span class="eap">${D('تمت الموافقة إلكترونياً','Approved electronically')}<br><span class="ltr">${fS(r.closedAt)}</span> ${D('الساعة','at')} <span class="ltr">${fT(r.closedAt)}</span>${(r.via||r.stages.some(x=>x.via))?`<small>${D('نُفّذ من حساب مدير النظام للتجربة','Done from the system admin account for testing')}</small>`:''}</span>`:`<div style="height:46px;font-size:11px;color:#8a9a92;padding-top:14px">${rej?D('رُفض الطلب: ','Rejected: ')+esc(rej.note):D('بانتظار الاعتماد','Awaiting approval')}</div>`}<b>${esc(nm(a,dl))}</b></div></div>
   </div>`}
  else main=`<div class="dc-main">${body}${appr}${seal}</div>`;
  const wm=r.status==='approved'?'':`<div class="dc-wm${rej?' rej':''}${A?'':' en'}">${rej?D('مرفوض','REJECTED'):D('قيد الاعتماد','PENDING APPROVAL')}</div>`;
@@ -2522,10 +2526,10 @@ const payIsPayer=()=>!!S.user&&pcfg().payer===S.user;
 const payIsFin=()=>!!S.user&&!!pcfg().fin&&pcfg().fin===S.user;
 const payIsArch=()=>!!S.user&&(pcfg().archive||[]).includes(S.user);
 const paySees=()=>isAdmin()||payIsAppr()||payIsPayer()||payIsArch()||payIsFin();
-const payCanDecide=r=>r.status==='pending'&&r.emp!==S.user&&(r.appr===S.user||isAdmin());
-const payCanFin=r=>r.status==='finrev'&&r.emp!==S.user&&(payIsFin()||isAdmin());
+const payCanDecide=r=>r.status==='pending'&&r.emp!==S.user&&r.appr===S.user;
+const payCanFin=r=>r.status==='finrev'&&r.emp!==S.user&&payIsFin();
 const payNextSt=r=>{const f=pcfg().fin;return f&&f!==r.emp?'finrev':'approved'};
-const payCanPay=r=>r.status==='approved'&&(payIsPayer()||isAdmin());
+const payCanPay=r=>r.status==='approved'&&r.emp!==S.user&&payIsPayer();
 const payCanEdit=r=>r.emp===S.user&&(r.status==='pending'||r.status==='rejected');
 const payAmt=r=>`<span class="num">${fN(+r.amount||0,2)}</span> ${esc(r.cur||'SAR')}`;
 const payChip=r=>{const s=PAYST[r.status]||PAYST.pending;return `<span class="hchip ${s[2]}">${L(s[0],s[1])}</span>`};
@@ -2620,7 +2624,7 @@ async function paySubmit(){payRead();const m=S.modal,d=m.d,er=t=>{m.err=t;m.busy
   if(m.id)await BE.payUpdate(id,payVia(Object.assign(data,{status:'pending',files,hist:(d.hist||[]).concat([ev])})),'edit');
   else await BE.payUpdate(id,{files},'files');
   if(!m.dup)BE.payInvSet(invH,{ref,id,at:now(),by:payMe()}).catch(()=>{});
-  if(intl&&d.saveSup!==false){const s={};PAYINTL.forEach(p=>{s[p[0]]=data[p[0]]});s.cur=data.cur;BE.paySupSave(d.supId||'',s).catch(()=>{})}
+  if(intl&&d.saveSup!==false&&(!d.supId||paySees())){const s={};PAYINTL.forEach(p=>{s[p[0]]=data[p[0]]});s.cur=data.cur;BE.paySupSave(d.supId||'',s).catch(()=>{})}
   S.modal=null;render();toast(L(`أُرسل الطلب ${ref} للموافقة.`,`Request ${ref} sent for approval.`))}
  catch(e){console.error(e);er(saveErr(e))}}
 
@@ -2673,7 +2677,7 @@ function payDetOv(m){const r=PAY.reqs.find(x=>x.id===m.id);if(!r){S.modal=null;r
  ${r.dupOf?`<p class="err">${L('تنبيه: رقم الفاتورة نفسه مرفوع من قبل في الطلب','Warning: the same invoice number was already submitted in')} <b class="num">${esc(r.dupOf)}</b>. ${L('مقدّم الطلب أكّد إنها مو مكررة.','The requester confirmed it is not a duplicate.')}</p>`:''}
  ${kv([[L('مقدّم الطلب','Requested by'),t(nm(emp(r.emp)))],[L('المبلغ','Amount'),`<b>${payAmt(r)}</b>`],[L('المورد','Supplier'),t(r.supName)],[L('رقم الفاتورة','Invoice no.'),n(r.invNo)],r.invDate?[L('تاريخ الفاتورة','Invoice date'),fS(d2ts(r.invDate))]:null,r.due?[L('الاستحقاق','Due'),fS(d2ts(r.due))]:null,[L('السبب والملاحظات','Reason & notes'),t(r.reason)]])}
  <h3 class="pay-h">${intl?L('بيانات المورد والبنك','Supplier & bank details'):L('بيانات المستفيد','Beneficiary')}</h3>
- ${intl?kv(PAYINTL.map(p=>[L(p[1],p[2]),/^(swift|acct|supPost)$/.test(p[0])?n(r[p[0]]):t(r[p[0]])]).concat([[L('العملة','Currency'),n(r.cur)]])):kv([[L('اسم المستفيد','Beneficiary'),t(r.benName)],[L('البنك','Bank'),t(r.bankName)],[L('الآيبان','IBAN'),`${n(r.iban)} <button class="btn sm" data-act="pay-copy" data-v="${esc(r.iban)}">${L('نسخ','Copy')}</button>`]])}
+ ${payBankWarn(r)}${intl?kv(PAYINTL.map(p=>[L(p[1],p[2]),/^(swift|acct|supPost)$/.test(p[0])?n(r[p[0]]):t(r[p[0]])]).concat([[L('العملة','Currency'),n(r.cur)]])):kv([[L('اسم المستفيد','Beneficiary'),t(r.benName)],[L('البنك','Bank'),t(r.bankName)],[L('الآيبان','IBAN'),`${n(r.iban)} <button class="btn sm" data-act="pay-copy" data-v="${esc(r.iban)}">${L('نسخ','Copy')}</button>`]])}
  <h3 class="pay-h">${L('المرفقات','Attachments')}</h3>
  ${fl.length?`<ul class="pay-files">${fl.map(f=>`<li>${IC.doc}<span>${esc(payFk(f.k))}: ${esc(f.name)} <small class="note num">${fN(f.size/1024)} KB</small></span><button class="btn sm" data-act="pay-fview" data-id="${esc(r.id)}" data-pid="${esc(f.pid)}">${L('عرض','View')}</button><button class="btn sm" data-act="pay-fdl" data-id="${esc(r.id)}" data-pid="${esc(f.pid)}">${L('تنزيل','Download')}</button></li>`).join('')}</ul>`:`<p class="note">${L('لا توجد مرفقات.','No attachments.')}</p>`}
  ${r.status==='paid'?`<h3 class="pay-h">${L('التحويل','Transfer')}</h3>${kv([[L('حوّلها','Transferred by'),t(nm(emp(r.paidBy)))],[L('تاريخ التحويل','Transfer date'),r.trDate?fS(d2ts(r.trDate)):fS(r.paidAt)],[L('مرجع الحوالة','Transfer reference'),n(r.trRef)],r.trNote?[L('ملاحظة','Note'),t(r.trNote)]:null])}`:''}
@@ -2717,7 +2721,8 @@ function payCfgOv(m){const c=m.c,x=`<button type="button" class="x" data-act="cl
  <fieldset class="f"><legend>${L('الاطلاع والحفظ (يشوفون كل الطلبات وينزّلونها)','View & file (see and download all requests)')}</legend><div class="pay-chks">${es.map(e=>`<label class="chk"><input type="checkbox" name="pc-ar" value="${esc(e.key)}" ${(c.archive||[]).includes(e.key)?'checked':''}> ${esc(nm(e))}</label>`).join('')}</div></fieldset>
  </div><div class="sh-f"><button type="button" class="btn" data-act="close">${L('إلغاء','Cancel')}</button><button type="submit" class="btn pri">${L('حفظ','Save')}</button></div></form></div>`}
 async function payCfgSave(){const v=id=>($('#'+id)||{}).value||'',c={approver:v('pc-a'),backup:v('pc-b'),fin:v('pc-f'),payer:v('pc-p'),archive:[...document.querySelectorAll('input[name=pc-ar]:checked')].map(i=>i.value)};
- if(c.backup&&c.backup===c.approver)c.backup='';if(!c.approver||!c.payer){toast(L('لازم تختار المعتمد ومنفّذ التحويل قبل الحفظ.','Choose the approver and the transfer officer before saving.'));return}try{await BE.payCfgSave(c);S.modal=null;render();toast(L('حُفظت الإعدادات.','Settings saved.'))}catch(e){console.error(e);toast(saveErr(e))}}
+ if(c.backup&&c.backup===c.approver)c.backup='';if(!c.approver||!c.payer){toast(L('لازم تختار المعتمد ومنفّذ التحويل قبل الحفظ.','Choose the approver and the transfer officer before saving.'));return}
+ if(c.payer===c.approver||c.payer===c.backup||(c.fin&&(c.fin===c.approver||c.fin===c.payer||c.fin===c.backup))){toast(L('فصل المهام: المعتمد والبديل والمدير المالي ومنفّذ التحويل لازم يكونون أشخاص مختلفين.','Separation of duties: the approver, backup, finance manager and transfer officer must be different people.'));return}try{await BE.payCfgSave(c);S.modal=null;render();toast(L('حُفظت الإعدادات.','Settings saved.'))}catch(e){console.error(e);toast(saveErr(e))}}
 
 /* --- actions --- */
 Object.assign(ACT,{
@@ -2790,6 +2795,12 @@ function payMockBE(){const K='uti-mock-pay',ld=()=>{try{return JSON.parse(store.
   async paySups(){return Object.keys(M.sup).map(id=>Object.assign({id},M.sup[id]))},
   async paySupSave(id,s){M.sup[id||('s'+now().toString(36))]=Object.assign({},M.sup[id],s);sv()}
  }}
+
+/* تنبيه تغيّر بيانات بنك المورد مقارنة بآخر تحويل منفّذ لنفس المورد */
+function payBankWarn(r){if(!r||!r.supName)return'';const k=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,''),acc=x=>x.kind==='intl'?k(x.acct)+'|'+k(x.swift):k(x.iban);
+ const prev=(PAY.reqs||[]).filter(x=>x.id!==r.id&&x.status==='paid'&&k(x.supName)===k(r.supName)&&x.kind===r.kind&&acc(x)!=='|'&&acc(x)).sort((a,b)=>(b.paidAt||0)-(a.paidAt||0))[0];
+ if(!prev||acc(prev)===acc(r))return'';
+ return `<div class="pay-bankwarn" role="alert"><b>${L('تنبيه: بيانات البنك تختلف عن آخر تحويل لهذا المورد','Warning: bank details differ from the last payment to this supplier')}</b><span>${L('آخر تحويل','Last payment')} <span class="num">${esc(prev.ref)}</span>: <span class="num" dir="ltr">${esc(prev.kind==='intl'?(prev.acct||'')+' '+(prev.swift||''):(prev.iban||''))}</span>. ${L('تأكد من المورد مباشرة (اتصال بالرقم المعروف لديكم) قبل الاعتماد أو التحويل.','Confirm with the supplier directly (call the number you already know) before approving or paying.')}</span></div>`}
 
 /* ===== لوحة المدير العام ===== */
 const isExec=()=>{const e=S.emps[S.user];return !!(e&&e.exec===true)};
@@ -3202,7 +3213,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
 /* ===== motion layer: entrance, count-up, sliding nav indicator (only on real changes) ===== */
 (function(){const T={tab:null,exP:null,ov:null,gate:false,ind:null},V=new Map(),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function count(el,to,from){if(RM||!isFinite(to))return;const fmt=el.textContent,dec=+(el.dataset.dec||0)||(fmt.split('.')[1]||'').replace(/\D/g,'').length,t0=performance.now(),d=Math.min(1200,500+Math.abs(to-from)/Math.max(1,Math.abs(to))*700);
-  const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,4),v=from+(to-from)*e;el.textContent=v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});if(k<1&&el.isConnected)requestAnimationFrame(step);else el.textContent=fmt};requestAnimationFrame(step)}
+  const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/d)),e=1-Math.pow(1-k,4),v=from+(to-from)*e;el.textContent=v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});if(k<1&&el.isConnected)requestAnimationFrame(step);else el.textContent=fmt};requestAnimationFrame(step)}
  function navInd(){const nav=document.querySelector('.s-nav'),sel=nav&&nav.querySelector('.s-item[aria-selected=true]');if(!nav||!sel)return;
   let ind=nav.querySelector('.s-ind');if(!ind){ind=document.createElement('div');ind.className='s-ind';ind.setAttribute('aria-hidden','true');nav.prepend(ind)}nav.classList.add('has-ind');
   const top=sel.offsetTop,h=sel.offsetHeight;ind.style.top=top+'px';ind.style.height=h+'px';
@@ -3684,7 +3695,7 @@ function fbBE(){
   audit(d){return db.collection('audit').add(Object.assign({},d,{at:firebase.firestore.FieldValue.serverTimestamp()}))},
   ping(u,first){const ts=firebase.firestore.FieldValue.serverTimestamp(),d={seen:ts,t:Date.now()};if(first){d.login=ts;d.loginT=Date.now();d.n=firebase.firestore.FieldValue.increment(1)}return db.collection('presence').doc(u).set(d,{merge:true})},
   async audLoad(){const [a,p]=await Promise.all([db.collection('audit').orderBy('at','desc').limit(500).get(),db.collection('presence').get()]);const pres={};p.forEach(x=>{pres[x.id]=x.data()});return {rows:qd(a),pres}},
-  async dumpAll(){const o={};for(const c of ['employees','config','counters','requests','suppliers','porders','hrfiles','hrnotes','hrdocs','wreports','tasks','audit','presence','att','attdev','attusers']){const q=await db.collection(c).get();o[c]={};q.forEach(x=>{o[c][x.id]=x.data()})}return o},
+  async dumpAll(){const o={};for(const c of ['employees','config','counters','requests','suppliers','porders','hrfiles','hrnotes','hrdocs','wreports','tasks','audit','presence','att','attdev','attusers','payreqs','paysup','loginreq']){const q=await db.collection(c).get();o[c]={};q.forEach(x=>{o[c][x.id]=x.data()})}return o},
   async attLoad(from,to){const [r,d,u,c]=await Promise.all([db.collection('att').where('d','>=',from).where('d','<=',to).get(),db.collection('attdev').get(),db.collection('attusers').get(),CF.doc('att').get()]);const users={};u.forEach(x=>{users[x.id]=x.data()});return {rows:qd(r),dev:qd(d).map(x=>Object.assign(x,{sn:x.sn||x.id})),users,cfg:c.exists?c.data():null}},
   async attMine(pin){const r=await db.collection('att').where('pin','==',pin).get();return qd(r)},
   attMap(key,pin){return E.doc(key).set({attPin:pin},{merge:true})},
