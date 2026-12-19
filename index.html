@@ -1118,6 +1118,18 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .att-log summary{display:flex;flex-direction:column;gap:4px;cursor:pointer;list-style:none}.att-log summary::-webkit-details-marker{display:none}.att-log summary h3{margin:0}.att-log summary h3::after{content:" ▾";color:var(--ink-3);font-size:12px}.att-log[open] summary h3::after{content:" ▴"}
 .att-log .hr-wrap{margin-top:10px;max-height:480px;overflow:auto}.att-dup td{color:var(--ink-3)}
 .att-in{margin-bottom:10px}
+
+/* login showcase polish */
+.gs-foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+.gs-foot small{display:block;font-size:12px;color:var(--ink-3)}.gs-foot b{display:block;font-size:15px;font-weight:600;margin-top:2px}
+.gs-foot .gs-end{text-align:end}
+.gs-meter{flex:0 0 42%;height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:6px}.gs-meter i{display:block;height:100%;border-radius:inherit;background:var(--brand)}
+.gs-card .gs-foot{opacity:0}.gs-card.play .gs-foot{animation:fadeUp .5s var(--ease) both;animation-delay:2.1s}
+@media (prefers-reduced-motion: reduce){.gs-card .gs-foot{opacity:1}}
+.gs-tabs b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.g-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.g-safe{display:inline-flex;align-items:center;gap:6px;color:var(--ink-3)}.g-safe svg{width:14px;height:14px;flex:none}
+.gate .gs-stage{height:388px}
 </style>
 </head>
 <body>
@@ -3144,24 +3156,28 @@ const GS=[
  ['leave','الإجازات','Leave','قدّم إجازتك وشوف كل موافقة أول بأول.','Request leave and see each approval as it happens.'],
  ['pay','الفواتير','Invoices','ارفع الفاتورة واطلب سدادها، وتابعها لين تتحوّل.','Upload an invoice, request payment, and follow it until it’s paid.'],
  ['req','طلباتك','Requests','خطاب تعريف، سلفة، مشتريات… كل طلباتك من مكان واحد.','Letters, advances, purchases… all your requests in one place.'],
- ['att','حضورك اليومي','Attendance','تابع حضورك اليومي ووقت بصمتك أول بأول.','Follow your daily attendance and check-in time.']];
+ ['att','الحضور','Attendance','تابع حضورك اليومي ووقت بصمتك أول بأول.','Follow your daily attendance and check-in time.']];
 const gsTick=P('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
 function gsScene(k){const ok=(t,s,i)=>`<li style="--k:${i}"><i>${gsTick}</i><div><b>${t}</b><small>${s}</small></div></li>`;
  if(k==='leave')return `<div class="gs-h"><span class="gs-ic">${NAVI.mine}</span><div><b>${L('إجازة سنوية','Annual leave')}</b><small><bdi>${L('3 أيام · 21 – 23 ديسمبر','3 days · 21–23 Dec')}</bdi></small></div><em class="gs-chip">${L('معتمد','Approved')}</em></div>
-  <ol class="gs-steps">${ok(L('قدّمت الطلب','You submitted'),L('الأحد 9:10 ص','Sun 9:10 am'),0)}${ok(L('المدير المباشر','Line manager'),L('وافق بعد ساعة','Approved an hour later'),1)}${ok(L('الموارد البشرية','Human resources'),L('اعتمد الطلب','Approved the request'),2)}</ol>`;
+  <ol class="gs-steps">${ok(L('قدّمت الطلب','You submitted'),L('الأحد 9:10 ص','Sun 9:10 am'),0)}${ok(L('المدير المباشر','Line manager'),L('وافق بعد ساعة','Approved an hour later'),1)}${ok(L('الموارد البشرية','Human resources'),L('اعتمد الطلب','Approved the request'),2)}</ol>
+  <div class="gs-foot"><div><small>${L('رصيدك بعد الإجازة','Balance after this leave')}</small><b>${L(`18 يوم`,`18 days`)}</b></div><span class="gs-meter"><i style="width:60%"></i></span></div>`;
  if(k==='pay')return `<div class="gs-h"><span class="gs-ic">${NAVI.pay}</span><div><b>${L('طلب سداد فاتورة','Invoice payment request')}</b><small>${L('مورّد أجهزة · 12,500 ر.س','Hardware supplier · SAR 12,500')}</small></div><em class="gs-chip">${L('تم التحويل','Paid')}</em></div>
   <div class="gs-file"><span class="gs-fi">PDF</span><div><b>${L('فاتورة-المورد.pdf','supplier-invoice.pdf')}</b><span class="gs-up"><i></i></span></div><em>${gsTick}</em></div>
-  <ol class="gs-steps gs-s2">${ok(L('الموافقة','Approval'),L('وافق المدير التنفيذي','Approved by the CEO'),0)}${ok(L('التحويل','Transfer'),L('حوّلت المالية المبلغ','Finance sent the payment'),1)}</ol>`;
+  <ol class="gs-steps gs-s2">${ok(L('الموافقة','Approval'),L('وافق المدير التنفيذي','Approved by the CEO'),0)}${ok(L('التحويل','Transfer'),L('حوّلت المالية المبلغ','Finance sent the payment'),1)}</ol>
+  <div class="gs-foot"><div><small>${L('من الرفع للتحويل','From upload to payment')}</small><b>${L('يومين عمل','2 working days')}</b></div><div class="gs-end"><small>${L('إيصال التحويل','Transfer receipt')}</small><b>${L('مرفق','Attached')}</b></div></div>`;
  if(k==='req'){const it=[[NAVI.verify,L('خطاب تعريف','Employment letter'),L('جاهز للتنزيل','Ready to download'),'ok'],[P('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'),L('سلفة · 6,000 ر.س','Advance · SAR 6,000'),L('على 6 أشهر','Over 6 months'),'ok'],[NAVI.purch,L('طلب مشتريات','Purchase request'),L('عند المالية','With finance'),'wait'],[NAVI.mine,L('إجازة اضطرارية','Emergency leave'),L('عند مديرك','With your manager'),'wait']];
   return `<div class="gs-h"><span class="gs-ic">${NAVI.all}</span><div><b>${L('طلباتي','My requests')}</b><small>${L('آخر الطلبات','Latest requests')}</small></div><em class="gs-chip">${L('+ طلب جديد','+ New')}</em></div>
-  <ul class="gs-reqs">${it.map((x,i)=>`<li style="--k:${i}"><span class="gs-ri">${x[0]}</span><div><b>${x[1]}</b></div><em class="${x[3]}">${x[2]}</em></li>`).join('')}</ul>`}
+  <ul class="gs-reqs">${it.map((x,i)=>`<li style="--k:${i}"><span class="gs-ri">${x[0]}</span><div><b>${x[1]}</b></div><em class="${x[3]}">${x[2]}</em></li>`).join('')}</ul>
+  <div class="gs-foot"><div><small>${L('هذا الشهر','This month')}</small><b>${L('4 طلبات · 2 مكتملة','4 requests · 2 done')}</b></div></div>`}
  return `<div class="gs-h"><span class="gs-ic">${NAVI.att}</span><div><b>${L('حضورك اليوم','Your day')}</b><small>${L('الثلاثاء · فرع الرياض','Tuesday · Riyadh branch')}</small></div><em class="gs-chip">${L('في الوقت','On time')}</em></div>
   <div class="gs-clock"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="t"/><circle cx="60" cy="60" r="52" class="p"/></svg><div><b class="num">07:56</b><small>${L('وقت بصمة الحضور','Checked in at')}</small></div></div>
-  <div class="gs-week">${(S.lang==='ar'?['أحد','اثنين','ثلاثاء','أربعاء','خميس']:['Sun','Mon','Tue','Wed','Thu']).map((d,i)=>`<span style="--k:${i}" class="${i<2?'on':i===2?'now':''}"><i></i>${d}</span>`).join('')}</div>`}
+  <div class="gs-week">${(S.lang==='ar'?['أحد','اثنين','ثلاثاء','أربعاء','خميس']:['Sun','Mon','Tue','Wed','Thu']).map((d,i)=>`<span style="--k:${i}" class="${i<2?'on':i===2?'now':''}"><i></i>${d}</span>`).join('')}</div>
+  <div class="gs-foot"><div><small>${L('هذا الأسبوع','This week')}</small><b>${L(`3 أيام · بدون تأخير`,`3 days · no late arrivals`)}</b></div><div class="gs-end"><small>${L('الانصراف','Check-out')}</small><b>${L(`4:58 م`,`4:58 pm`)}</b></div></div>`}
 function gate(inner){const sc=(window.__gsI||0)%GS.length;
  return `<div class="gate"><div class="g-main"><div class="gtop"><div class="grow"><button class="iconbtn lang-t" data-act="lang" lang="${S.lang==='ar'?'en':'ar'}">${L('English','عربي')}</button><button class="iconbtn" data-act="theme" aria-label="${L('تبديل الوضع الفاتح والداكن','Toggle light and dark')}">${themeNow()==='dark'?IC.sun:IC.moon}</button></div></div>
  <div class="gcard"><div class="glogo"><img src="${LOGO}" alt="UTiTCo"></div><span class="geyebrow">${esc(coFull(S.lang))}</span><h1>${L('نظام الطلبات الداخلية','Internal requests')}</h1>${inner}</div>
- <div class="g-foot">© <span class="num">${new Date().getFullYear()}</span> UTiTCo</div></div>
+ <div class="g-foot"><span class="g-safe">${P('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')}${L('اتصال مشفّر · بياناتك داخل الشركة فقط','Encrypted connection · your data stays inside the company')}</span><span>© <span class="num">${new Date().getFullYear()}</span> UTiTCo</span></div></div>
  <aside class="g-side" aria-label="${L('نظرة على النظام','A look at the system')}"><div class="gs-in">
   <h2>${L('قدّم طلبك، وتابعه لين يخلص.','Submit it. Track it. Done.')}</h2>
   <div class="gs-stage" data-s="${sc}">${GS.map((g,i)=>`<div class="gs-card${i===sc?' on':''}" data-i="${i}" aria-hidden="${i!==sc}">${gsScene(g[0])}</div>`).join('')}</div>
