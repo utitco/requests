@@ -1170,6 +1170,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 /* ---------- configuration + directory ---------- */
 const CFG=window.UTI_CONFIG||{};
 const DOMAIN=(CFG.domain||'utit.com.sa').toLowerCase();
+const DOMAINS=[DOMAIN,'eacc.sa'];const okDom=k=>{k=String(k||'').toLowerCase();return DOMAINS.some(d=>k.endsWith('@'+d))};
 const CO_DEF={n1Ar:'الشركة العالمية',n2Ar:'للتجارة والتقنية المعلوماتية',n1En:'UNIVERSAL',n2En:'for Trading & Information Technology Co.',vat:'300046411900003',cr:'1010215806',
  f1Ar:'الرياض - الروضة - شارع الشيخ محمد التركي - هاتف: 0114451010 - فاكس: 0114090196',f2Ar:'القسم الطبي: 0531331573 - قسم تقنية المعلومات: 0556007960',f3Ar:'فرع جدة: 0122681118 - فرع الخبر: 054954111',
  f1En:'Riyadh - Rawdah - Sheikh Mohammad Al-Turki Str. - Tel: 011 445 1010 - Fax: 011 4090196',f2En:'Medical Dept.: 0531331573 - Information Technology Dept.: 0556007960',f3En:'Jeddah Branch: 0122681118 - Khobar Branch: 054954111',web:'www.utit.com.sa',mail:'info@utit.com.sa'};
@@ -1351,7 +1352,7 @@ function render(){renderApp();renderOv()}
 function renderApp(){(S.reqs||[]).forEach(safeRef);
  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
  const app=$('#app'),out=`<button class="btn" data-act="signout">${L('تسجيل الخروج','Sign out')}</button>`,who=S.user?`<p class="note num">${esc(S.user)}</p>`:'';
- if(S.auth==='out'){S.modal=null;if(S.staff){app.innerHTML=gate(staffForm());return}app.innerHTML=gate(`<p>${L('سجّل دخولك بإيميل الشركة','Sign in with your company email')} <bdi class="num">@${DOMAIN}</bdi></p><button class="btn pri big" data-act="signin">${L('الدخول بحساب Google','Sign in with Google')}</button>${S.loginErr?`<p class="err">${esc(S.loginErr)}</p>`:''}<div class="gor"><span>${L('أو','or')}</span></div><button class="btn big" data-act="staff-open">${L('الدخول برقم الهوية','Sign in with your ID number')}</button><p class="note">${L('إذا ما عندك إيميل شركة','If you don’t have a company email')}</p>${waHelp()}`);return}
+ if(S.auth==='out'){S.modal=null;if(S.staff){app.innerHTML=gate(staffForm());return}app.innerHTML=gate(`<p>${L('سجّل دخولك بإيميل الشركة','Sign in with your company email')} ${DOMAINS.map(d=>`<bdi class="num">@${d}</bdi>`).join(L(' أو ',' or '))}</p><button class="btn pri big" data-act="signin">${L('الدخول بحساب Google','Sign in with Google')}</button>${S.loginErr?`<p class="err">${esc(S.loginErr)}</p>`:''}<div class="gor"><span>${L('أو','or')}</span></div><button class="btn big" data-act="staff-open">${L('الدخول برقم الهوية','Sign in with your ID number')}</button><p class="note">${L('إذا ما عندك إيميل شركة','If you don’t have a company email')}</p>${waHelp()}`);return}
  if(S.auth==='denied'){S.modal=null;app.innerHTML=gate(`<p><b>${L('هذا الحساب من خارج الشركة','This account is outside the company')}</b></p>${who}<p class="note">${L('الدخول متاح لحسابات','Access is limited to')} <span class="num">@${DOMAIN}</span> ${L('فقط. سجّل الخروج وادخل بإيميل الشركة.','accounts. Sign out and use your company email.')}</p>${out}`);return}
  if(S.auth==='in'&&isStaffKey(S.user)&&(S.err==='permission-denied'||(S.ready&&!S.emps[S.user]))){S.modal=null;staffWatchMine();app.innerHTML=gate(staffPending(out));return}
  if(S.err){S.modal=null;app.innerHTML=gate(S.err==='permission-denied'?`<p><b>${L('حسابك غير مفعّل في النظام','Your account is not activated')}</b></p>${who}<p class="note">${L('راجع الموارد البشرية لإضافتك إلى قائمة الموظفين، ثم حدّث الصفحة.','Ask HR to add you to the employee list, then reload the page.')}</p>${out}`:`<p><b>${L('تعذّر الاتصال بقاعدة البيانات','Could not reach the database')}</b></p><p class="note">${L('تحقق من الاتصال ثم حدّث الصفحة.','Check your connection and reload the page.')} <span class="num">(${esc(S.err)})</span></p>${out}`);return}
@@ -1567,7 +1568,7 @@ async function importFile(file){if(!file)return;let rows;
  const inFile={};body.forEach(x=>{inFile[str(x[0],'email').toLowerCase()]=1});
  body.forEach(x=>{const r=x[0],n=x[1],em=str(r,'email').toLowerCase(),no0=str(r,'no'),bad=m=>errs.push({n,msg:m});let key=em;
   if(!em){if(noKey(no0).length<7)return bad(L('صف بدون إيميل: اكتب الرقم الوظيفي ليُضاف الموظف بدون حساب دخول','Row without email: an employee number is needed to add them without an account'));const ex=Object.values(S.emps).find(e=>!noAcc(e.key)&&String(e.no)===no0);key=ex?ex.key:noKey(no0)}
-  else if(!/^[^@\s]+@[^@\s]+$/.test(key)||!key.endsWith('@'+DOMAIN))return bad(L(`الإيميل يجب أن ينتهي بـ ‎@${DOMAIN}`,`Email must end in @${DOMAIN}`));
+  else if(!/^[^@\s]+@[^@\s]+$/.test(key)||!okDom(key))return bad(L(`الإيميل يجب أن ينتهي بـ ‎@${DOMAIN}`,`Email must end in @${DOMAIN}`));
   if(seen[key])return bad(L('الإيميل أو الرقم الوظيفي مكرر في الملف','Email or employee number is repeated in the file'));
   const ar=str(r,'ar'),no=str(r,'no'),deptAr=str(r,'deptAr'),tAr=str(r,'tAr'),miss=[];if(!ar)miss.push(IMP[1][1]);if(!no)miss.push(IMP[3][1]);
   if(miss.length)return bad(L('حقول ناقصة: ','Missing: ')+miss.join('، '));
@@ -1622,7 +1623,7 @@ function readEmp(){const m=S.modal,f=$('#eform');if(!m||m.kind!=='emp'||!f)retur
 async function saveEmp(){readEmp();const m=S.modal,d=m.d,e={},req=L('هذا الحقل مطلوب','This field is required');
   const em=String(d.email||'').trim().toLowerCase(),conv=m.key&&(noAcc(m.key)||isStaffKey(m.key))&&em?em:'';let key=m.key||em;
   if(!m.key&&!em){key=noKey(d.no);if(key.length>=7&&S.emps[key])e.no=L('هذا الرقم الوظيفي مسجَّل من قبل','This employee number is already used')}
-  else if(!m.key||conv){const k2=conv||key;if(!/^[^@\s]+@[^@\s]+$/.test(k2)||!k2.endsWith('@'+DOMAIN))e.email=L(`اكتب إيميلاً ينتهي بـ ‎@${DOMAIN}`,`Enter an email ending in @${DOMAIN}`);else if(S.emps[k2])e.email=L('هذا الإيميل مضاف من قبل','This email is already added');else if(conv&&!ownerOnly())e.email=L('فتح حساب لموظف بدون حساب يتم من حساب مدير النظام','Opening an account is done from the system admin account')}
+  else if(!m.key||conv){const k2=conv||key;if(!/^[^@\s]+@[^@\s]+$/.test(k2)||!okDom(k2))e.email=L(`اكتب إيميلاً ينتهي بـ ‎@${DOMAIN}`,`Enter an email ending in @${DOMAIN}`);else if(S.emps[k2])e.email=L('هذا الإيميل مضاف من قبل','This email is already added');else if(conv&&!ownerOnly())e.email=L('فتح حساب لموظف بدون حساب يتم من حساب مدير النظام','Opening an account is done from the system admin account')}
   ['ar','no'].forEach(k=>{if(!String(d[k]).trim())e[k]=req});{const ap=String(d.attPin||'').trim(),al=String(d.attAlt||'').split(/[\s,،]+/).filter(Boolean),oth=p=>allEmps().find(x=>x.key!==m.key&&pinsOf(x).includes(p));if(ap&&oth(ap))e.attPin=L('رقم البصمة مستخدم لموظف آخر: ','This device number belongs to ')+nm(oth(ap));const bad=al.find(p=>oth(p)||!/^\d+$/.test(p));if(bad)e.attAlt=oth(bad)?L(`الرقم ${bad} مستخدم لـ `,`Number ${bad} belongs to `)+nm(oth(bad)):L('أرقام فقط، مفصولة بفاصلة','Digits only, comma separated');if(al.length&&!ap)e.attPin=L('اكتب الرقم الأساسي أولاً','Enter the main number first')}if(!String(d.en).trim())d.en=d.ar;
  if(d.mgr&&d.mgr===key)e.mgr=L('لا يكون الموظف مديراً لنفسه','An employee cannot manage themselves');
  m.errs=e;if(Object.keys(e).length){renderOv();return}
@@ -2522,7 +2523,9 @@ let PAY={cfg:null,reqs:[],ready:false,key:'',sups:[],un:[]};
 const payCoName=(k,l)=>{const c=PAYCO.find(x=>x[0]===k);return c?((l||S.lang)==='ar'?c[1]:c[2]):(k||'—')};
 const payMe=()=>S.user,payVia=o=>S.as?Object.assign(o,{via:'admin'}):o;
 const pcfg=()=>PAY.cfg||{};
-const payApprOf=e=>{const c=pcfg();return e===c.approver?(c.backup||''):(c.approver||'')};
+const payCoAppr=e=>{const co=(S.emps[e]||{}).co,m=pcfg().co||{};return (co&&m[co]&&m[co].approver)||''};
+const payIsCoAppr=()=>!!S.user&&Object.values(pcfg().co||{}).some(x=>x&&x.approver===S.user);
+const payApprOf=e=>{const a=payCoAppr(e);if(a)return e===a?'@skip':a;const c=pcfg();return e===c.approver?(c.backup||''):(c.approver||'')};
 const payIsAppr=()=>{const c=pcfg(),u=S.user;return !!u&&(c.approver===u||c.backup===u)};
 const payIsPayer=()=>!!S.user&&pcfg().payer===S.user;
 const payIsFin=()=>!!S.user&&!!pcfg().fin&&pcfg().fin===S.user;
@@ -2540,8 +2543,10 @@ function ibanOK(s){s=ibanClean(s);if(!/^SA\d{22}$/.test(s))return false;const r=
 const payTodo=()=>{const me=S.user;return PAY.reqs.filter(r=>(r.status==='pending'&&r.appr===me&&r.emp!==me)||(r.status==='finrev'&&payIsFin()&&r.emp!==me)||(r.status==='approved'&&payIsPayer())||(r.status==='rejected'&&r.emp===me)||(r.status==='paid'&&payIsArch()&&!(r.saved||{})[me.replace(/\./g,'_')])).length};
 function payWatch(){if(S.auth!=='in'||!S.ready||!S.user||!BE.payCfgWatch)return;
  if(!PAY.cfgOn){PAY.cfgOn=true;BE.payCfgWatch(c=>{PAY.cfg=c||{};payWatch();renderApp()})}
- if(!PAY.cfg)return;const k=S.user+'|'+(paySees()?'all':'mine');if(k===PAY.key)return;PAY.key=k;PAY.un.forEach(f=>{try{f()}catch(e){}});PAY.un=[];PAY.ready=false;
- PAY.un.push(BE.payWatch(paySees()?null:S.user,rs=>{PAY.reqs=(rs||[]).map(x=>typeof safeRef==="function"?safeRef(x):x);PAY.ready=true;renderApp();if(S.modal&&/^pay/.test(S.modal.kind))renderOv()},e=>{console.error(e);PAY.ready=true;PAY.err=1;renderApp()}))}
+ if(!PAY.cfg)return;const co=!paySees()&&payIsCoAppr(),k=S.user+'|'+(paySees()?'all':co?'co':'mine');if(k===PAY.key)return;PAY.key=k;PAY.un.forEach(f=>{try{f()}catch(e){}});PAY.un=[];PAY.ready=false;
+ const src=[new Map(),new Map()],got=[false,!co],put=(i,rs)=>{src[i]=new Map((rs||[]).map(x=>[x.id,x]));got[i]=true;const m=new Map();src.forEach(s=>s.forEach((v,kk)=>m.set(kk,v)));PAY.reqs=[...m.values()].map(x=>typeof safeRef==="function"?safeRef(x):x);PAY.ready=got[0]&&got[1];renderApp();if(S.modal&&/^pay/.test(S.modal.kind))renderOv()},bad=e=>{console.error(e);PAY.ready=true;PAY.err=1;renderApp()};
+ PAY.un.push(BE.payWatch(paySees()?null:S.user,rs=>put(0,rs),bad));
+ if(co)PAY.un.push(BE.payWatch(S.user,rs=>put(1,rs),bad,'appr'))}
 function payFilter(){const f=S.payF||{},q=(f.q||'').trim().toLowerCase();return PAY.reqs.filter(r=>(!f.st||(f.st==='todo'?payTodoOne(r):r.status===f.st))&&(!f.co||r.co===f.co)&&(!f.m||String(r.invDate||iso(r.at)).slice(0,7)===f.m||iso(r.at).slice(0,7)===f.m)&&(!q||[r.ref,r.supName,r.invNo,nm(emp(r.emp)),r.reason,r.benName].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.at-a.at)}
 const payTodoOne=r=>{const me=S.user;return (r.status==='pending'&&r.appr===me&&r.emp!==me)||(r.status==='finrev'&&payIsFin()&&r.emp!==me)||(r.status==='approved'&&payIsPayer())||(r.status==='rejected'&&r.emp===me)||(r.status==='paid'&&payIsArch()&&!(r.saved||{})[me.replace(/\./g,'_')])};
 function payPanel(){payWatch();if(!PAY.cfg||!PAY.ready)return `<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`;
@@ -2564,7 +2569,7 @@ function payPanel(){payWatch();if(!PAY.cfg||!PAY.ready)return `<p class="note ld
  :`<div class="chart" style="margin-top:14px"><p class="note">${all.length?L('لا توجد طلبات بهذا الفلتر.','No requests match this filter.'):L('لا توجد طلبات سداد بعد.','No payment requests yet.')}</p></div>`}`}
 
 /* --- form --- */
-function payBlank(){return {kind:'local',co:'',cur:'SAR',files:[],newFiles:[],saveSup:true}}
+function payBlank(){return {kind:'local',co:(S.emps[S.user]||{}).co||'',cur:'SAR',files:[],newFiles:[],saveSup:true}}
 function payNewOv(m){const d=m.d,x=`<button type="button" class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button>`,intl=d.kind==='intl';
  const inp=(n,lbl,o)=>`<div class="f${o&&o.wide?' wide':''}"><label for="pf-${n}">${lbl}${o&&o.opt?` <small class="note">(${L('اختياري','optional')})</small>`:''}</label><input id="pf-${n}" name="${n}" value="${esc(d[n]==null?'':d[n])}" ${o&&o.type?`type="${o.type}"`:'type="text"'} dir="${o&&o.ltr?'ltr':'auto'}" ${o&&o.attr||''}></div>`;
  const sups=PAY.sups||[];
@@ -2612,7 +2617,7 @@ async function paySubmit(){payRead();const m=S.modal,d=m.d,er=t=>{m.err=t;m.busy
  else{if(!String(d.benName||'').trim())return er(L('اكتب اسم المستفيد.','Enter the beneficiary name.'));if(!ibanOK(d.iban))return er(L('الآيبان غير صحيح. الآيبان السعودي 24 خانة ويبدأ بـ SA.','The IBAN is not valid. A Saudi IBAN is 24 characters starting with SA.'))}
  if(!String(d.reason||'').trim())return er(L('اكتب السبب أو الملاحظات.','Enter the reason or notes.'));
  const keep=d.files.filter(f=>!f.rm),nf=m.newFiles||[];if(!keep.concat(nf).some(f=>f.k==='inv'))return er(L('أرفق الفاتورة.','Attach the invoice.'));
- const appr=m.id?d.appr:payApprOf(S.user);if(!appr)return er(L('ما فيه معتمد متاح لطلبك. راجع مدير النظام.','There is no approver available for your request. Contact the system admin.'));
+ const apprX=payApprOf(S.user),skip=apprX==='@skip',appr=skip?'':(m.id&&d.appr?d.appr:apprX);if(!appr&&!skip)return er(L('ما فيه معتمد متاح لطلبك. راجع مدير النظام.','There is no approver available for your request. Contact the system admin.'));
  m.busy=true;m.err='';payReRender();
  try{const invH=(await sha([d.co,String(d.supName).trim().toLowerCase().replace(/\s+/g,''),String(d.invNo).trim().toLowerCase().replace(/[\s-]+/g,'')].join('|'))).slice(0,32);
   if(!m.dupOk){const dup=await BE.payInvGet(invH);if(dup&&dup.id!==m.id){m.dup=dup.ref;m.busy=false;m.err=L('تأكد من التكرار قبل الإرسال.','Check the duplicate before sending.');payReRender();return}}
@@ -2625,6 +2630,7 @@ async function paySubmit(){payRead();const m=S.modal,d=m.d,er=t=>{m.err=t;m.busy
   for(const x of nf){const b=await blob2b64(x.file),parts=b64chunks(b,700000),pid='f'+now().toString(36)+Math.random().toString(36).slice(2,6);await BE.payPutParts(id,pid,parts);files.push({k:x.k,name:x.file.name.slice(0,120),type:x.file.type,size:x.file.size,n:parts.length,pid})}
   if(m.id)await BE.payUpdate(id,payVia(Object.assign(data,{status:'pending',files,hist:(d.hist||[]).concat([ev])})),'edit');
   else await BE.payUpdate(id,{files},'files');
+  if(skip){const h0=m.id?(d.hist||[]).concat([ev]):[ev];await BE.payUpdate(id,payVia({status:payNextSt({emp:S.user}),hist:h0.concat([{a:'skip',by:payMe(),at:now()}])}),'skip')}
   if(!m.dup)BE.payInvSet(invH,{ref,id,at:now(),by:payMe()}).catch(()=>{});
   if(intl&&d.saveSup!==false&&(!d.supId||paySees())){const s={};PAYINTL.forEach(p=>{s[p[0]]=data[p[0]]});s.cur=data.cur;BE.paySupSave(d.supId||'',s).catch(()=>{})}
   S.modal=null;render();toast(L(`أُرسل الطلب ${ref} للموافقة.`,`Request ${ref} sent for approval.`))}
@@ -2672,7 +2678,7 @@ function payOcrNote(m){const o=m.ocr;if(!o)return '';if(o.st==='busy')return `<p
 /* --- detail --- */
 function payDetOv(m){const r=PAY.reqs.find(x=>x.id===m.id);if(!r){S.modal=null;return ''}const x=`<button type="button" class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button>`,intl=r.kind==='intl';
  const kv=p=>`<dl class="kv">${p.filter(Boolean).map(z=>`<dt>${z[0]}</dt><dd>${z[1]}</dd>`).join('')}</dl>`,t=v=>`<bdi>${esc(v||'—')}</bdi>`,n=v=>`<span class="num" dir="ltr">${esc(v||'—')}</span>`;
- const evs={submit:L('رفع الطلب','Submitted'),resubmit:L('عدّل الطلب وأرسله مرة ثانية','Edited and resent'),approve:L('وافق','Approved'),reject:L('رفض','Rejected'),finok:L('اعتمده المدير المالي','Approved by the finance manager'),finno:L('رفضه المدير المالي','Rejected by the finance manager'),paid:L('سجّل التحويل','Recorded the transfer'),cancel:L('ألغى الطلب','Cancelled')};
+ const evs={submit:L('رفع الطلب','Submitted'),resubmit:L('عدّل الطلب وأرسله مرة ثانية','Edited and resent'),approve:L('وافق','Approved'),reject:L('رفض','Rejected'),finok:L('اعتمده المدير المالي','Approved by the finance manager'),finno:L('رفضه المدير المالي','Rejected by the finance manager'),paid:L('سجّل التحويل','Recorded the transfer'),cancel:L('ألغى الطلب','Cancelled'),skip:L('تخطّى مرحلة المعتمد (مقدّم الطلب هو معتمد شركته)','Skipped the approver step (the requester approves for their company)')};
  const fl=(r.files||[]);
  return `<div class="ov" data-act="close-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pd-t"><div class="sh-h"><h2 id="pd-t">${L('طلب سداد','Payment request')} <span class="num">${esc(r.ref)}</span></h2>${x}</div><div class="sh-b">
  <div class="chips">${payChip(r)}<span class="chip">${esc(payCoName(r.co))}</span><span class="chip">${intl?L('حوالة دولية','International transfer'):L('حوالة محلية','Local transfer')}</span></div>
@@ -2717,12 +2723,15 @@ async function payXlsxBlob(rs){await loadXLSX();const X=window.XLSX,st=s=>(PAYST
 function payCfgOv(m){const c=m.c,x=`<button type="button" class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button>`,es=allEmps().filter(e=>!noAcc(e.key)).sort((a,b)=>nm(a).localeCompare(nm(b))),sel=(id,v)=>`<select id="${id}"><option value="">${L('— لا أحد —','— None —')}</option>${v&&!es.some(e=>e.key===v)?`<option value="${esc(v)}" selected>${esc(nm(emp(v)))} (${L('غير نشط','inactive')})</option>`:''}${es.map(e=>`<option value="${esc(e.key)}" ${v===e.key?'selected':''}>${esc(nm(e))}</option>`).join('')}</select>`;
  return `<div class="ov mid" data-act="close-bg"><form class="sheet" id="paycf" role="dialog" aria-modal="true" novalidate><div class="sh-h"><h2>${L('إعدادات طلبات السداد','Payment request settings')}</h2>${x}</div><div class="sh-b">
  <div class="f"><label for="pc-a">${L('المعتمد (يوافق أو يرفض)','Approver (approves or rejects)')}</label>${sel('pc-a',c.approver)}</div>
- <div class="f"><label for="pc-b">${L('المعتمد البديل (لطلبات المعتمد نفسه)','Backup approver (for the approver’s own requests)')}</label>${sel('pc-b',c.backup)}<small class="note">${L('إذا ما حددت أحد، طلبات المعتمد نفسه يعتمدها مدير النظام.','If empty, the approver’s own requests are approved by an admin.')}</small></div>
+ <div class="f"><label for="pc-b">${L('المعتمد البديل (لطلبات المعتمد نفسه)','Backup approver (for the approver’s own requests)')}</label>${sel('pc-b',c.backup)}<small class="note">${L('إذا ما حددت أحد، المعتمد ما يقدر يرفع طلب سداد لنفسه.','If empty, the approver cannot submit payment requests of their own.')}</small></div>
  <div class="f"><label for="pc-f">${L('المدير المالي (اعتماد ثاني قبل التحويل)','Finance manager (second approval before transfer)')}</label>${sel('pc-f',c.fin)}<small class="note">${L('اختياري. إذا حددته، كل طلب يوافق عليه المعتمد يروح له قبل التحويل. وطلباته هو نفسه تتخطى مرحلته.','Optional. If set, every request the approver accepts goes to them before the transfer. Their own requests skip this step.')}</small></div>
  <div class="f"><label for="pc-p">${L('منفّذ التحويل','Transfer officer')}</label>${sel('pc-p',c.payer)}</div>
+ <fieldset class="f"><legend>${L('معتمد خاص لشركة (اختياري)','Company-specific approver (optional)')}</legend><small class="note">${L('موظفو الشركة المحددة في ملفاتهم يروح طلبهم لهذا المعتمد بدل المعتمد العام، وبعدها نفس المسار (المدير المالي ثم التحويل). وطلبات المعتمد نفسه تتخطى مرحلته.','Employees of that company (as set in their file) go to this approver instead of the general one, then the same path (finance manager, then transfer). The approver’s own requests skip their step.')}</small>${PAYCO.filter(x=>x[0]!=='utit').map(x=>`<div class="f"><label for="pc-co-${x[0]}">${esc(payCoName(x[0]))}</label>${sel('pc-co-'+x[0],((c.co||{})[x[0]]||{}).approver||'')}</div>`).join('')}</fieldset>
  <fieldset class="f"><legend>${L('الاطلاع والحفظ (يشوفون كل الطلبات وينزّلونها)','View & file (see and download all requests)')}</legend><div class="pay-chks">${es.map(e=>`<label class="chk"><input type="checkbox" name="pc-ar" value="${esc(e.key)}" ${(c.archive||[]).includes(e.key)?'checked':''}> ${esc(nm(e))}</label>`).join('')}</div></fieldset>
  </div><div class="sh-f"><button type="button" class="btn" data-act="close">${L('إلغاء','Cancel')}</button><button type="submit" class="btn pri">${L('حفظ','Save')}</button></div></form></div>`}
-async function payCfgSave(){const v=id=>($('#'+id)||{}).value||'',c={approver:v('pc-a'),backup:v('pc-b'),fin:v('pc-f'),payer:v('pc-p'),archive:[...document.querySelectorAll('input[name=pc-ar]:checked')].map(i=>i.value)};
+async function payCfgSave(){const v=id=>($('#'+id)||{}).value||'',c={approver:v('pc-a'),backup:v('pc-b'),fin:v('pc-f'),payer:v('pc-p'),archive:[...document.querySelectorAll('input[name=pc-ar]:checked')].map(i=>i.value),co:{}};
+ PAYCO.forEach(x=>{const a=v('pc-co-'+x[0]);if(a&&x[0]!=='utit')c.co[x[0]]={approver:a}});
+ if(Object.values(c.co).some(x=>x.approver===c.payer||x.approver===c.fin)){toast(L('فصل المهام: معتمد الشركة ما يكون المدير المالي أو منفّذ التحويل.','Separation of duties: a company approver cannot be the finance manager or the transfer officer.'));return}
  if(c.backup&&c.backup===c.approver)c.backup='';if(!c.approver||!c.payer){toast(L('لازم تختار المعتمد ومنفّذ التحويل قبل الحفظ.','Choose the approver and the transfer officer before saving.'));return}
  if(c.payer===c.approver||c.payer===c.backup||(c.fin&&(c.fin===c.approver||c.fin===c.payer||c.fin===c.backup))){toast(L('فصل المهام: المعتمد والبديل والمدير المالي ومنفّذ التحويل لازم يكونون أشخاص مختلفين.','Separation of duties: the approver, backup, finance manager and transfer officer must be different people.'));return}try{await BE.payCfgSave(c);S.modal=null;render();toast(L('حُفظت الإعدادات.','Settings saved.'))}catch(e){console.error(e);toast(saveErr(e))}}
 
@@ -2770,7 +2779,7 @@ function payFbBE(){const db=firebase.firestore(),C=db.collection('payreqs'),snap
  return {
   payCfgWatch(cb){const go=()=>db.collection('config').doc('pay').onSnapshot(d=>{PAY.cfgErr='';cb(d.exists?d.data():{})},e=>{console.error(e);PAY.cfgErr=e.code||e.message||'error';if(PAY.cfg===null)PAY.cfg=null;renderApp();setTimeout(go,5000)});return go()},
   async payCfgSave(c){await db.collection('config').doc('pay').set(c)},
-  payWatch(empKey,cb,err){return (empKey?C.where('emp','==',empKey):C).onSnapshot(q=>cb(snap(q)),err)},
+  payWatch(empKey,cb,err,fld){return (empKey?C.where(fld||'emp','==',empKey):C).onSnapshot(q=>cb(snap(q)),err)},
   async payNextRef(){const y=new Date().getFullYear(),ref=db.collection('counters').doc('pay'+y);const n=await db.runTransaction(async t=>{const d=await t.get(ref),n=(d.exists?d.data().n:0)+1;t.set(ref,{n});return n});return 'PAY-'+y+'-'+String(n).padStart(4,'0')},
   async payCreate(o){const r=C.doc();await r.set(o);return r.id},
   async payUpdate(id,p){await C.doc(id).update(p)},
@@ -2782,11 +2791,11 @@ function payFbBE(){const db=firebase.firestore(),C=db.collection('payreqs'),snap
   async paySups(){const q=await db.collection('paysup').get();return snap(q).sort((a,b)=>String(a.supName).localeCompare(String(b.supName)))},
   async paySupSave(id,s){s.by=payMe();s.at=now();if(id){try{await db.collection('paysup').doc(id).update(s);return}catch(e){}}await db.collection('paysup').add(s)}
  }}
-function payMockBE(){const K='uti-mock-pay',ld=()=>{try{return JSON.parse(store.get(K)||'null')||{}}catch(e){return {}}},M=Object.assign({cfg:{},reqs:{},parts:{},inv:{},sup:{},n:0},ld()),sv=()=>store.set(K,JSON.stringify(M)),L2=[],cf=[],fire=()=>{L2.forEach(l=>l.cb(Object.keys(M.reqs).map(id=>Object.assign({id},JSON.parse(JSON.stringify(M.reqs[id])))).filter(r=>!l.k||r.emp===l.k)));cf.forEach(f=>f(JSON.parse(JSON.stringify(M.cfg))))};
+function payMockBE(){const K='uti-mock-pay',ld=()=>{try{return JSON.parse(store.get(K)||'null')||{}}catch(e){return {}}},M=Object.assign({cfg:{},reqs:{},parts:{},inv:{},sup:{},n:0},ld()),sv=()=>store.set(K,JSON.stringify(M)),L2=[],cf=[],fire=()=>{L2.forEach(l=>l.cb(Object.keys(M.reqs).map(id=>Object.assign({id},JSON.parse(JSON.stringify(M.reqs[id])))).filter(r=>!l.k||r[l.f||'emp']===l.k)));cf.forEach(f=>f(JSON.parse(JSON.stringify(M.cfg))))};
  return {
   payCfgWatch(cb){cf.push(cb);setTimeout(()=>cb(JSON.parse(JSON.stringify(M.cfg))));return ()=>{}},
   async payCfgSave(c){if(!isAdmin())throw {code:'permission-denied'};M.cfg=c;sv();fire()},
-  payWatch(k,cb){const l={k,cb};L2.push(l);setTimeout(fire);return ()=>{const i=L2.indexOf(l);if(i>=0)L2.splice(i,1)}},
+  payWatch(k,cb,err,f){const l={k,cb,f};L2.push(l);setTimeout(fire);return ()=>{const i=L2.indexOf(l);if(i>=0)L2.splice(i,1)}},
   async payNextRef(){M.n++;sv();return 'PAY-'+new Date().getFullYear()+'-'+String(M.n).padStart(4,'0')},
   async payCreate(o){const id='p'+now().toString(36)+Math.random().toString(36).slice(2,5);M.reqs[id]=JSON.parse(JSON.stringify(o));sv();fire();return id},
   async payUpdate(id,p){Object.assign(M.reqs[id],JSON.parse(JSON.stringify(p)));sv();fire()},
@@ -3338,7 +3347,7 @@ async function mailCheck(){if(CFG.mock||MAIL.auth==='…')return;MAIL.auth='…'
  catch(e){MAIL.auth='';MAIL.authErr=e.message}
  if(MAIL.auth==='fail')toast(L('تنبيه: إرسال الإيميل متوقف، Google رفض كلمة مرور التطبيق. التفاصيل في الإعدادات.','Warning: email sending is stopped — Google rejected the app password. See Settings.'));renderApp()}
 setInterval(()=>{try{if(MAIL.auth===null&&S.user&&!CFG.mock&&realOwner()&&!S.as&&window.firebase&&firebase.auth().currentUser)mailCheck()}catch(e){}},4000);
-const mailOK=k=>!!k&&/^[^@\s]+@[^@\s]+$/.test(k)&&!isStaffKey(k)&&!noAcc(k)&&String(k).toLowerCase().endsWith('@'+DOMAIN);
+const mailOK=k=>!!k&&/^[^@\s]+@[^@\s]+$/.test(k)&&!isStaffKey(k)&&!noAcc(k)&&okDom(k);
 const mNm=k=>{const e=emp(k);return e.ar||e.en||k};
 const mFirst=k=>mNm(k).split(' ')[0];
 const mAmt=(a,c)=>fN(+a||0,2)+' '+((c||'SAR')==='SAR'?'ر.س':c);
@@ -3395,10 +3404,13 @@ function mNewReq(r,to,prev){notify(to,`طلب ${mType(r)} بانتظار موا�
 function mPayRows(r,extra){return [['رقم الطلب',r.ref],['مقدّم الطلب',mNm(r.emp)],['المورد',r.supName],['المبلغ',mAmt(r.amount,r.cur)],['الشركة',payCoName(r.co,'ar')],['رقم الفاتورة',r.invNo],['الاستحقاق',r.due?mDate(new Date(r.due).getTime()):''],['الغرض',r.reason]].concat(extra||[])}
 function mailWrap(){if(!BE||BE.__mail)return;BE.__mail=1;
  if(typeof BE.addRequest==='function'){const o=BE.addRequest;BE.addRequest=async function(r){const id=await o.apply(BE,arguments);try{if(r&&r.pendingWith)mNewReq(r,r.pendingWith)}catch(e){}return id}}
- if(typeof BE.payCreate==='function'){const o=BE.payCreate;BE.payCreate=async function(d){const id=await o.apply(BE,arguments);try{if(d&&d.appr&&d.status==='pending')notify(d.appr,`طلب سداد بانتظار موافقتك — ${d.ref}`,{title:'طلب سداد جديد بانتظار موافقتك',paras:[`رفع ${esc(mNm(d.emp))} طلب سداد، وهو الآن عندك للموافقة.`],rows:mPayRows(d),btn:'راجع الطلب'})}catch(e){}return id}}
+ if(typeof BE.payCreate==='function'){const o=BE.payCreate;BE.payCreate=async function(d){const id=await o.apply(BE,arguments);try{if(false&&d&&d.appr&&d.status==='pending')notify(d.appr,`طلب سداد بانتظار موافقتك — ${d.ref}`,{title:'طلب سداد جديد بانتظار موافقتك',paras:[`رفع ${esc(mNm(d.emp))} طلب سداد، وهو الآن عندك للموافقة.`],rows:mPayRows(d),btn:'راجع الطلب'})}catch(e){}return id}}
  if(typeof BE.payUpdate==='function'){const o=BE.payUpdate;BE.payUpdate=async function(id,p,act){const before=(PAY.reqs||[]).find(x=>x.id===id),res=await o.apply(BE,arguments);
   try{const r=Object.assign({},before||{},p||{});
-   if(act==='edit'&&r.status==='pending'&&r.appr)notify(r.appr,`طلب سداد معدّل بانتظار موافقتك — ${r.ref}`,{title:'طلب سداد أُعيد إرساله',paras:[`عدّل ${esc(mNm(r.emp))} طلب السداد وأعاد إرساله للموافقة.`],rows:mPayRows(r),btn:'راجع الطلب'});
+   if(act==='files'&&r.status==='pending'&&r.appr)notify(r.appr,`طلب سداد بانتظار موافقتك — ${r.ref}`,{title:'طلب سداد جديد بانتظار موافقتك',paras:[`رفع ${esc(mNm(r.emp))} طلب سداد، وهو الآن عندك للموافقة.`],rows:mPayRows(r),btn:'راجع الطلب'});
+   else if(act==='skip'&&r.status==='finrev'){const f=pcfg().fin;if(f)notify(f,`طلب سداد بانتظار اعتمادك — ${r.ref}`,{title:'طلب سداد بانتظار اعتماد المدير المالي',paras:['رفع '+esc(mNm(r.emp))+' هذا الطلب، وهو معتمد شركته، فوصلك مباشرة قبل التحويل.'],rows:mPayRows(r),btn:'راجع الطلب'})}
+   else if(act==='skip'&&r.status==='approved'){const py=pcfg().payer;if(py)notify(py,`طلب سداد بانتظار التحويل — ${r.ref}`,{title:'طلب سداد بانتظار التحويل',paras:['رفع '+esc(mNm(r.emp))+' هذا الطلب، وهو بانتظار التحويل.'],rows:mPayRows(r),btn:'راجع الطلب'})}
+   else if(act==='edit'&&r.status==='pending'&&r.appr)notify(r.appr,`طلب سداد معدّل بانتظار موافقتك — ${r.ref}`,{title:'طلب سداد أُعيد إرساله',paras:[`عدّل ${esc(mNm(r.emp))} طلب السداد وأعاد إرساله للموافقة.`],rows:mPayRows(r),btn:'راجع الطلب'});
    else if(act==='approve'&&r.status==='finrev'){const f=pcfg().fin;if(f)notify(f,`طلب سداد بانتظار اعتمادك — ${r.ref}`,{title:'طلب سداد بانتظار اعتماد المدير المالي',paras:['وافق '+esc(mNm(r.decBy||S.user))+' على هذا الطلب، وهو الآن عندك قبل التحويل.'],rows:mPayRows(r,[['اعتمده',mNm(r.decBy||S.user)]]),btn:'راجع الطلب'})}
    else if(act==='finok'||act==='approve'){notify(r.emp,`تمت الموافقة على طلب السداد ${r.ref}`,{title:'تمت الموافقة على طلبك',paras:[(act==='finok'?'اعتمد المدير المالي '+esc(mNm(r.finBy||S.user)):'وافق '+esc(mNm(r.decBy||S.user)))+' طلب السداد، وهو الآن بانتظار التحويل.'],rows:mPayRows(r)});
     const py=pcfg().payer;if(py)notify(py,`طلب سداد معتمد بانتظار التحويل — ${r.ref}`,{title:'طلب سداد جاهز للتحويل',paras:['اعتُمد هذا الطلب وينتظر التحويل.'],rows:mPayRows(r,[['اعتمده',mNm(r.decBy||'')]].concat(r.finBy?[['المدير المالي',mNm(r.finBy)]]:[])),btn:'سجّل التحويل'})}
@@ -3670,7 +3682,7 @@ document.addEventListener('click',ev=>{document.querySelectorAll('details.more[o
 const th=store.get('uti.theme');if(th==='dark'||th==='light')document.documentElement.dataset.theme=th;
 function onUser(email,verified){if(S._lw){try{S._lw()}catch(e){}S._lw=null}S.myLreq=null;S.lreq=[];S.sMatch=null;S.tkLanded=false;S.tkP={};S.ask=null;H={key:'',busy:false,ok:false,files:{},docs:[],reps:[],notes:{}};S.wr=null;S.as=null;S.realUser=null;S.reqs=[];S.sups={};S.pos=[];S.emps={};S.sal={};S.ready=false;S.err=null;S.modal=null;R={hr:'',fin:'',ceo:''};CO=Object.assign({},CO_DEF);
  if(!email){S.user=null;S.auth='out';render();return false}
- S.user=email.toLowerCase();if(!isStaffKey(S.user)&&(!S.user.endsWith('@'+DOMAIN)||!verified)){S.auth='denied';render();return false}
+ S.user=email.toLowerCase();if(!isStaffKey(S.user)&&(!okDom(S.user)||!verified)){S.auth='denied';render();return false}
  S.auth='in';S.loginErr=null;render();setTimeout(()=>presPing(true),5000);return true}
 const pslug=v=>String(v).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
 function safeRef(r){if(r&&(typeof r.ref!=='string'||!/^[A-Za-z0-9._\/-]{1,40}$/.test(r.ref)))r.ref=String((r&&r.ref)||'').replace(/[^A-Za-z0-9._\/-]/g,'').slice(0,40)||'—';return r}
@@ -3740,7 +3752,7 @@ function fbBE(){
   hrPatchRep(id,p){return HC('wreports').doc(id).update(p)}};
  return {...hrApi,
   init(){auth.onAuthStateChanged(async u=>{stop();S.owner=false;try{if(u&&u.email&&CFG.ownerHash)S.owner=(await sha(u.email.toLowerCase()))===CFG.ownerHash}catch(e){}if(onUser(u&&u.email,u&&u.emailVerified))watch()})},
-  signIn(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({hd:DOMAIN,prompt:'select_account'});return auth.signInWithPopup(p)},
+  signIn(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({hd:'*',prompt:'select_account'});return auth.signInWithPopup(p)},
   signOut(){return auth.signOut()},
   async nextRef(){const y=new Date().getFullYear(),ref=db.collection('counters').doc(String(y));const n=await db.runTransaction(async t=>{const d=await t.get(ref),n=(d.exists?d.data().n:0)+1;if(d.exists)t.update(ref,{n});else t.set(ref,{n});return n});return 'UTI-'+y+'-'+String(n).padStart(4,'0')},
   async addRequest(r){const d=RQ.doc(),data=Object.assign({},r);delete data.id;await d.set(data);return d.id},
@@ -3823,7 +3835,7 @@ try{BE=CFG.mock?mockBE():fbBE();Object.assign(BE,CFG.mock?payMockBE():payFbBE())
 audWrap();render();BE.init();setInterval(()=>{if(document.visibilityState==='visible')presPing(false)},240000);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{Object.keys(stampCache).forEach(k=>delete stampCache[k]);Object.keys(lvlCache).forEach(k=>delete lvlCache[k]);if(S.modal&&S.modal.kind==='doc')renderOv()});
 
-window.__uti={S,docHTML,docFit,makePDF,tafqeet,enAmt,render,renderOv,get BE(){return BE}};
+window.__uti={S,docHTML,docFit,makePDF,tafqeet,enAmt,render,renderOv,get BE(){return BE},get P(){return {payApprOf,paySees,payIsCoAppr,payNextSt,payBlank,PAY}}};
 })();
 </script>
 </body>
