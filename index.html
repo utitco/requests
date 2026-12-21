@@ -3911,7 +3911,7 @@ function stBuild(rows){const P={},today=now();
   p.rows.push(r);p.rcv=(p.rcv||0)+(r.rcv||0);p.av+=Math.max(0,r.av);p.rs+=r.rs;p.val+=Math.max(0,r.av)*(r.uc||0);r.out.forEach(o=>p.out+=o[1]);if(r.loc)r.loc.split(/[,،\s]+/).filter(Boolean).forEach(x=>p.locs.add(x));p.sh.add(r.sh);
   ['mf','nup','moh','uom','pk'].forEach(f=>{if(!p[f]&&r[f])p[f]=r[f]});if(!p.np&&r.np)p.np=r.np;if(!p.uc&&r.uc)p.uc=r.uc;
   if(r.exp&&r.av>0&&(!p.exp||r.exp<p.exp)){p.exp=r.exp;p.expM=r.expM}});
- const list=Object.values(P);list.forEach(p=>{p.es=stExpSt(p.exp);p.locs=[...p.locs];p.sh=[...p.sh];p.hay=[p.name,p.ref,p.nup,p.moh,p.mf,p.locs.join(' '),p.rows.map(r=>r.batch+' '+r.rem).join(' ')].join(' ').toLowerCase()});
+ const list=Object.values(P);list.forEach(p=>{p.name=String(p.name||'').replace(/^[\s"'“”]+|[\s"'“”]+$/g,'').replace(/\s+/g,' ');p.es=stExpSt(p.exp);p.locs=[...p.locs];p.sh=[...p.sh];p.hay=[p.name,p.ref,p.nup,p.moh,p.mf,p.locs.join(' '),p.rows.map(r=>r.batch+' '+r.rem).join(' ')].join(' ').toLowerCase()});
  return list}
 function stStats(list){const s={n:list.length,val:0,av0:0,exp:0,s3:0,s6:0,rs:0,img:0};list.forEach(p=>{s.val+=p.val;if(p.av<=0)s.av0++;if(p.es==='exp')s.exp++;if(p.es==='s3')s.s3++;if(p.es==='s6')s.s6++;if(p.rs>0)s.rs++;if(ST.imgs[p.k])s.img++});return s}
 
