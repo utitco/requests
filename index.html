@@ -1138,6 +1138,81 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .tl-with summary{cursor:pointer;font-weight:600}
 .tl-with .note{margin:6px 0}
 .tl-with .pay-chks{max-height:180px;overflow:auto}
+/* ===== المخزون ===== */
+.st{display:flex;flex-direction:column;gap:14px}
+.st-tools{display:flex;flex-wrap:wrap;gap:8px}
+.st-upd{margin:-4px 0 0;font-size:13px;color:var(--ink-2)}
+.st-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
+.st-k{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;text-align:start;font:inherit;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.st-k:hover{border-color:var(--line-2)}.st-k.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:var(--brand-soft)}
+.st-k b{font-size:22px;font-weight:700;line-height:1.2}.st-k span{font-size:12.5px;color:var(--ink-2)}
+.st-k.warn b{color:var(--wait,#9A6700)}.st-k.bad b{color:var(--bad)}
+.st-k.val{cursor:default;grid-column:span 2;background:var(--surface-2,var(--surface))}.st-k.val b{font-size:22px}
+.st-search{position:relative}
+.st-search input{width:100%;min-height:52px;font-size:16px;padding-inline:46px 14px;border-radius:10px;border:1px solid var(--line-2,var(--line));background:var(--surface)}
+.st-search input:focus{border-color:var(--brand);outline:2px solid color-mix(in srgb,var(--brand) 25%,transparent)}
+.st-si{position:absolute;inset-inline-start:15px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--ink-3);pointer-events:none;display:flex}.st-si svg{width:20px;height:20px}
+.st-fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.st-fl select{min-height:38px;font-size:13.5px;flex:1 1 150px;max-width:230px;border-radius:8px}
+.st-vw{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-inline-start:auto}
+.st-vw button{width:40px;height:36px;display:grid;place-items:center;border:0;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.st-vw button svg{width:18px;height:18px}.st-vw button[aria-pressed=true]{background:var(--brand-soft);color:var(--brand-ink,var(--brand))}
+.st-cnt{margin:0;font-size:13px;color:var(--ink-2)}.st-cnt .lnk{background:none;border:0;color:var(--brand);cursor:pointer;font:inherit;padding:0;text-decoration:underline}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:12px}
+.st-card{display:flex;flex-direction:column;text-align:start;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;cursor:pointer;font:inherit;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s;min-width:0}
+.st-card:hover{border-color:var(--line-2);box-shadow:var(--sh-1,0 4px 14px rgba(0,0,0,.06));transform:translateY(-1px)}
+.st-card:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.st-img{display:grid;place-items:center;aspect-ratio:4/3;background:#fff center/contain no-repeat;border-bottom:1px solid var(--line);color:var(--ink-3)}
+:root[data-theme=dark] .st-img{background-color:#f4f4f2}
+.st-img svg{width:40px;height:40px;opacity:.35}.st-img.has svg{display:none}
+.st-img.sm{width:44px;height:44px;aspect-ratio:auto;border:1px solid var(--line);border-radius:6px}.st-img.sm svg{width:20px;height:20px}
+.st-cb{display:flex;flex-direction:column;gap:6px;padding:11px 12px 12px;min-width:0}
+.st-nm{font-family:'Noto Sans',var(--f-text),sans-serif;font-size:13px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left;min-height:35px}
+.st-ref{font-family:'Noto Sans',sans-serif;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.st-row{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.st-av b{font-size:18px;color:var(--ok)}.st-av.zero b{color:var(--bad)}.st-av small{font-size:11px;color:var(--ink-3)}
+.st-exp{font-size:12px;padding:2px 7px;border-radius:5px;background:var(--surface-2,transparent);color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.st-exp.exp,.st-exp.s3{background:var(--bad-soft);color:var(--bad)}.st-exp.s6{background:color-mix(in srgb,var(--wait,#9A6700) 14%,transparent);color:var(--wait,#9A6700)}
+.st-bs{display:flex;flex-wrap:wrap;gap:4px;min-height:0}.st-bs:empty{display:none}
+.st-b{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--surface-2,#eee);color:var(--ink-2);border:1px solid var(--line);white-space:nowrap}
+.st-b.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}.st-b.warn{background:color-mix(in srgb,var(--wait,#9A6700) 14%,transparent);color:var(--wait,#9A6700);border-color:transparent}.st-b.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.st-more{display:flex;justify-content:center}
+.st-tw{flex-shrink:0;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.st-t{width:100%;border-collapse:collapse;font-size:13px}
+.st-t th{font-size:12px;font-weight:600;color:var(--ink-2);text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);background:var(--surface-2,var(--surface));white-space:nowrap}
+.st-t td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.st-t tr:last-child td{border-bottom:0}.st-t td small{display:block;color:var(--ink-3);font-size:11.5px}
+.st-t td[dir=ltr]{text-align:left;font-family:'Noto Sans',var(--f-text),sans-serif}
+.st-t tbody tr[data-act]{cursor:pointer}.st-t tbody tr[data-act]:hover{background:var(--surface-2,rgba(0,0,0,.02))}
+.st-ov .sheet{max-width:960px}
+.st-det h4{margin:20px 0 8px;font-size:14.5px}
+.st-hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+.st-pic{aspect-ratio:1;border:1px solid var(--line);border-radius:12px;background:#fff center/contain no-repeat;display:grid;place-items:center;color:var(--ink-3)}
+.st-pic svg{width:64px;height:64px;opacity:.3}.st-pic.has svg{display:none}
+.st-hi h3{margin:0 0 4px;font-family:'Noto Sans',var(--f-text),sans-serif;font-size:18px;line-height:1.35;text-align:left}
+.st-hi .st-ref{font-size:13px;margin:0 0 8px}
+.st-big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.st-big>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column}
+.st-big b{font-size:20px}.st-big span{font-size:12px;color:var(--ink-2)}
+.st-imgact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.st-imgact label{cursor:pointer}
+.st-dest{display:flex;flex-direction:column;gap:6px}
+.st-dest>div{position:relative;display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:7px;overflow:hidden;font-size:13px;border:1px solid var(--line)}
+.st-dest i{position:absolute;inset-block:0;inset-inline-start:0;background:color-mix(in srgb,var(--brand) 12%,transparent);z-index:0}
+.st-dest span,.st-dest b{position:relative;z-index:1}.st-dest span{font-family:'Noto Sans',sans-serif}
+.st-drop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 16px;border:2px dashed var(--line-2,var(--line));border-radius:12px;cursor:pointer;text-align:center;background:var(--surface-2,transparent)}
+.st-drop:hover{border-color:var(--brand)}.st-drop b{color:var(--brand)}.st-drop span{font-size:13px;color:var(--ink-2)}
+.st-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.st-sum>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column}
+.st-sum b{font-size:20px}.st-sum span{font-size:12px;color:var(--ink-2)}.st-sum .up b{color:var(--ok)}.st-sum .down b{color:var(--bad)}
+.st-mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin:8px 0}
+.st-mgrid>div{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;min-width:0}
+.st-mgrid b,.st-mgrid small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}.st-mgrid small{color:var(--ink-3)}
+.st-miss{margin-top:10px}.st-miss ul{max-height:200px;overflow:auto;font-size:12px;margin:6px 0;padding-inline-start:20px}
+.st-prog{height:8px;border-radius:99px;background:var(--surface-2,#eee);overflow:hidden;margin-top:8px}.st-prog i{display:block;height:100%;background:var(--brand);transition:width .2s}
+.st-lg{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surface)}
+.st-lg summary{padding:10px 12px;cursor:pointer;font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.st-lgs{margin-inline-start:auto;display:flex;gap:4px;flex-wrap:wrap}.st-lg .st-tw{margin:0 10px 10px}
+@media (max-width:700px){.st-hero{grid-template-columns:1fr}.st-pic{max-width:320px;width:100%;margin:0 auto}.st-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.st-k.val{grid-column:1/-1}.st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.st-fl select{flex:1 1 45%;max-width:none}.st-vw{margin-inline-start:0}.st-cb{padding:9px 10px}.st-nm{font-size:12px}}
 </style>
 </head>
 <body>
@@ -1376,11 +1451,12 @@ function renderApp(){(S.reqs||[]).forEach(safeRef);
  if(canManage())tabs.push(['tk',L('المهام','Tasks'),0]);
  if(canManage())tabs.push(['hr',L('ملفات الموظفين','Employee files'),H.key===hrKey()?H.reps.filter(r=>r.status==='sent'&&!r.seenAt).length:0]);
  if(has||paySees())tabs.push(['pay',L('طلبات السداد','Payment requests'),(payWatch(),PAY.cfg&&PAY.ready?payTodo():0)]);
+ if(typeof stSees==='function'&&stSees())tabs.push(['stock',L('المخزون','Inventory')]);
  if(canPurch())tabs.push(['purch',L('مشتريات المورّدين','Supplier purchasing')]);
  if(canManage())tabs.push(['emps',L('الموظفون','Employees')]);
  if(isAdmin())tabs.push(['settings',L('الإعدادات','Settings')]);
  if(audOK())tabs.push(['audit',L('المراقبة','Monitoring')]);
- if(isExec()){const keep=['queue','all','pay','att','team','stats'],t2=tabs.filter(t=>keep.includes(t[0])&&(t[0]!=='queue'||t[2]));tabs.length=0;tabs.push(['dash',L('لوحة الإدارة','Leadership overview')],...t2);if(!S.exTab){S.exTab=1;S.tab='dash'}}
+ if(isExec()){const keep=['queue','all','pay','stock','att','team','stats'],t2=tabs.filter(t=>keep.includes(t[0])&&(t[0]!=='queue'||t[2]));tabs.length=0;tabs.push(['dash',L('لوحة الإدارة','Leadership overview')],...t2);if(!S.exTab){S.exTab=1;S.tab='dash'}}
  if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
  const noRoute=!R.hr||!R.fin||!R.ceo,nEmps=Object.keys(S.emps).length;
  let setup='';
@@ -3140,6 +3216,7 @@ const NAVI={leaves:P('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="
  att:P('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
  hr:P('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
  pay:P('<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/>'),
+ stock:P('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>'),
  purch:P('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a1.5 1.5 0 0 0 1.5 1.1h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/>'),
  emps:P('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10.5" r="2.5"/><path d="M5.5 16.5c.6-2 2-3 3.5-3s2.9 1 3.5 3M14.5 9h4M14.5 13h4"/>'),
  settings:P('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
@@ -3147,9 +3224,9 @@ const NAVI={leaves:P('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="
  chev:P('<path d="M9 6l6 6-6 6"/>'),
  more:P('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'),
  menu:P('<path d="M4 6h16M4 12h16M4 18h16"/>'),out:P('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')};
-const TABSUB={dash:['نظرة شاملة على الشركة اليوم','A company-wide view of today'],mine:['طلباتك وحالتها','Your requests and their status'],queue:['طلبات تنتظر قرارك','Requests waiting for your decision'],all:['كل الطلبات في الشركة','All requests across the company'],stats:['أرقام ومؤشرات الطلبات','Request figures and indicators'],verify:['تحقق من صحة مستند صادر من النظام','Check a document issued by the system'],mytk:['المهام المسندة لك','Tasks assigned to you'],wr:['تقريرك الأسبوعي','Your weekly report'],myfile:['بياناتك ومستنداتك','Your details and documents'],team:['متابعة أداء الفريق','Team follow-up'],att:['الحضور والانصراف من أجهزة البصمة','Attendance from the fingerprint devices'],tk:['إسناد المهام ومتابعتها','Assign and track tasks'],hr:['ملفات الموظفين والمستندات','Employee files and documents'],pay:['فواتير المشتريات وطلبات سدادها','Purchase invoices and payment requests'],purch:['المورّدون وأوامر الشراء','Suppliers and purchase orders'],emps:['إدارة الموظفين والصلاحيات','Employees and permissions'],settings:['إعدادات النظام ومسار الاعتماد','System settings and approval routing'],audit:['سجل العمليات والمتصلون','Activity log and who is online']};
-const NAVG=[['',['dash']],['الطلبات|Requests',['mine','queue','all','leaves']],['العمل اليومي|My work',['mytk','wr','myfile']],['المالية|Finance',['pay','purch']],['الموظفين|People',['team','att','tk','hr','emps']],['الإدارة|Administration',['stats','verify','settings','audit']]];
-const NAVS={dash:['اللوحة','Overview'],mine:['طلباتي','Requests'],queue:['اعتمادي','Approvals'],all:['الطلبات','All'],leaves:['الإجازات','Leaves'],stats:['الأرقام','Figures'],verify:['تحقق','Verify'],mytk:['مهامي','Tasks'],wr:['تقريري','Report'],myfile:['ملفي','My file'],team:['الفريق','Team'],att:['الحضور','Attendance'],tk:['المهام','Tasks'],hr:['الملفات','Files'],pay:['السداد','Payments'],purch:['المشتريات','Purchasing'],emps:['الموظفون','People'],settings:['الإعدادات','Settings'],audit:['المراقبة','Activity']};
+const TABSUB={dash:['نظرة شاملة على الشركة اليوم','A company-wide view of today'],mine:['طلباتك وحالتها','Your requests and their status'],queue:['طلبات تنتظر قرارك','Requests waiting for your decision'],all:['كل الطلبات في الشركة','All requests across the company'],stats:['أرقام ومؤشرات الطلبات','Request figures and indicators'],verify:['تحقق من صحة مستند صادر من النظام','Check a document issued by the system'],mytk:['المهام المسندة لك','Tasks assigned to you'],wr:['تقريرك الأسبوعي','Your weekly report'],myfile:['بياناتك ومستنداتك','Your details and documents'],team:['متابعة أداء الفريق','Team follow-up'],att:['الحضور والانصراف من أجهزة البصمة','Attendance from the fingerprint devices'],tk:['إسناد المهام ومتابعتها','Assign and track tasks'],hr:['ملفات الموظفين والمستندات','Employee files and documents'],pay:['فواتير المشتريات وطلبات سدادها','Purchase invoices and payment requests'],purch:['المورّدون وأوامر الشراء','Suppliers and purchase orders'],stock:['الأصناف والكميات والصلاحيات','Items, quantities and expiry'],emps:['إدارة الموظفين والصلاحيات','Employees and permissions'],settings:['إعدادات النظام ومسار الاعتماد','System settings and approval routing'],audit:['سجل العمليات والمتصلون','Activity log and who is online']};
+const NAVG=[['',['dash']],['الطلبات|Requests',['mine','queue','all','leaves']],['العمل اليومي|My work',['mytk','wr','myfile']],['المالية|Finance',['pay','purch']],['المخزون|Inventory',['stock']],['الموظفين|People',['team','att','tk','hr','emps']],['الإدارة|Administration',['stats','verify','settings','audit']]];
+const NAVS={dash:['اللوحة','Overview'],mine:['طلباتي','Requests'],queue:['اعتمادي','Approvals'],all:['الطلبات','All'],leaves:['الإجازات','Leaves'],stats:['الأرقام','Figures'],verify:['تحقق','Verify'],mytk:['مهامي','Tasks'],wr:['تقريري','Report'],myfile:['ملفي','My file'],team:['الفريق','Team'],att:['الحضور','Attendance'],tk:['المهام','Tasks'],hr:['الملفات','Files'],pay:['السداد','Payments'],purch:['المشتريات','Purchasing'],stock:['المخزون','Inventory'],emps:['الموظفون','People'],settings:['الإعدادات','Settings'],audit:['المراقبة','Activity']};
 function navItem(t){return `<button class="s-item" role="tab" aria-selected="${S.tab===t[0]}" data-act="tab" data-tab="${t[0]}"><i aria-hidden="true">${NAVI[t[0]]||NAVI.all}</i><span>${t[1]}</span>${t[2]?`<span class="cnt num" title="${L('بانتظارك','Waiting')}">${t[2]}</span>`:''}</button>`}
 function navGroups(tabs){const used=new Set(),out=[];NAVG.forEach(g=>{const it=g[1].map(k=>tabs.find(t=>t[0]===k)).filter(Boolean);it.forEach(t=>used.add(t[0]));if(!it.length)return;const n=g[0]?g[0].split('|'):null;out.push(`<div class="s-grp">${n&&tabs.length>5?`<h6>${L(n[0],n[1])}</h6>`:''}${it.map(navItem).join('')}</div>`)});
  const rest=tabs.filter(t=>!used.has(t[0]));if(rest.length)out.push(`<div class="s-grp">${rest.map(navItem).join('')}</div>`);return out.join('')}
@@ -3562,10 +3639,12 @@ const PERMS=[
  ['payview','طلبات السداد','Payments','يشوف كل طلبات السداد وينزّلها (بدون اعتماد)','Sees and downloads all payment requests (no approval)'],
  ['watch','متابعة الفريق','Team follow-up','تقارير الفريق ومهامه وحضوره (اطلاع فقط)','Team reports, tasks and attendance (view only)'],
  ['purch','المشتريات','Purchasing','أوامر الشراء والمورّدين','Purchase orders and suppliers'],
+ ['stock','المخزون','Inventory','يشوف المخزون والأصناف والصلاحيات (اطلاع فقط)','Views inventory, items and expiry (view only)'],
+ ['stockup','تحديث المخزون','Update inventory','يرفع ملف المخزون وصور الأصناف','Uploads the stock file and item images'],
  ['admin','مدير نظام','System admin','كل شيء: الإعدادات والموظفين وكل الطلبات','Everything: settings, employees, all requests']];
 const hasPerm=(k,u)=>{u=u||S.user;const e=S.emps[u]||{};return !!(e.perms&&e.perms[k])};
 function permVal(k,u){const e=S.emps[u]||{};
- if(k==='leaves'||k==='lvedit')return !!(e.perms&&e.perms[k]);
+ if(k==='leaves'||k==='lvedit'||k==='stock'||k==='stockup')return !!(e.perms&&e.perms[k]);
  if(k==='payview')return (pcfg().archive||[]).includes(u);
  if(k==='watch')return Array.isArray(R.watch)&&R.watch.includes(u);
  if(k==='purch')return e.purch===true;
@@ -3588,7 +3667,7 @@ function permBox(){const P=S.perm=S.perm||{q:'',busy:''},q=P.q.trim().toLowerCas
  </tbody></table></div></div></div></section>`}
 async function permSet(k,u,v){const P=S.perm,e=S.emps[u]||{};P.busy=u+k;renderApp();
  try{
-  if(k==='leaves'||k==='lvedit')await BE.saveEmployee(u,{perms:Object.assign({},e.perms||{},{[k]:v})});
+  if(k==='leaves'||k==='lvedit'||k==='stock'||k==='stockup')await BE.saveEmployee(u,{perms:Object.assign({},e.perms||{},{[k]:v})});
   else if(k==='purch')await BE.saveEmployee(u,{purch:v});
   else if(k==='admin'){if(!(realOwner()&&!S.as))throw {code:'permission-denied'};await BE.saveEmployee(u,{admin:v})}
   else if(k==='payview'){const c=Object.assign({},PAY.cfg||{}),a=new Set(c.archive||[]);v?a.add(u):a.delete(u);c.archive=[...a];if(!c.approver||!c.payer)throw {message:L('حدّد معتمد السداد ومنفّذ التحويل أولاً من «إعدادات السداد».','Set the payment approver and transfer officer first.')};await BE.payCfgSave(c)}
@@ -3672,6 +3751,235 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
 document.addEventListener('submit',ev=>{const f=ev.target;if(!f||!/^(lvadjf|lvedf|lvcanf)$/.test(f.id))return;ev.preventDefault();ev.stopPropagation();if(f.id==='lvadjf')lvAdjSave(f);else lvEditSave(f,f.id==='lvcanf')},true);
 document.addEventListener('input',ev=>{if(ev.target&&/^lva-(add|used)$/.test(ev.target.id))lvAdjPrev()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const o=document.getElementById('lvov');if(o&&o.innerHTML){ev.stopPropagation();lvOv('')}}},true);
+
+/* ===== المخزون: يُقرأ من ملف الإكسل (يرفعه المسؤول) + صور الأصناف ===== */
+const ST={data:null,meta:null,loading:false,err:'',un:null,thumbs:{},tReq:{},full:{},imgs:{},imgsAt:0,logs:null,
+ f:{q:'',st:'',mf:'',loc:'',sh:'',sort:'name',view:'grid',n:48}};
+const stSees=()=>isAdmin()||hasPerm('stock')||hasPerm('stockup');
+const stUp=()=>isAdmin()||hasPerm('stockup');
+const stNorm=s=>String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+const stKeyOf=r=>stNorm(r.ref)||('N'+stNorm(r.name)).slice(0,60);
+const STDAY=864e5;
+/* dates in the sheet: 31-07-2030, 07-11-2026, 03-2027, 2027-03, Excel serials */
+function stDate(v){if(v==null||v==='')return '';if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*STDAY));return d.toISOString().slice(0,10)}
+ const s=String(v).trim();let m;
+ if(m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/))return m[3]+'-'+p2(+m[2])+'-'+p2(+m[1]);
+ if(m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))return m[1]+'-'+p2(+m[2])+'-'+p2(+m[3]);
+ if(m=s.match(/^(\d{1,2})[-/.](\d{4})$/)){const d=new Date(+m[2],+m[1],0);return m[2]+'-'+p2(+m[1])+'-'+p2(d.getDate())}
+ if(m=s.match(/^(\d{4})[-/.](\d{1,2})$/)){const d=new Date(+m[1],+m[2],0);return m[1]+'-'+p2(+m[2])+'-'+p2(d.getDate())}
+ return ''}
+const stNum=v=>{if(typeof v==='number')return v;const n=parseFloat(String(v==null?'':v).replace(/[,\s]/g,''));return isFinite(n)?n:0};
+function stExpSt(iso){if(!iso)return '';const t=new Date(iso+'T23:59:59').getTime(),d=(t-now())/STDAY;return d<0?'exp':d<=90?'s3':d<=180?'s6':'ok'}
+const STEXP={exp:['منتهي','Expired','bad'],s3:['ينتهي خلال 3 أشهر','Expires within 3 months','bad'],s6:['ينتهي خلال 6 أشهر','Expires within 6 months','warn'],ok:['صالح','Valid','ok']};
+
+/* ---------- parse the workbook (SheetJS) ---------- */
+const STCOLS=[['loc',/^locat/i],['mf',/^(mnfr|manufacturer|mfr|brand)\.?$/i],['nup',/nupco\s*cod/i],['moh',/^moh/i],['ref',/item\s*no|ref\s*no|catalog/i],['name',/item\s*name|description/i],['np',/nupco\s*price/i],['uc',/unit\s*cost|cost\s*price/i],['uom',/^uom|^unit$/i],['pk',/^pack/i],['batch',/batch|lot/i],['mfd',/(mnfr|mfg|manuf)\.?\s*date|prod.*date/i],['exp',/^exp/i],['rem',/remark|note/i],['av',/^available|^balance|^on\s*hand/i]];
+function stParseSheet(ws,sh){const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}),W=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+ let h=-1;for(let i=0;i<Math.min(8,A.length);i++){if(A[i].some(c=>/item\s*name/i.test(String(c)))){h=i;break}}if(h<0)return {rows:[],warn:sh+': '+L('ما لقيت صف العناوين (Item Name)','header row (Item Name) not found')};
+ const H=A[h].map(c=>String(c).replace(/\s+/g,' ').trim()),col={};
+ STCOLS.forEach(([k,re])=>{const i=H.findIndex((x,j)=>re.test(x)&&!Object.values(col).includes(j));if(i>=0)col[k]=i});
+ const firstDoc=H.findIndex(x=>/doc\s*ref/i.test(x));
+ {const i=H.findIndex((x,j)=>/reserv/i.test(x)&&(firstDoc<0||j<firstDoc));if(i>=0)col.rs=i}
+ const groups=[];H.forEach((x,j)=>{if(/doc\s*ref/i.test(x)){let q=-1,r=-1;for(let k=j+1;k<Math.min(j+4,H.length);k++){if(q<0&&/qty|quantity/i.test(H[k])&&!/reserv/i.test(H[k]))q=k;else if(r<0&&/reserv/i.test(H[k]))r=k;if(/doc\s*ref/i.test(H[k]))break}groups.push([j,q,r])}});
+ const rows=[];
+ for(let i=h+1;i<A.length;i++){const a=A[i],w=W[i]||[],g=k=>col[k]!=null?a[col[k]]:'',gw=k=>col[k]!=null?String(w[col[k]]||'').trim():'';
+  const name=String(g('name')||'').trim(),ref=String(g('ref')||'').trim();if(!name&&!ref)continue;
+  const out=[];groups.forEach(([d,q,r])=>{const doc=String(a[d]||'').replace(/\s+/g,' ').trim(),qty=q>=0?stNum(a[q]):0,res=r>=0?stNum(a[r]):0;if(doc||qty||res)out.push([doc.slice(0,80),qty,res])});
+  const av=g('av'),r={sh,row:i+1,loc:gw('loc'),mf:gw('mf'),nup:gw('nup'),moh:gw('moh'),ref,name:name.slice(0,200),np:stNum(g('np')),uc:stNum(g('uc')),uom:gw('uom'),pk:gw('pk'),batch:gw('batch'),mfd:stDate(g('mfd'))||stDate(gw('mfd')),exp:stDate(g('exp'))||stDate(gw('exp')),expT:gw('exp'),rem:gw('rem').slice(0,200),av:stNum(av),avT:String(av===''||av==null?'':av),rs:stNum(g('rs')),out};
+  rows.push(r)}
+ return {rows,cols:Object.keys(col),groups:groups.length}}
+async function stParseFile(file){await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});
+ const names=wb.SheetNames,pick=names.filter(n=>/stock|sample|مخزون|عين/i.test(n));const use=pick.length?pick:[names[0]];
+ let rows=[],warn=[],info=[];use.forEach(n=>{const r=stParseSheet(wb.Sheets[n],n);if(r.warn)warn.push(r.warn);else info.push(n+': '+r.rows.length);rows=rows.concat(r.rows)});
+ return {rows,warn,info,sheets:use}}
+
+/* ---------- products (grouped by catalog / item number) ---------- */
+function stBuild(rows){const P={},today=now();
+ rows.forEach(r=>{const k=stKeyOf(r);let p=P[k];if(!p)p=P[k]={k,ref:r.ref,name:r.name,mf:r.mf,nup:r.nup,moh:r.moh,uom:r.uom,pk:r.pk,np:r.np,uc:r.uc,rows:[],av:0,rs:0,val:0,out:0,locs:new Set(),sh:new Set(),exp:''};
+  p.rows.push(r);p.av+=Math.max(0,r.av);p.rs+=r.rs;p.val+=Math.max(0,r.av)*(r.uc||0);r.out.forEach(o=>p.out+=o[1]);if(r.loc)r.loc.split(/[,،\s]+/).filter(Boolean).forEach(x=>p.locs.add(x));p.sh.add(r.sh);
+  ['mf','nup','moh','uom','pk'].forEach(f=>{if(!p[f]&&r[f])p[f]=r[f]});if(!p.np&&r.np)p.np=r.np;if(!p.uc&&r.uc)p.uc=r.uc;
+  if(r.exp&&r.av>0&&(!p.exp||r.exp<p.exp))p.exp=r.exp});
+ const list=Object.values(P);list.forEach(p=>{p.es=stExpSt(p.exp);p.locs=[...p.locs];p.sh=[...p.sh];p.hay=[p.name,p.ref,p.nup,p.moh,p.mf,p.locs.join(' '),p.rows.map(r=>r.batch+' '+r.rem).join(' ')].join(' ').toLowerCase()});
+ return list}
+function stStats(list){const s={n:list.length,val:0,av0:0,exp:0,s3:0,s6:0,rs:0,img:0};list.forEach(p=>{s.val+=p.val;if(p.av<=0)s.av0++;if(p.es==='exp')s.exp++;if(p.es==='s3')s.s3++;if(p.es==='s6')s.s6++;if(p.rs>0)s.rs++;if(ST.imgs[p.k])s.img++});return s}
+
+/* ---------- backend ---------- */
+let STBE=null;
+function stBE(){if(STBE)return STBE;
+ if(BE.mock){const K='uti-mock-stock',ld=()=>{try{return JSON.parse(store.get(K)||'null')||{}}catch(e){return {}}},M=Object.assign({meta:null,parts:{},logs:[],img:{},imgf:{}},ld()),sv=()=>{try{localStorage.setItem(K,JSON.stringify(M))}catch(e){console.warn('mock stock too big for localStorage')}},cb=[];
+  STBE={watchMeta(f){cb.push(f);setTimeout(()=>f(M.meta));return ()=>{}},async getParts(n){return Array.from({length:n},(_,i)=>M.parts['p'+i]||'')},
+   async save(meta,parts,log){if(!stUp())throw {code:'permission-denied'};M.parts={};parts.forEach((p,i)=>M.parts['p'+i]=p);M.meta=meta;M.logs.unshift(Object.assign({id:'l'+now()},log));sv();cb.forEach(f=>f(M.meta))},
+   async logs(){return M.logs.slice(0,30)},async imgIndex(){const o={};Object.keys(M.img).forEach(k=>o[k]=1);return o},
+   async thumb(k){return M.img[k]||''},async full(k){return M.imgf[k]||M.img[k]||''},
+   async putImg(k,t,f,src){if(!stUp())throw {code:'permission-denied'};M.img[k]=t;M.imgf[k]=f;sv()},async delImg(k){delete M.img[k];delete M.imgf[k];sv()}};
+  return STBE}
+ const db=firebase.firestore(),C=db.collection('stock');
+ STBE={watchMeta(f,err){return C.doc('meta').onSnapshot(d=>f(d.exists?d.data():null),err)},
+  async getParts(n){const out=[];for(let i=0;i<n;i++){const d=await C.doc('p'+i).get();out.push(d.exists?d.data().d:'')}return out},
+  async save(meta,parts,log){const b=db.batch();parts.forEach((p,i)=>b.set(C.doc('p'+i),{d:p}));for(let i=parts.length;i<(ST.meta&&ST.meta.parts||0);i++)b.delete(C.doc('p'+i));b.set(C.doc('meta'),meta);await b.commit();await db.collection('stocklog').add(log)},
+  async logs(){const q=await db.collection('stocklog').orderBy('at','desc').limit(30).get();const a=[];q.forEach(d=>a.push(Object.assign({id:d.id},d.data())));return a},
+  async imgIndex(){const d=await C.doc('imgs').get();return d.exists?(d.data().k||{}):{}},
+  async thumb(k){const d=await db.collection('stockimg').doc(k).get();return d.exists?d.data().t:''},
+  async full(k){const d=await db.collection('stockimgf').doc(k).get();return d.exists?d.data().f:''},
+  async putImg(k,t,f,src){const by=S.realUser||S.user,at=now();await db.collection('stockimg').doc(k).set({t,src:String(src||'').slice(0,160),at,by});await db.collection('stockimgf').doc(k).set({f,at,by});await C.doc('imgs').set({k:{[k]:at}},{merge:true})},
+  async delImg(k){await db.collection('stockimg').doc(k).delete();await db.collection('stockimgf').doc(k).delete();await C.doc('imgs').update({['k.'+k]:firebase.firestore.FieldValue.delete()})}};
+ return STBE}
+
+function stWatch(){if(ST.un||!stSees())return;ST.loading=true;
+ ST.un=stBE().watchMeta(async m=>{ST.meta=m;if(!m){ST.data=[];ST.loading=false;renderApp();return}
+  try{const parts=await stBE().getParts(m.parts||0);const rows=JSON.parse(parts.join(''));ST.rows=rows;ST.data=stBuild(rows);ST.err=''}catch(e){console.error(e);ST.err=L('تعذّر قراءة بيانات المخزون.','Could not read the inventory data.')}
+  try{ST.imgs=await stBE().imgIndex()}catch(e){}
+  ST.loading=false;if(S.tab==='stock')renderApp()},e=>{console.error(e);ST.loading=false;ST.err=L('ما عندك صلاحية على المخزون، أو تعذّر الاتصال.','No access to inventory, or connection failed.');renderApp()})}
+
+/* thumbnails: loaded after render for the visible cards */
+function stLoadThumbs(){document.querySelectorAll('[data-stimg]').forEach(el=>{const k=el.dataset.stimg;if(ST.thumbs[k]){el.style.backgroundImage=`url(${ST.thumbs[k]})`;el.classList.add('has');return}
+ if(!ST.imgs[k]||ST.tReq[k])return;ST.tReq[k]=1;stBE().thumb(k).then(t=>{if(!t)return;ST.thumbs[k]=t;document.querySelectorAll(`[data-stimg="${k}"]`).forEach(x=>{x.style.backgroundImage=`url(${t})`;x.classList.add('has')})}).catch(()=>{})})}
+
+/* ---------- panel ---------- */
+const stIco=P('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>');
+function stFiltered(){const F=ST.f,q=F.q.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean);
+ let a=(ST.data||[]).filter(p=>(!words.length||words.every(w=>p.hay.includes(w)))&&(!F.mf||p.mf===F.mf)&&(!F.loc||p.locs.includes(F.loc))&&(!F.sh||p.sh.includes(F.sh))&&
+  (!F.st||(F.st==='in'&&p.av>0)||(F.st==='out'&&p.av<=0)||(F.st==='exp'&&p.es==='exp')||(F.st==='s3'&&(p.es==='s3'))||(F.st==='s6'&&(p.es==='s6'))||(F.st==='rs'&&p.rs>0)||(F.st==='img'&&ST.imgs[p.k])||(F.st==='noimg'&&!ST.imgs[p.k])));
+ const by={name:(x,y)=>x.name.localeCompare(y.name),avd:(x,y)=>y.av-x.av,ava:(x,y)=>x.av-y.av,exp:(x,y)=>(x.exp||'9999').localeCompare(y.exp||'9999'),val:(x,y)=>y.val-x.val,out:(x,y)=>y.out-x.out};
+ return a.sort(by[F.sort]||by.name)}
+function stBadge(p){const e=p.es&&p.es!=='ok'?STEXP[p.es]:null;return `${p.av<=0?`<span class="st-b bad">${L('نفد','Out of stock')}</span>`:''}${e?`<span class="st-b ${e[2]}">${L(e[0],e[1])}</span>`:''}${p.rs>0?`<span class="st-b">${L('محجوز','Reserved')} <bdi class="num">${fN(p.rs)}</bdi></span>`:''}`}
+function stCard(p){return `<button type="button" class="st-card" data-act="st-open" data-k="${esc(p.k)}"><span class="st-img" data-stimg="${esc(p.k)}">${stIco}</span>
+ <span class="st-cb"><b class="st-nm" dir="ltr">${esc(p.name)}</b><span class="st-ref" dir="ltr">${esc(p.ref||'—')}${p.mf?` · ${esc(p.mf)}`:''}</span>
+ <span class="st-row"><span class="st-av${p.av<=0?' zero':''}"><b class="num">${fN(p.av)}</b> <small>${esc(p.uom||'')}</small></span>${p.exp?`<span class="st-exp ${p.es}" title="${L('أقرب انتهاء','Nearest expiry')}">${esc(stFmtD(p.exp))}</span>`:''}</span>
+ <span class="st-bs">${stBadge(p)}</span></span></button>`}
+const stFmtD=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'—';
+function stRowT(p){return `<tr data-act="st-open" data-k="${esc(p.k)}"><td><span class="st-img sm" data-stimg="${esc(p.k)}">${stIco}</span></td><td dir="ltr"><b>${esc(p.name)}</b><small>${esc(p.ref||'')}</small></td><td dir="ltr">${esc(p.mf||'—')}</td><td class="num">${fN(p.av)} <small>${esc(p.uom||'')}</small></td><td class="num">${p.rs?fN(p.rs):'—'}</td><td><span class="st-exp ${p.es}">${esc(stFmtD(p.exp))}</span></td><td dir="ltr">${esc(p.locs.join(', ')||'—')}</td><td class="num">${p.val?fMoney(p.val):'—'}</td></tr>`}
+function stockPanel(){stWatch();
+ const tools=stUp()?`<div class="st-tools"><button class="btn pri" type="button" data-act="st-up">${L('تحديث المخزون من الإكسل','Update from Excel')}</button><button class="btn" type="button" data-act="st-imgs">${L('إضافة صور','Add images')}</button><button class="btn" type="button" data-act="st-log">${L('سجل التحديثات','Update history')}</button></div>`:`<div class="st-tools"><button class="btn" type="button" data-act="st-log">${L('سجل التحديثات','Update history')}</button></div>`;
+ const m=ST.meta,upd=m?`<p class="st-upd">${L('آخر تحديث','Last update')}: <b>${fS(m.at)} ${fT(m.at)}</b> · ${esc(nm(emp(m.by)))}${m.file?` · <bdi dir="ltr">${esc(m.file)}</bdi>`:''}</p>`:'';
+ if(ST.err)return `<div class="st">${tools}<p class="err">${esc(ST.err)}</p></div>`;
+ if(!ST.data)return `<div class="st">${tools}<p class="note ld">${L('جارٍ تحميل المخزون…','Loading inventory…')}</p></div>`;
+ if(!ST.data.length)return `<div class="st">${tools}<div class="empty"><p><b>${L('ما فيه بيانات مخزون بعد','No inventory data yet')}</b></p><p class="note">${stUp()?L('اضغط «تحديث المخزون من الإكسل» وارفع ملف المخزون. النظام يقرأ الأصناف والكميات والصلاحيات وحركات الصرف.','Press “Update from Excel” and upload the stock file.'):L('ينتظر أول رفع لملف المخزون.','Waiting for the first stock file upload.')}</p></div></div>`;
+ const F=ST.f,st=stStats(ST.data),list=stFiltered(),shown=list.slice(0,F.n);
+ const mfs=[...new Set(ST.data.map(p=>p.mf).filter(Boolean))].sort(),locs=[...new Set(ST.data.flatMap(p=>p.locs))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true})),shs=[...new Set(ST.data.flatMap(p=>p.sh))];
+ const kp=(k,v,l,cls)=>`<button type="button" class="st-k${F.st===k?' on':''}${cls?' '+cls:''}" data-act="st-st" data-st="${k}"><b class="num">${v}</b><span>${l}</span></button>`;
+ return `<div class="st">${tools}${upd}
+ <div class="st-kpis">${kp('',fN(st.n),L('صنف','Items'))}${kp('in',fN(st.n-st.av0),L('متوفر','In stock'))}${kp('out',fN(st.av0),L('نفد','Out of stock'),st.av0?'warn':'')}${kp('exp',fN(st.exp),L('منتهي الصلاحية','Expired'),st.exp?'bad':'')}${kp('s3',fN(st.s3),L('ينتهي خلال 3 أشهر','Expiring ≤ 3 months'),st.s3?'bad':'')}${kp('s6',fN(st.s6),L('خلال 6 أشهر','≤ 6 months'),st.s6?'warn':'')}
+  <div class="st-k val"><b class="num">${fMoney(st.val)}</b><span>${L('قيمة المتوفر (ر.س، بسعر التكلفة)','Stock value (SAR, at cost)')}</span></div></div>
+ <div class="st-search"><span class="st-si">${P('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}</span><input type="search" id="st-q" value="${esc(F.q)}" placeholder="${L('ابحث باسم الصنف، رقم الكتالوج، كود نوبكو، التشغيلة، الشركة…','Search name, catalog no., NUPCO code, batch, manufacturer…')}" aria-label="${L('بحث في المخزون','Search inventory')}" autocomplete="off"></div>
+ <div class="st-fl">
+  <select id="st-mf" aria-label="${L('الشركة المصنعة','Manufacturer')}"><option value="">${L('كل الشركات المصنعة','All manufacturers')}</option>${mfs.map(x=>`<option ${F.mf===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
+  <select id="st-loc" aria-label="${L('الموقع','Location')}"><option value="">${L('كل المواقع','All locations')}</option>${locs.map(x=>`<option ${F.loc===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
+  ${shs.length>1?`<select id="st-sh" aria-label="${L('الورقة','Sheet')}"><option value="">${L('المخزون والعينات','Stock and samples')}</option>${shs.map(x=>`<option value="${esc(x)}" ${F.sh===x?'selected':''}>${/sample/i.test(x)?L('العينات','Samples'):L('المخزون','Stock')}</option>`).join('')}</select>`:''}
+  <select id="st-st" aria-label="${L('الحالة','Status')}">${[['',L('كل الحالات','All statuses')],['in',L('متوفر','In stock')],['out',L('نفد','Out of stock')],['exp',L('منتهي','Expired')],['s3',L('ينتهي خلال 3 أشهر','Expiring ≤ 3 months')],['s6',L('ينتهي خلال 6 أشهر','Expiring ≤ 6 months')],['rs',L('فيه محجوز','Has reserved')],['img',L('له صورة','With image')],['noimg',L('بدون صورة','Without image')]].map(o=>`<option value="${o[0]}" ${F.st===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+  <select id="st-sort" aria-label="${L('الترتيب','Sort')}">${[['name',L('الاسم','Name')],['avd',L('الأكثر كمية','Most stock')],['ava',L('الأقل كمية','Least stock')],['exp',L('الأقرب انتهاءً','Expiring first')],['val',L('الأعلى قيمة','Highest value')],['out',L('الأكثر صرفاً','Most dispatched')]].map(o=>`<option value="${o[0]}" ${F.sort===o[0]?'selected':''}>${L('ترتيب: ','Sort: ')}${o[1]}</option>`).join('')}</select>
+  <div class="st-vw" role="group" aria-label="${L('طريقة العرض','View')}"><button type="button" data-act="st-view" data-v="grid" aria-pressed="${F.view==='grid'}" title="${L('بطاقات','Cards')}">${P('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>')}</button><button type="button" data-act="st-view" data-v="list" aria-pressed="${F.view==='list'}" title="${L('جدول','Table')}">${P('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>')}</button></div>
+ </div>
+ <p class="st-cnt">${L('النتائج','Results')}: <b class="num">${fN(list.length)}</b>${F.q||F.mf||F.loc||F.st||F.sh?` · <button type="button" class="lnk" data-act="st-clear">${L('مسح الفلاتر','Clear filters')}</button>`:''}</p>
+ ${!list.length?`<div class="empty"><p>${L('ما فيه أصناف تطابق البحث.','No items match.')}</p></div>`:F.view==='list'?`<div class="st-tw"><table class="st-t"><thead><tr><th></th><th>${L('الصنف','Item')}</th><th>${L('الشركة','Mfr')}</th><th>${L('المتاح','Available')}</th><th>${L('محجوز','Reserved')}</th><th>${L('أقرب انتهاء','Nearest expiry')}</th><th>${L('الموقع','Location')}</th><th>${L('القيمة','Value')}</th></tr></thead><tbody>${shown.map(stRowT).join('')}</tbody></table></div>`:`<div class="st-grid">${shown.map(stCard).join('')}</div>`}
+ ${list.length>shown.length?`<div class="st-more"><button class="btn" type="button" data-act="st-more">${L('عرض المزيد','Show more')} (<span class="num">${fN(list.length-shown.length)}</span>)</button></div>`:''}
+ </div>`}
+
+/* ---------- overlay ---------- */
+function stOv(h,wide){let o=document.getElementById('stov');if(!o){o=document.createElement('div');o.id='stov';document.body.appendChild(o)}
+ o.innerHTML=h?`<div class="ov${wide?'':' mid'} st-ov" data-st="bg"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`:'';document.body.style.overflow=h?'hidden':'';if(h)stLoadThumbs()}
+const stHead=t=>`<div class="sh-h"><h2>${t}</h2><button class="x" type="button" data-st="x" aria-label="${L('إغلاق','Close')}">${IC.x}</button></div>`;
+function stDetail(k){const p=(ST.data||[]).find(x=>x.k===k);if(!p)return;ST.cur=k;
+ const dest={};p.rows.forEach(r=>r.out.forEach(o=>{const d=stDest(o[0]);dest[d]=(dest[d]||0)+o[1]}));const dl=Object.entries(dest).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+ const outs=p.rows.flatMap(r=>r.out.map(o=>({b:r.batch,doc:o[0],q:o[1],rs:o[2]})));
+ const kv=a=>`<dl class="kv">${a.filter(Boolean).map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`,ltr=v=>v?`<bdi dir="ltr">${esc(v)}</bdi>`:'—';
+ stOv(`${stHead(L('تفاصيل الصنف','Item details'))}<div class="sh-b st-det">
+  <div class="st-hero"><div class="st-pic" id="st-pic" data-stimg="${esc(k)}">${stIco}</div>
+   <div class="st-hi"><h3 dir="ltr">${esc(p.name)}</h3><p class="st-ref" dir="ltr">${esc(p.ref||'')}${p.mf?' · '+esc(p.mf):''}</p><div class="st-bs">${stBadge(p)}</div>
+    <div class="st-big"><div><b class="num">${fN(p.av)}</b><span>${L('المتاح','Available')} ${esc(p.uom||'')}</span></div><div><b class="num">${fN(p.rs)}</b><span>${L('محجوز','Reserved')}</span></div><div><b class="num">${fN(p.out)}</b><span>${L('إجمالي المصروف','Total dispatched')}</span></div><div><b class="num">${p.val?fMoney(p.val):'—'}</b><span>${L('القيمة (ر.س)','Value (SAR)')}</span></div></div>
+    ${stUp()?`<div class="st-imgact"><label class="btn sm">${ST.imgs[k]?L('تغيير الصورة','Change image'):L('إضافة صورة','Add image')}<input type="file" accept="image/*" id="st-one" hidden></label>${ST.imgs[k]?`<button class="btn sm danger" type="button" data-act="st-imgdel" data-k="${esc(k)}">${L('حذف الصورة','Remove image')}</button>`:''}</div>`:''}
+   </div></div>
+  <h4>${L('البيانات','Details')}</h4>${kv([[L('رقم الصنف / الكتالوج','Item / catalog no.'),ltr(p.ref)],[L('كود نوبكو','NUPCO code'),ltr(p.nup)],[L('كود الوزارة','MOH code'),ltr(p.moh)],[L('الشركة المصنعة','Manufacturer'),ltr(p.mf)],[L('الوحدة / التعبئة','Unit / packing'),ltr([p.uom,p.pk].filter(Boolean).join(' · '))],[L('سعر نوبكو','NUPCO price'),p.np?`<span class="num">${fMoney(p.np)}</span>`:'—'],[L('سعر التكلفة للوحدة','Unit cost'),p.uc?`<span class="num">${fMoney(p.uc)}</span>`:'—'],[L('الموقع في المستودع','Warehouse location'),ltr(p.locs.join(', '))],p.sh.some(x=>/sample/i.test(x))?[L('الورقة','Sheet'),L('عينات','Samples')]:null])}
+  <h4>${L('التشغيلات','Batches')} <small class="note">(${p.rows.length})</small></h4>
+  <div class="st-tw"><table class="st-t"><thead><tr><th>${L('التشغيلة','Batch')}</th><th>${L('التصنيع','Mfg')}</th><th>${L('الانتهاء','Expiry')}</th><th>${L('المتاح','Available')}</th><th>${L('محجوز','Reserved')}</th><th>${L('الموقع','Location')}</th><th>${L('ملاحظات','Remarks')}</th></tr></thead><tbody>
+  ${p.rows.slice().sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9')).map(r=>{const es=stExpSt(r.exp);return `<tr><td dir="ltr">${esc(r.batch||'—')}</td><td class="num">${esc(stFmtD(r.mfd))}</td><td><span class="st-exp ${es}">${esc(r.exp?stFmtD(r.exp):(r.expT||'—'))}</span></td><td class="num"><b>${r.avT===''&&!r.av?'—':fN(r.av)}</b></td><td class="num">${r.rs?fN(r.rs):'—'}</td><td dir="ltr">${esc(r.loc||'—')}</td><td dir="ltr">${esc(r.rem||'')}</td></tr>`}).join('')}</tbody></table></div>
+  ${dl.length?`<h4>${L('الصرف حسب الجهة','Dispatched by destination')}</h4><div class="st-dest">${dl.map(([d,q])=>`<div><span dir="ltr">${esc(d)}</span><b class="num">${fN(q)}</b><i style="width:${Math.max(4,Math.round(q/dl[0][1]*100))}%"></i></div>`).join('')}</div>`:''}
+  ${outs.length?`<h4>${L('حركات الصرف','Dispatch records')} <small class="note">(${outs.length})</small></h4><div class="st-tw"><table class="st-t"><thead><tr><th>${L('المستند / الجهة','Document / destination')}</th><th>${L('الكمية','Qty')}</th><th>${L('محجوز','Reserved')}</th><th>${L('التشغيلة','Batch')}</th></tr></thead><tbody>${outs.map(o=>`<tr><td dir="ltr">${esc(o.doc||'—')}</td><td class="num">${o.q?fN(o.q):'—'}</td><td class="num">${o.rs?fN(o.rs):'—'}</td><td dir="ltr">${esc(o.b||'')}</td></tr>`).join('')}</tbody></table></div>`:`<p class="note">${L('ما فيه حركات صرف مسجلة لهذا الصنف.','No dispatch records for this item.')}</p>`}
+ </div>`,true);
+ if(ST.imgs[k]){const el=document.getElementById('st-pic');const put=u=>{const e=document.getElementById('st-pic');if(e&&ST.cur===k){e.style.backgroundImage=`url(${u})`;e.classList.add('has')}};if(ST.full[k])put(ST.full[k]);else stBE().full(k).then(u=>{if(u){ST.full[k]=u;put(u)}}).catch(()=>{})}}
+/* "INV08502 CARE" → "CARE"; "PUBLIC HEALTH" stays */
+function stDest(s){s=String(s||'').trim();if(!s)return L('غير محدد','Unspecified');const t=s.replace(/^(INV|DN|DO|SO|PO)[-\s]?\d+\s*[-–]?\s*/i,'').replace(/^\d{3,}\s*/,'').trim();return (t||s).toUpperCase().slice(0,40)}
+
+/* ---------- upload the Excel file ---------- */
+function stUpOv(st){st=st||{};stOv(`${stHead(L('تحديث المخزون من الإكسل','Update inventory from Excel'))}<div class="sh-b">
+ ${st.busy?`<p class="note ld">${esc(st.busy)}</p>`:st.prev?stPrevHTML(st.prev):`<p>${L('نزّل نسخة من ملف المخزون (من الإكسل أونلاين: ملف ← حفظ باسم ← تنزيل نسخة) وارفعها هنا. النظام يقرأ ورقة المخزون والعينات، ويوريك وش تغيّر قبل ما تعتمد.','Download a copy of the stock workbook and upload it here. You will see what changed before saving.')}</p>
+ <label class="st-drop" id="st-drop"><input type="file" id="st-file" accept=".xlsx,.xlsm,.xls" hidden><b>${L('اختر ملف الإكسل','Choose the Excel file')}</b><span>${L('أو اسحبه وأفلته هنا','or drag and drop it here')}</span></label>`}
+ ${st.err?`<p class="err">${esc(st.err)}</p>`:''}
+ </div>${st.prev&&!st.busy?`<div class="sh-f"><button class="btn" type="button" data-st="x">${L('إلغاء','Cancel')}</button><button class="btn pri" type="button" data-act="st-save">${L('اعتمد التحديث','Save this update')}</button></div>`:''}`)}
+function stDiff(oldRows,newRows){const key=r=>r.sh+'|'+stKeyOf(r)+'|'+stNorm(r.batch)+'|'+stNorm(r.exp);const O={},N={};(oldRows||[]).forEach(r=>{const k=key(r);O[k]=(O[k]||0)+r.av});newRows.forEach(r=>{const k=key(r);N[k]=(N[k]||0)+r.av});
+ const nameOf={};(oldRows||[]).concat(newRows).forEach(r=>nameOf[key(r)]=[r.name,r.ref,r.batch]);const ch=[];let add=0,rm=0,up=0,down=0;
+ Object.keys(N).forEach(k=>{if(!(k in O)){add++;ch.push({t:'add',k,n:nameOf[k],to:N[k]})}else if(O[k]!==N[k]){N[k]>O[k]?up++:down++;ch.push({t:N[k]>O[k]?'up':'down',k,n:nameOf[k],from:O[k],to:N[k]})}});
+ Object.keys(O).forEach(k=>{if(!(k in N)){rm++;ch.push({t:'rm',k,n:nameOf[k],from:O[k]})}});
+ return {add,rm,up,down,ch,first:!oldRows}}
+function stPrevHTML(v){const d=v.diff,sum=`<div class="st-sum"><div><b class="num">${fN(v.rows.length)}</b><span>${L('سطر','rows')}</span></div><div><b class="num">${fN(v.products)}</b><span>${L('صنف','items')}</span></div>${d.first?'':`<div class="up"><b class="num">${fN(d.up)}</b><span>${L('زادت كميته','increased')}</span></div><div class="down"><b class="num">${fN(d.down)}</b><span>${L('نقصت كميته','decreased')}</span></div><div><b class="num">${fN(d.add)}</b><span>${L('سطر جديد','new rows')}</span></div><div><b class="num">${fN(d.rm)}</b><span>${L('سطر انحذف','removed rows')}</span></div>`}</div>`;
+ return `<p><b dir="ltr">${esc(v.file)}</b> · ${esc(v.info.join(' · '))}</p>${v.warn.length?`<p class="err">${esc(v.warn.join(' · '))}</p>`:''}${sum}
+ ${d.first?`<p class="note">${L('هذا أول رفع، فما فيه مقارنة.','First upload, nothing to compare.')}</p>`:d.ch.length?stChList(d.ch.slice(0,60))+(d.ch.length>60?`<p class="note">${L('وغيرها','and')} ${fN(d.ch.length-60)} ${L('تغيير…','more…')}</p>`:''):`<p class="note">${L('ما فيه أي تغيير في الكميات عن آخر تحديث.','No quantity changes since the last update.')}</p>`}`}
+function stChList(ch){const T={add:L('جديد','New'),rm:L('انحذف','Removed'),up:L('زاد','Up'),down:L('نقص','Down')};return `<div class="st-tw"><table class="st-t st-ch"><thead><tr><th>${L('التغيير','Change')}</th><th>${L('الصنف','Item')}</th><th>${L('التشغيلة','Batch')}</th><th>${L('قبل','Before')}</th><th>${L('بعد','After')}</th></tr></thead><tbody>${ch.map(c=>`<tr class="c-${c.t}"><td><span class="st-b ${c.t==='down'||c.t==='rm'?'bad':c.t==='up'?'ok':''}">${T[c.t]}</span></td><td dir="ltr"><b>${esc((c.n||[])[0]||'')}</b><small>${esc((c.n||[])[1]||'')}</small></td><td dir="ltr">${esc((c.n||[])[2]||'')}</td><td class="num">${c.from==null?'—':fN(c.from)}</td><td class="num">${c.to==null?'—':fN(c.to)}</td></tr>`).join('')}</tbody></table></div>`}
+async function stPickFile(file){if(!file)return;if(!/\.xls[xm]?$/i.test(file.name)){stUpOv({err:L('الملف لازم يكون إكسل (.xlsx).','The file must be an Excel workbook (.xlsx).')});return}
+ stUpOv({busy:L('جارٍ قراءة الملف…','Reading the file…')});
+ try{const r=await stParseFile(file);if(!r.rows.length){stUpOv({err:(r.warn.join(' · ')||L('ما لقيت أصناف في الملف.','No items found in the file.'))});return}
+  const prods=stBuild(r.rows).length;ST.pend={file:file.name.slice(0,120),rows:r.rows,info:r.info,warn:r.warn,products:prods,diff:stDiff(ST.rows,r.rows)};stUpOv({prev:ST.pend})}
+ catch(e){console.error(e);stUpOv({err:L('تعذّر قراءة الملف. تأكد إنه ملف إكسل سليم.','Could not read the file. Make sure it is a valid Excel workbook.')})}}
+async function stSave(){const v=ST.pend;if(!v)return;stUpOv({busy:L('جارٍ الحفظ…','Saving…')});
+ try{const js=JSON.stringify(v.rows),CH=700000,parts=[];for(let i=0;i<js.length;i+=CH)parts.push(js.slice(i,i+CH));
+  const at=now(),by=S.realUser||S.user,d=v.diff;
+  const meta={at,by,file:v.file,rows:v.rows.length,items:v.products,parts:parts.length,ver:at};
+  const log={at,by,file:v.file,rows:v.rows.length,items:v.products,first:!!d.first,add:d.add,rm:d.rm,up:d.up,down:d.down,ch:d.ch.slice(0,300).map(c=>({t:c.t,n:(c.n||[]).map(x=>String(x||'').slice(0,90)),from:c.from==null?null:c.from,to:c.to==null?null:c.to}))};
+  await stBE().save(meta,parts,log);ST.pend=null;ST.logs=null;logA('تحديث المخزون',v.file+' · '+v.rows.length+' سطر');stOv('');toast(L('تم تحديث المخزون.','Inventory updated.'))}
+ catch(e){console.error(e);stUpOv({prev:v,err:saveErr(e)})}}
+
+/* ---------- images (zip with _Index.csv, or loose images) ---------- */
+function stImgOv(st){st=st||{};stOv(`${stHead(L('إضافة صور للأصناف','Add item images'))}<div class="sh-b">
+ ${st.busy?`<p class="note ld">${esc(st.busy)}</p>${st.pct!=null?`<div class="st-prog"><i style="width:${st.pct}%"></i></div>`:''}`:st.res?st.res:`<p>${L('ارفع ملف مضغوط (zip) فيه الصور، أو اختر صور مباشرة. النظام يطابق كل صورة مع الصنف حسب رقم الكتالوج الموجود في اسم الصورة (أو في ملف _Index.csv إذا موجود)، ويصغّر حجمها تلقائياً.','Upload a zip of images or pick images. Each image is matched to an item by the catalog number in its name (or _Index.csv), and resized automatically.')}</p>
+ <label class="st-drop"><input type="file" id="st-zip" accept=".zip,image/*" multiple hidden><b>${L('اختر الصور أو الملف المضغوط','Choose images or a zip')}</b><span>${L('أو اسحبها وأفلتها هنا','or drag and drop here')}</span></label>`}
+ ${st.err?`<p class="err">${esc(st.err)}</p>`:''}</div>${st.ready?`<div class="sh-f"><button class="btn" type="button" data-st="x">${L('إلغاء','Cancel')}</button><button class="btn pri" type="button" data-act="st-imgsave">${L('ارفع','Upload')} ${fN(st.ready)} ${L('صورة','images')}</button></div>`:''}`)}
+function stMatch(fname,catalog){const prods=ST.data||[],byKey={};prods.forEach(p=>{byKey[p.k]=p});
+ if(catalog){const k=stNorm(catalog);if(byKey[k])return byKey[k];const hit=prods.find(p=>stNorm(p.ref)&&(stNorm(p.ref)===k||(k.length>=5&&stNorm(p.ref).includes(k))||(stNorm(p.ref).length>=5&&k.includes(stNorm(p.ref)))));if(hit)return hit}
+ const f=stNorm(String(fname).replace(/\.[a-z0-9]+$/i,''));let best=null;prods.forEach(p=>{const r=stNorm(p.ref);if(r.length>=4&&f.includes(r)&&(!best||r.length>stNorm(best.ref).length))best=p});return best}
+async function stImgPick(files){files=[...(files||[])];if(!files.length)return;if(!ST.data||!ST.data.length){stImgOv({err:L('ارفع ملف المخزون أولاً عشان أطابق الصور مع الأصناف.','Upload the stock file first so images can be matched.')});return}
+ stImgOv({busy:L('جارٍ فتح الملفات…','Opening files…')});
+ try{let items=[],idx={};
+  for(const f of files){if(/\.zip$/i.test(f.name)){await loadZip();const z=await JSZip.loadAsync(f);const csv=Object.values(z.files).find(x=>/_?index\.csv$/i.test(x.name));
+    if(csv){const t=await csv.async('string');const lines=t.replace(/^\uFEFF/,'').split(/\r?\n/);const hd=stCsv(lines[0]||'').map(x=>x.toLowerCase());const ci=hd.findIndex(x=>/catalog|ref|item\s*no/.test(x)),fi=hd.findIndex(x=>/image|file/.test(x));if(ci>=0&&fi>=0)lines.slice(1).forEach(l=>{const c=stCsv(l);if(c[fi])idx[c[fi].trim().toLowerCase()]=c[ci]})}
+    Object.values(z.files).forEach(x=>{if(!x.dir&&/\.(jpe?g|png|webp|gif|bmp)$/i.test(x.name))items.push({name:x.name.split('/').pop(),get:()=>x.async('blob')})})}
+   else if(/^image\//.test(f.type))items.push({name:f.name,get:async()=>f})}
+  const ok=[],miss=[];items.forEach(it=>{const p=stMatch(it.name,idx[it.name.toLowerCase()]);if(p)ok.push(Object.assign(it,{p}));else miss.push(it.name)});
+  const seen=new Set(),uniq=ok.filter(it=>!seen.has(it.p.k)&&seen.add(it.p.k));
+  ST.imgPend=uniq;const rep=ok.filter(it=>ST.imgs[it.p.k]).length;
+  stImgOv({ready:uniq.length,res:`<div class="st-sum"><div><b class="num">${fN(items.length)}</b><span>${L('صورة في الملف','images found')}</span></div><div class="up"><b class="num">${fN(uniq.length)}</b><span>${L('طابقت صنف','matched')}</span></div><div class="down"><b class="num">${fN(miss.length)}</b><span>${L('ما طابقت','unmatched')}</span></div>${rep?`<div><b class="num">${fN(rep)}</b><span>${L('بتستبدل صورة موجودة','replace existing')}</span></div>`:''}</div>
+   ${uniq.length?`<div class="st-mgrid">${uniq.slice(0,30).map(it=>`<div><b dir="ltr">${esc(it.p.ref)}</b><small dir="ltr">${esc(it.p.name)}</small></div>`).join('')}</div>${uniq.length>30?`<p class="note">${L('وغيرها','and')} ${fN(uniq.length-30)}…</p>`:''}`:''}
+   ${miss.length?`<details class="st-miss"><summary>${L('الصور اللي ما طابقت','Unmatched images')} (${fN(miss.length)})</summary><p class="note">${L('رقم الكتالوج في اسمها ما يطابق أي صنف في ملف المخزون. تقدر تضيفها يدوياً من صفحة الصنف.','Their catalog number does not match any item. You can add them manually from the item page.')}</p><ul dir="ltr">${miss.slice(0,200).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`})}
+ catch(e){console.error(e);stImgOv({err:L('تعذّر فتح الملف.','Could not open the file.')})}}
+function stCsv(l){const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'&&l[i+1]==='"'){c+='"';i++}else if(ch==='"')q=false;else c+=ch}else if(ch==='"')q=true;else if(ch===','){o.push(c);c=''}else c+=ch}o.push(c);return o}
+async function stResize(blob,max,qual){const bm=await createImageBitmap(blob);const s=Math.min(1,max/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*s)),h=Math.max(1,Math.round(bm.height*s));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bm,0,0,w,h);bm.close&&bm.close();
+ let u=c.toDataURL('image/webp',qual);if(!/^data:image\/webp/.test(u))u=c.toDataURL('image/jpeg',qual);return u}
+async function stImgSave(){const L2=ST.imgPend||[];if(!L2.length)return;let done=0,fail=0;
+ for(const it of L2){stImgOv({busy:L('جارٍ رفع الصور…','Uploading images…')+` ${done+fail+1}/${L2.length}`,pct:Math.round((done+fail)/L2.length*100)});
+  try{const b=await it.get();const t=await stResize(b,260,.78),f=await stResize(b,900,.82);await stBE().putImg(it.p.k,t,f,it.name);ST.imgs[it.p.k]=now();ST.thumbs[it.p.k]=t;delete ST.full[it.p.k];done++}catch(e){console.error(e);fail++}}
+ ST.imgPend=null;logA('صور المخزون',done+' صورة');stOv('');toast(fail?L(`رُفعت ${done} صورة، وتعذّر ${fail}.`,`${done} uploaded, ${fail} failed.`):L(`رُفعت ${done} صورة.`,`${done} images uploaded.`));renderApp()}
+async function stOneImg(file){const k=ST.cur;if(!file||!k)return;try{toast(L('جارٍ رفع الصورة…','Uploading…'));const t=await stResize(file,260,.78),f=await stResize(file,900,.82);await stBE().putImg(k,t,f,file.name);ST.imgs[k]=now();ST.thumbs[k]=t;ST.full[k]=f;logA('صورة صنف',k);stDetail(k);renderApp();toast(L('حُفظت الصورة.','Image saved.'))}catch(e){console.error(e);toast(saveErr(e))}}
+
+/* ---------- update history ---------- */
+async function stLogOv(){stOv(`${stHead(L('سجل تحديثات المخزون','Inventory update history'))}<div class="sh-b"><p class="note ld">${L('جارٍ التحميل…','Loading…')}</p></div>`,true);
+ try{ST.logs=await stBE().logs()}catch(e){stOv(`${stHead(L('سجل تحديثات المخزون','Inventory update history'))}<div class="sh-b"><p class="err">${esc(saveErr(e))}</p></div>`,true);return}
+ const T=ST.logs;stOv(`${stHead(L('سجل تحديثات المخزون','Inventory update history'))}<div class="sh-b">${!T.length?`<p class="note">${L('ما فيه تحديثات بعد.','No updates yet.')}</p>`:T.map(g=>`<details class="st-lg"><summary><b>${fS(g.at)} ${fT(g.at)}</b> · ${esc(nm(emp(g.by)))} · <bdi dir="ltr">${esc(g.file||'')}</bdi><span class="st-lgs">${g.first?L('أول رفع','first upload'):`<span class="st-b ok">+${fN(g.up)}</span> <span class="st-b bad">−${fN(g.down)}</span> <span class="st-b">${L('جديد','new')} ${fN(g.add)}</span> <span class="st-b">${L('محذوف','removed')} ${fN(g.rm)}</span>`}</span></summary>${(g.ch||[]).length?stChList(g.ch):`<p class="note">${L('ما فيه تغييرات بالكميات.','No quantity changes.')}</p>`}</details>`).join('')}</div>`,true)}
+
+/* ---------- wiring ---------- */
+{const __pn=panel;panel=function(){return S.tab==='stock'?stockPanel():__pn()}}
+{const __ra=renderApp;renderApp=function(){__ra.apply(this,arguments);if(S.tab==='stock')setTimeout(stLoadThumbs,0)}}
+Object.assign(ACT,{'st-open':el=>stDetail(el.dataset.k),'st-up':()=>{ST.pend=null;stUpOv()},'st-imgs':()=>{ST.imgPend=null;stImgOv()},'st-log':()=>stLogOv(),'st-save':()=>stSave(),'st-imgsave':()=>stImgSave(),
+ 'st-more':()=>{ST.f.n+=48;renderApp()},'st-view':el=>{ST.f.view=el.dataset.v;store.set('uti.st.view',ST.f.view);renderApp()},'st-st':el=>{ST.f.st=ST.f.st===el.dataset.st?'':el.dataset.st;ST.f.n=48;renderApp()},
+ 'st-clear':()=>{Object.assign(ST.f,{q:'',st:'',mf:'',loc:'',sh:'',n:48});renderApp()},
+ 'st-imgdel':async el=>{const k=el.dataset.k;try{await stBE().delImg(k);delete ST.imgs[k];delete ST.thumbs[k];delete ST.full[k];logA('حذف صورة صنف',k);stDetail(k);renderApp()}catch(e){toast(saveErr(e))}}});
+try{const v=store.get('uti.st.view');if(v==='list'||v==='grid')ST.f.view=v}catch(e){}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-st]');if(!t)return;const a=t.dataset.st;if(a==='x'||(a==='bg'&&ev.target===t)){ev.preventDefault();ev.stopPropagation();ST.cur=null;stOv('')}},true);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const o=document.getElementById('stov');if(o&&o.innerHTML){ev.stopPropagation();ST.cur=null;stOv('')}}},true);
+document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.id)return;
+ if(t.id==='st-file')stPickFile(t.files[0]);else if(t.id==='st-zip')stImgPick(t.files);else if(t.id==='st-one')stOneImg(t.files[0]);
+ else if(['st-mf','st-loc','st-sh','st-st','st-sort'].includes(t.id)){const k={'st-mf':'mf','st-loc':'loc','st-sh':'sh','st-st':'st','st-sort':'sort'}[t.id];ST.f[k]=t.value;ST.f.n=48;renderApp()}});
+{let tm;document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='st-q'){clearTimeout(tm);const v=ev.target.value;tm=setTimeout(()=>{ST.f.q=v;ST.f.n=48;const pos=ev.target.selectionStart;renderApp();const q=document.getElementById('st-q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(e){}}},180)}})}
+['dragover','drop'].forEach(n=>document.addEventListener(n,ev=>{const d=ev.target.closest&&ev.target.closest('.st-drop');if(!d)return;ev.preventDefault();if(n==='drop'){const fs=ev.dataTransfer.files;const inp=d.querySelector('input');if(inp&&inp.id==='st-file')stPickFile(fs[0]);else stImgPick(fs)}}));
 
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){audAct(el);f(el,ev)}});
 document.addEventListener('change',ev=>{const t=ev.target;
