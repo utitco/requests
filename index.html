@@ -3749,7 +3749,6 @@ const PERMS=[
  ['purch','المشتريات','Purchasing','أوامر الشراء والمورّدين','Purchase orders and suppliers'],
  ['stock','المخزون','Inventory','يشوف المخزون والأصناف والصلاحيات (اطلاع فقط)','Views inventory, items and expiry (view only)'],
  ['stockup','تحديث المخزون','Update inventory','يرفع ملف المخزون وصور الأصناف ويعتمد طلبات الحجز','Uploads the stock file and images, approves reservations'],
- ['stocksale','كتالوج المبيعات','Sales catalogue','يستعرض المنتجات للعملاء ويصدر عروض الأسعار وطلبات الحجز','Shows products to clients, issues quotations and reservation requests'],
  ['admin','مدير نظام','System admin','كل شيء: الإعدادات والموظفين وكل الطلبات','Everything: settings, employees, all requests']];
 const hasPerm=(k,u)=>{u=u||S.user;const e=S.emps[u]||{};return !!(e.perms&&e.perms[k])};
 function permVal(k,u){const e=S.emps[u]||{};
@@ -4099,7 +4098,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.id)return;
 
 /* ===== المخزون (2): أسماء الجهات، كتالوج المبيعات، عروض الأسعار، طلبات الحجز، صور من رابط ===== */
 const STC={cfg:null,cfgUn:null,res:null,resUn:null,cart:[],f:{q:'',mf:'',all:false,n:36},q:{cust:'',contact:'',co:'utit',valid:15,note:'',margin:null},pres:-1,destIdx:null};
-const stSale=()=>isAdmin()||hasPerm('stocksale');
+const stSale=()=>false;/* catalogue removed (21 Dec) */
 const stCfg=()=>STC.cfg||{};
 const stMargin=()=>{const m=+stCfg().margin;return isFinite(m)&&m>=0?m:25};
 
