@@ -3490,7 +3490,7 @@ async function mailSend(msgs,self){
  if(CFG.mock){window.__mails=(window.__mails||[]).concat(msgs.map(m=>Object.assign({self:!!self},m)));return {from:self?S.user:'(system)',results:msgs.map(m=>({to:m.to,ok:true}))}}
  const u=firebase.auth().currentUser;if(!u)throw new Error('signed out');
  const t=await u.getIdToken();
- const r=await fetch(MAIL_URL+'/send',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({msgs,self:!!self,name:self?mNm(S.user):undefined,inline:msgs.some(m=>m.html.includes('cid:utit-logo'))?[{cid:'utit-logo',type:'image/png',b64:await mailLogo()}]:undefined})});
+ const r=await fetch(MAIL_URL+'/send',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({msgs,self:!!self,name:self?'نظام الطلبات · UTiTCo':undefined,inline:msgs.some(m=>m.html.includes('cid:utit-logo'))?[{cid:'utit-logo',type:'image/png',b64:await mailLogo()}]:undefined})});
  let j={};try{j=await r.json()}catch(e){}
  if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status,results:j.results});
  return j}
@@ -3546,7 +3546,7 @@ const invSent=()=>{try{return JSON.parse(localStorage.getItem(INV_K)||'{}')}catc
 const invMark=ks=>{try{const m=invSent(),t=Date.now();ks.forEach(k=>m[k]=t);localStorage.setItem(INV_K,JSON.stringify(m))}catch(e){}};
 function invDefault(){return {subj:'{الاسم الأول}، دعوة للانضمام إلى نظام الطلبات الداخلية في UTiTCo',body:`أصبح بإمكانك الآن تقديم طلباتك الإدارية والمالية ومتابعتها إلكترونياً من مكان واحد، بدلاً من النماذج الورقية والمراسلات المتفرقة.`}}
 function invFill(t,k){return String(t).replace(/\{الاسم الأول\}/g,mFirst(k)).replace(/\{الاسم\}/g,mNm(k)).replace(/\{البريد\}/g,k).replace(/\{الرابط\}/g,SITE_URL)}
-function invText(body,k){const me=mNm(S.user);return [`${mNm(k)}،`,'',`دعاك ${me} للانضمام إلى نظام الطلبات الداخلية في ${coFull('ar')}.`,'',invFill(body,k),'','للدخول:',`1) افتح ${SITE_URL}`,`2) اضغط «الدخول بحساب Google» واختر بريدك: ${k}`,'3) اضغط «طلب جديد» لتقديم أول طلب.','',`للمساعدة: واتساب 0549242289 أو بالرد على هذه الرسالة.`,'',me].join('\n')}
+function invText(body,k){const me='نظام الطلبات الداخلية · '+coFull('ar');return [`${mNm(k)}،`,'',`ندعوك للانضمام إلى نظام الطلبات الداخلية في ${coFull('ar')}.`,'',invFill(body,k),'','للدخول:',`1) افتح ${SITE_URL}`,`2) اضغط «الدخول بحساب Google» واختر بريدك: ${k}`,'3) اضغط «طلب جديد» لتقديم أول طلب.','',`للمساعدة: واتساب 0549242289 أو بالرد على هذه الرسالة.`,'',me].join('\n')}
 function invHTML(body,k){const C='#1F5A43',E=s=>esc(s==null?'':s),me=emp(S.user),F="font-family:Tahoma,'Segoe UI',Arial,sans-serif;";
  const meNm=mNm(S.user),meT=[ttl(me,'ar'),dpt(me,'ar')].filter(x=>x&&x!=='—').join(' · ')||'مدير النظام',site=SITE_URL.replace(/^https?:\/\//,'').replace(/\/$/,'');
  const lnk=(t,href)=>`<a href="${href}" style="color:#1C1F1D;text-decoration:none;font-weight:700">${t}</a>`;
@@ -3555,7 +3555,7 @@ function invHTML(body,k){const C='#1F5A43',E=s=>esc(s==null?'':s),me=emp(S.user)
  const steps=[`افتح النظام من الزر أعلاه أو من ${lnk(site,SITE_URL)}`,`اضغط «الدخول بحساب Google» واختر بريدك ${lnk('<span dir="ltr">'+E(k)+'</span>','mailto:'+E(k))}`,'اضغط «طلب جديد» لتقديم أول طلب'];
  return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><style>@media (max-width:600px){.inv-card{padding:30px 22px 28px!important}.inv-h1{font-size:23px!important}}</style><title>${E(invFill(S.inv?S.inv.subj:'',k))}</title></head>
 <body style="margin:0;padding:0;background-color:#F4F5F4" bgcolor="#F4F5F4">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#F4F5F4">دعاك ${E(meNm)} للانضمام إلى نظام الطلبات الداخلية. الدخول بحساب Google بنفس بريدك.&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#F4F5F4">ندعوك للانضمام إلى نظام الطلبات الداخلية. الدخول بحساب Google بنفس بريدك.&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F5F4" style="background-color:#F4F5F4"><tr><td align="center" style="padding:40px 16px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="width:100%;max-width:560px">
 <tr><td align="right" style="padding:0 4px 20px"><img src="cid:utit-logo" width="64" height="62" alt="UTiTCo" style="display:block;border:0;width:64px;height:auto"></td></tr>
@@ -3565,7 +3565,7 @@ function invHTML(body,k){const C='#1F5A43',E=s=>esc(s==null?'':s),me=emp(S.user)
  ${intro}
  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F6F8F7" style="background-color:#F6F8F7;border:1px solid #E3E9E5;border-radius:10px;margin:0 0 28px"><tr><td style="padding:16px 18px" align="right">
   <p style="margin:0;font-size:15px;font-weight:700;color:#141816;${F}">${E(coFull('ar'))}</p>
-  <p style="margin:4px 0 0;font-size:14px;color:#6B726D;${F}">دعاك: ${E(meNm)}، ${E(meT)}</p>
+  <p style="margin:4px 0 0;font-size:14px;color:#6B726D;${F}">نظام الطلبات الداخلية</p>
  </td></tr></table>
  <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="right" style="margin:0 0 14px"><tr><td bgcolor="${C}" style="background-color:${C};border-radius:8px" align="center"><a href="${SITE_URL}" target="_blank" style="display:inline-block;padding:15px 34px;font-size:16px;font-weight:700;color:#FFFFFF;text-decoration:none;${F}">قبول الدعوة والدخول</a></td></tr></table>
  <p style="clear:both;margin:0 0 34px;font-size:13px;line-height:1.8;color:#6B726D;${F}">سجّل الدخول بحساب Google باستخدام بريدك ${lnk('<span dir="ltr">'+E(k)+'</span>','mailto:'+E(k))}</p>
@@ -3577,7 +3577,7 @@ function invHTML(body,k){const C='#1F5A43',E=s=>esc(s==null?'':s),me=emp(S.user)
 </td></tr>
 <tr><td align="right" style="padding:26px 8px 0">
  <p style="margin:0 0 6px;font-size:13px;line-height:1.8;color:#7A817C;${F}">تحتاج مساعدة؟ تواصل عبر واتساب ${lnk('<span dir="ltr" style="color:#4A504C">0549242289</span>','https://wa.me/966549242289')} أو بالرد على هذه الرسالة.</p>
- <p style="margin:0;font-size:12px;line-height:1.8;color:#9AA09C;${F}">أُرسلت هذه الدعوة إلى <span dir="ltr">${E(k)}</span> من ${E(meNm)} عبر نظام الطلبات الداخلية · ${E(coFull('ar'))}</p>
+ <p style="margin:0;font-size:12px;line-height:1.8;color:#9AA09C;${F}">أُرسلت هذه الدعوة إلى <span dir="ltr">${E(k)}</span> من نظام الطلبات الداخلية · ${E(coFull('ar'))}</p>
 </td></tr>
 </table></td></tr></table></body></html>`}
 function invRecips(){return Object.values(S.emps).filter(e=>e.active!==false&&mailOK(e.key)).sort((a,b)=>mNm(a.key).localeCompare(mNm(b.key),'ar'))}
@@ -3595,7 +3595,7 @@ function mailBox(){const I=S.inv=S.inv||Object.assign({sel:null,step:'',done:nul
   <div class="tl-row" style="margin-top:12px">${MAIL.off?`<button class="btn pri" type="button" data-act="mail-on">${L('تفعيل الإرسال','Turn sending on')}</button>`:`<button class="btn" type="button" data-act="mail-off">${L('إيقاف الإرسال مؤقتاً','Pause sending')}</button>`}
   <button class="btn" type="button" data-act="mail-test"${H==='on'||CFG.mock?'':' disabled'}>${L('أرسل إيميل تجريبي لي','Send me a test email')}</button></div></div></div>
  <div class="tl-card"><div class="tl-ic">${P('<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>')}</div><div class="tl-b"><h3>${L('دعوة الموظفين بالإيميل','Invite employees by email')}</h3>
-  <p>${L('اكتب الدعوة مرة وحدة، وتوصل لكل موظف باسمه من بريدك','Write the invitation once; each employee gets it by name from your mailbox')} <bdi class="num">${esc(S.user)}</bdi>.</p>
+  <p>${L('اكتب الدعوة مرة وحدة، وتوصل لكل موظف باسمه من بريد النظام','Write the invitation once; each employee gets it by name from the system mailbox')} <bdi class="num">requests@utit.com.sa</bdi>.</p>
   <div class="tl-form inv">
    <label class="tl-w">${L('العنوان','Subject')}<input type="text" id="inv-subj" value="${esc(I.subj)}" maxlength="150"${busy?' disabled':''}></label>
    <label class="tl-w">${L('الفقرة الافتتاحية','Opening paragraph')}<textarea id="inv-body" rows="5"${busy?' disabled':''}>${esc(I.body)}</textarea></label>
@@ -3606,7 +3606,7 @@ function mailBox(){const I=S.inv=S.inv||Object.assign({sel:null,step:'',done:nul
    <div class="inv-list">${rs.map(e=>`<label><input type="checkbox" data-inv="${esc(e.key)}"${I.sel.has(e.key)?' checked':''}${busy?' disabled':''}><span>${esc(mNm(e.key))}</span><bdi class="num">${esc(e.key)}</bdi>${sent[e.key]?`<small class="inv-ok">${L('أُرسلت','Sent')} ${esc(iso(sent[e.key]))}</small>`:''}${I.done&&I.done[e.key]===false?`<small class="err">${L('فشل','Failed')}</small>`:''}</label>`).join('')||`<p class="note">${L('لا يوجد موظفون بإيميل الشركة.','No employees with a company email.')}</p>`}</div>
    ${I.prev?`<div class="inv-prev"><div class="inv-ph"><span>${L('معاينة لـ','Preview for')} ${esc(mNm(first))}</span><b>${esc(invFill(I.subj,first))}</b></div><div class="inv-pb" dir="rtl">${mailPrev((h=>h.slice(h.indexOf('>',h.indexOf('<body'))+1,h.lastIndexOf('</body>')))(invHTML(I.body,first)))}</div></div>`:''}
    ${I.err?`<p class="err">${esc(I.err)}</p>`:''}${I.msg?`<p class="${busy?'note ld':'tl-ok'}">${esc(I.msg)}</p>`:''}
-   ${I.step==='confirm'?`<div class="inv-cf"><p>${L(`بترسل <b class="num">${n}</b> رسالة من بريدك ${esc(S.user)}، كل وحدة باسم صاحبها. متأكد؟`,`This sends <b class="num">${n}</b> emails from ${esc(S.user)}, one per person. Go ahead?`)}</p><div class="tl-row"><button class="btn" type="button" data-act="inv-cancel">${L('إلغاء','Cancel')}</button><button class="btn pri" type="button" data-act="inv-go">${L('نعم، أرسل','Yes, send')}</button></div></div>`
+   ${I.step==='confirm'?`<div class="inv-cf"><p>${L(`بترسل <b class="num">${n}</b> رسالة من بريد النظام requests@utit.com.sa، كل وحدة باسم صاحبها. متأكد؟`,`This sends <b class="num">${n}</b> emails from requests@utit.com.sa, one per person. Go ahead?`)}</p><div class="tl-row"><button class="btn" type="button" data-act="inv-cancel">${L('إلغاء','Cancel')}</button><button class="btn pri" type="button" data-act="inv-go">${L('نعم، أرسل','Yes, send')}</button></div></div>`
    :`<div class="tl-row"><button class="btn" type="button" data-act="inv-self"${!(H==='on'||CFG.mock)?' disabled':''}>${L('أرسل نسخة تجريبية لي','Send a test to me')}</button><button class="btn" type="button" data-act="inv-prev">${I.prev?L('إخفاء المعاينة','Hide preview'):L('معاينة','Preview')}</button><button class="btn pri" type="button" data-act="inv-ask"${!n||busy||!(H==='on'||CFG.mock)?' disabled':''}>${L('إرسال الدعوات','Send invitations')} · <span class="num">${n}</span></button></div>`}
   </div></div></div>${mLogBox()}</section>`}
 async function invGo(){const I=S.inv,rs=invRecips().map(e=>e.key).filter(k=>I.sel.has(k));I.step='sending';I.err='';I.done={};let ok=0,bad=0;
