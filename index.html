@@ -1134,6 +1134,10 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .pay-bankwarn{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding:12px 14px;border-radius:10px;border:1px solid #F04438;background:#FEF3F2;color:#912018;font-size:14px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pay-bankwarn{background:#3a1512;color:#fecdca;border-color:#b42318}}
 :root[data-theme="dark"] .pay-bankwarn{background:#3a1512;color:#fecdca;border-color:#b42318}
+.tl-with{margin:10px 0 12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card,transparent)}
+.tl-with summary{cursor:pointer;font-weight:600}
+.tl-with .note{margin:6px 0}
+.tl-with .pay-chks{max-height:180px;overflow:auto}
 </style>
 </head>
 <body>
@@ -3244,8 +3248,8 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
 const DEMO_KEYS=['uti.demo','uti.mock.v1','uti-mock-pay','uti.mock.user'];
 const isDemo=()=>!!window.UTI_DEMO;
 function demoRand(seed){let s=seed||7;return ()=>{s=(s*9301+49297)%233280;return s/233280}}
-function demoBuild(){
- const me=S.user,rnd=demoRand(11),pick=a=>a[Math.floor(rnd()*a.length)],DAYMS=864e5,t0=now();
+function demoBuild(base){
+ const me=base&&S.emps[base]?base:S.user,rnd=demoRand(11),pick=a=>a[Math.floor(rnd()*a.length)],DAYMS=864e5,t0=now();
  const deny=/^(idNo|iban|mobile|phone|birth|passport|bankName|acct|nat|staffH|aliases)$/i,emps={};
  Object.values(S.emps).forEach(e=>{if(e.active===false||noAcc(e.key))return;const o={};Object.keys(e).forEach(k=>{if(k!=='key'&&!deny.test(k))o[k]=e[k]});emps[e.key]=o});
  const company=Object.assign({},CO);delete company.stamp;
@@ -3285,12 +3289,35 @@ function demoBuild(){
    const t=d+' '+p2(Math.floor(mins/60))+':'+p2(mins%60)+':00';att.rows['DEMO_'+pin+'_'+t.replace(/\D/g,'')]={sn:'DEMO',d,pin,t};
    if(back>0){const o=hm(ac.end)+Math.round(rnd()*40),t2=d+' '+p2(Math.floor(o/60))+':'+p2(o%60)+':00';att.rows['DEMO_'+pin+'_'+t2.replace(/\D/g,'')]={sn:'DEMO',d,pin,t:t2}}})}
  const M={emps,sal:{},reqs,routing:Object.assign({},R),company,n,hr:{files:{},docs:{},parts:{},reps:{},notes:{}},att,attcfg:S.attCfg||null};
- return {M,P:{cfg:pc,reqs:pay,parts:{},inv:{},sup:{},n:pn},me}}
-function demoStart(){try{const x=demoBuild();if(!BE.mock)logA('فتح العرض التجريبي','');setTimeout(()=>{localStorage.setItem('uti.mock.v1',JSON.stringify(x.M));localStorage.setItem('uti-mock-pay',JSON.stringify(x.P));localStorage.setItem('uti.mock.user',x.me);localStorage.setItem('uti.demo','1');location.reload()},400)}
+ return {M,P:{cfg:pc,reqs:pay,parts:{},inv:{},sup:{},n:pn},me:S.user}}
+/* العرض المشترك: لما يفتح المالك العرض، يفتح عند المختارين في أجهزتهم (config/demo) ويقفل معه */
+const DEMO_DEF=['gm@utit.com.sa','a.aletoum@utit.com.sa'];
+const dmLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+const dmDB=()=>{try{if(typeof firebase==='undefined'||!CFG.firebase)return null;if(!firebase.apps.length)firebase.initializeApp(CFG.firebase);return firebase.firestore()}catch(e){return null}};
+function demoWith(){const ks=[...document.querySelectorAll('input[name=demo-with]:checked')].map(i=>i.value);return ks}
+async function demoShare(on,list){const db=dmDB();if(!db)return;const at=now();
+ await db.collection('config').doc('demo').set(on?{on:true,at,by:S.realUser||S.user,for:list}:{on:false,at,by:S.realUser||S.user,for:[]},{merge:false});return at}
+function demoStart(base,shared){if(base==null&&!BE.mock&&realOwner()&&!S.as){const list=demoWith();dmLS('uti.demo.with',JSON.stringify(list));
+  if(list.length){demoShare(true,list).then(at=>{dmLS('uti.demo.at',String(at));dmLS('uti.demo.by',S.user);demoStart(S.user,true)}).catch(e=>{console.error(e);toast(L('ما قدرت أفتح العرض عند الآخرين، فتحته عندك بس.','Could not open it for the others; opened it for you only.'));dmLS('uti.demo.by',null);demoStart(S.user,true)});return}
+  dmLS('uti.demo.by',null);dmLS('uti.demo.at',null)}
+ try{const x=demoBuild(base);if(!BE.mock)logA(base&&base!==S.user?'دخل العرض التجريبي المشترك':'فتح العرض التجريبي','');setTimeout(()=>{localStorage.setItem('uti.mock.v1',JSON.stringify(x.M));localStorage.setItem('uti-mock-pay',JSON.stringify(x.P));localStorage.setItem('uti.mock.user',x.me);localStorage.setItem('uti.demo','1');location.reload()},400)}
  catch(e){console.error(e);toast(L('تعذّر تجهيز العرض التجريبي.','Could not prepare the demo.'))}}
-function demoEnd(){DEMO_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}
+function demoEnd(){const mine=dmLS('uti.demo.by')&&dmLS('uti.demo.by')===dmLS('uti.mock.user');const go=()=>{DEMO_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});dmLS('uti.demo.by',null);location.reload()};
+ if(!mine)return go();const db=dmDB();if(!db)return go();let done=false;const fin=()=>{if(!done){done=true;go()}};setTimeout(fin,4000);
+ firebase.auth().onAuthStateChanged(u=>{if(!u)return fin();db.collection('config').doc('demo').set({on:false,at:now(),by:u.email,for:[]}).then(fin,fin)})}
+/* الطرف الثاني: يتابع config/demo. خارج العرض: يفتحه إذا أنت من المختارين. داخل العرض: يقفله إذا قفله المالك */
+(function demoSync(){let un=null;const tick=()=>{
+  if(un)return;
+  if(window.UTI_DEMO){if(!dmLS('uti.demo.at'))return;const db=dmDB();if(!db)return;un=1;firebase.auth().onAuthStateChanged(u=>{if(!u)return;
+    db.collection('config').doc('demo').onSnapshot(d=>{const x=d.data()||{};if(!x.on||String(x.at)!==dmLS('uti.demo.at')){toast(L('انتهى العرض التجريبي المشترك.','The shared demo has ended.'));setTimeout(()=>{DEMO_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});dmLS('uti.demo.by',null);location.reload()},1500)}},()=>{})});return}
+  if(BE.mock||!S.user||S.auth!=='in'||!Object.keys(S.emps||{}).length||typeof firebase==='undefined'||!firebase.apps.length)return;
+  un=firebase.firestore().collection('config').doc('demo').onSnapshot(d=>{const x=d.data()||{};
+   if(!x.on||!(x.for||[]).includes(S.user)||x.by===S.user||S.as)return;if(now()-x.at>6*36e5)return;if(+(dmLS('uti.demo.at')||0)>=x.at)return;
+   dmLS('uti.demo.at',String(x.at));toast(L('بدأ '+nm(emp(x.by))+' العرض التجريبي، جارٍ فتحه عندك…',nm(emp(x.by))+' started the demo; opening it for you…'));
+   const go=()=>{if(PAY.cfg||Date.now()-t0>8000)demoStart(x.by,true);else setTimeout(go,500)},t0=Date.now();setTimeout(go,800)},()=>{})};
+ setInterval(tick,3000);setTimeout(tick,1500)})();
 function demoBadge(){if(!isDemo()||document.getElementById('demo-badge'))return;const b=document.createElement('div');b.id='demo-badge';b.setAttribute('role','status');
- b.innerHTML=`<span class="db-dot"></span><div><b>${L('عرض تجريبي','Demo')}</b><small>${L('بيانات وهمية في متصفحك فقط','Sample data, in this browser only')}</small></div><button type="button" data-act="demo-end">${L('إنهاء','Exit')}</button>`;document.body.appendChild(b)}
+ b.innerHTML=`<span class="db-dot"></span><div><b>${L('عرض تجريبي','Demo')}</b><small>${dmLS('uti.demo.at')?L('عرض مشترك · بيانات وهمية لا تمس النظام','Shared demo · sample data, the live system is untouched'):L('بيانات وهمية في متصفحك فقط','Sample data, in this browser only')}</small></div><button type="button" data-act="demo-end">${L('إنهاء','Exit')}</button>`;document.body.appendChild(b)}
 
 /* --- reset (live data only) --- */
 async function resetRun(){const st=S.rst;if(!st||st.busy)return;const box=document.getElementById('rst-word');if(!box||box.value.trim()!==L('تصفير','RESET')){st.err=L('اكتب الكلمة كما هي للتأكيد.','Type the word exactly to confirm.');renderApp();return}
@@ -3310,7 +3337,9 @@ async function resetRun(){const st=S.rst;if(!st||st.busy)return;const box=docume
  catch(e){console.error(e);st.busy=false;st.err=e&&e.code==='permission-denied'?L('الصلاحيات لا تسمح بالحذف. راجع قواعد Firebase.','Permissions do not allow this. Check the Firebase rules.'):L('توقف التصفير قبل أن يكتمل. ما حُذف لا يرجع، والباقي ما زال موجوداً. حاول مرة أخرى.','The reset stopped part-way. Deleted items are gone; the rest is still there. Try again.');renderApp()}}
 function toolsBox(){const nR=(S.reqs||[]).length,nP=PAY.ready?PAY.reqs.length:0,st=S.rst;
  return `<section class="tl">
-  <div class="tl-card"><div class="tl-ic">${NAVI.dash}</div><div class="tl-b"><h3>${L('عرض تجريبي','Demo mode')}</h3><p>${L('نسخة من النظام بأسماء الموظفين الحقيقية وطلبات وفواتير وحضور وهمية. تقدر تدخل بحساب أي موظف وتوافق وتحوّل وتشوف لوحة الإدارة. كل شيء يبقى في متصفحك ولا يوصل لقاعدة البيانات ولا يشوفه أحد غيرك.','A copy of the system with your real employee names and sample requests, invoices and attendance. Use any account, approve, transfer and see the leadership dashboard. Everything stays in this browser; nothing reaches the database or anyone else.')}</p></div>
+  <div class="tl-card"><div class="tl-ic">${NAVI.dash}</div><div class="tl-b"><h3>${L('عرض تجريبي','Demo mode')}</h3><p>${L('نسخة من النظام بأسماء الموظفين الحقيقية وطلبات وفواتير وحضور وهمية. تقدر تدخل بحساب أي موظف وتوافق وتحوّل وتشوف لوحة الإدارة. البيانات الوهمية تبقى في الأجهزة ولا توصل لقاعدة البيانات.','A copy of the system with your real employee names and sample requests, invoices and attendance. Use any account, approve, transfer and see the leadership dashboard. Everything stays in this browser; nothing reaches the database or anyone else.')}</p>
+   ${isDemo()?'':(()=>{let sel;try{sel=JSON.parse(dmLS('uti.demo.with')||'null')}catch(e){}sel=sel||DEMO_DEF;const es=allEmps().filter(e=>!noAcc(e.key)&&!isStaffKey(e.key)&&e.key!==S.user).sort((a,b)=>(sel.includes(b.key)-sel.includes(a.key))||nm(a).localeCompare(nm(b)));
+    return `<details class="tl-with"${sel.length?' open':''}><summary>${L('يفتح معي عند','Also opens for')} <b class="num">${es.filter(e=>sel.includes(e.key)).length}</b></summary><p class="note">${L('يفتح العرض عندهم تلقائياً في أجهزتهم إذا كانوا فاتحين النظام، ويقفل عندهم لما تضغط «إنهاء». كل واحد يشوف نفس البيانات الوهمية ويقدر يتنقل بنفسه.','It opens automatically on their devices if they have the system open, and closes for them when you press Exit. Everyone sees the same sample data and can move around on their own.')}</p><div class="pay-chks">${es.map(e=>`<label class="chk"><input type="checkbox" name="demo-with" value="${esc(e.key)}" ${sel.includes(e.key)?'checked':''}> ${esc(nm(e))}</label>`).join('')}</div></details>`})()}</div>
    <button class="btn pri" type="button" data-act="demo-start"${isDemo()?' disabled':''}>${isDemo()?L('أنت داخل العرض','You are in the demo'):L('افتح العرض التجريبي','Open the demo')}</button></div>
   ${isDemo()?'':`<div class="tl-card tl-danger"><div class="tl-ic">${P('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>')}</div><div class="tl-b"><h3>${L('بداية جديدة: تصفير الطلبات','Fresh start: clear requests')}</h3><p>${L('يحذف الطلبات القديمة عشان تبدأون من جديد. الموظفون والحضور والملفات والإعدادات وسجل العمليات تبقى كما هي.','Deletes old requests so you can start over. Employees, attendance, files, settings and the activity log stay.')}</p>
    ${st&&st.done?`<p class="tl-ok">${esc(st.msg)}</p>`:st?`<div class="tl-form">
