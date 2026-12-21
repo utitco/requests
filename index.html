@@ -3895,7 +3895,7 @@ function stWatch(){if(ST.un||!(stSees()||(typeof stSale==='function'&&stSale()))
  ST.un=stBE().watchMeta(async m=>{ST.meta=m;if(!m){ST.data=[];ST.loading=false;renderApp();return}
   try{const parts=await stBE().getParts(m.parts||0);const rows=JSON.parse(parts.join(''));ST.rows=rows;ST.data=stBuild(rows);ST.err=''}catch(e){console.error(e);ST.err=L('تعذّر قراءة بيانات المخزون.','Could not read the inventory data.')}
   try{ST.imgs=await stBE().imgIndex()}catch(e){}
-  ST.loading=false;if(S.tab==='stock')renderApp()},e=>{console.error(e);ST.loading=false;ST.err=L('ما عندك صلاحية على المخزون، أو تعذّر الاتصال.','No access to inventory, or connection failed.');renderApp()})}
+  ST.loading=false;if(S.tab==='stock'||S.tab==='cat')renderApp()},e=>{console.error(e);ST.loading=false;ST.err=L('ما عندك صلاحية على المخزون، أو تعذّر الاتصال.','No access to inventory, or connection failed.');renderApp()})}
 
 /* thumbnails: loaded after render for the visible cards */
 function stLoadThumbs(){document.querySelectorAll('[data-stimg]').forEach(el=>{const k=el.dataset.stimg;if(ST.thumbs[k]){el.style.backgroundImage=`url(${ST.thumbs[k]})`;el.classList.add('has');return}
