@@ -4086,8 +4086,18 @@ function stLoadThumbs(){document.querySelectorAll('[data-stimg]').forEach(el=>{c
 
 /* ---------- panel ---------- */
 const stIco=P('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>');
-function stFiltered(){const F=ST.f,q=F.q.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean);
- let a=(ST.data||[]).filter(p=>(!words.length||words.every(w=>p.hay.includes(w)))&&(!F.mf||p.mf===F.mf)&&(!F.loc||p.locs.includes(F.loc))&&(!F.sh||p.sh.includes(F.sh))&&
+const STSYN={o2:['oxygen','o2'],oxygen:['oxygen','o2'],adult:['adult','adlt'],ped:['pediatric','paediatric','ped','child'],pediatric:['pediatric','paediatric','ped'],child:['child','pediatric','paed'],neo:['neonat','newborn','neo'],newborn:['newborn','neonat','neo'],med:['medium','med'],sm:['small'],lg:['large'],xl:['xl','xlarge','extra large'],disp:['disposable','disp'],ster:['sterile','ster'],gm:['gram','gm','g'],ml:['ml'],shanchuan:['shanchaun','shanchuan'],shanchaun:['shanchaun','shanchuan']};
+const stNz=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'');
+function stWordHit(p,w){if(p.hay.includes(w))return true;const n=stNz(w);if(n.length>=2){if(!p.hayN)p.hayN=stNz(p.hay);if(p.hayN.includes(n))return true}const sy=STSYN[n];return !!(sy&&sy.some(x=>p.hay.includes(x)))}
+function stFiltered(){const F=ST.f,q=F.q.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean);ST.fuzzy=false;
+ const base=p=>(!F.mf||p.mf===F.mf)&&(!F.loc||p.locs.includes(F.loc))&&(!F.sh||p.sh.includes(F.sh))&&
+  (!F.st||(F.st==='in'&&p.av>0)||(F.st==='out'&&p.av<=0)||(F.st==='exp'&&p.es==='exp')||(F.st==='s3'&&(p.es==='s3'))||(F.st==='s6'&&(p.es==='s6'))||(F.st==='rs'&&p.rs>0)||(F.st==='img'&&ST.imgs[p.k])||(F.st==='noimg'&&!ST.imgs[p.k]));
+ let a=(ST.data||[]).filter(p=>base(p)&&(!words.length||words.every(w=>stWordHit(p,w))));
+ if(!a.length&&words.length>1){const isCode=w=>/[a-z]/.test(w)&&/\d/.test(w)&&stNz(w).length>=4;const codes=words.filter(isCode);
+  const sc=(ST.data||[]).filter(base).map(p=>{let n=0,c=0;words.forEach(w=>{if(stWordHit(p,w)){n++;if(isCode(w))c++}});return {p,n,c}});
+  let best=codes.length?sc.filter(x=>x.c>0):[];if(!best.length){const mx=Math.max(0,...sc.map(x=>x.n));if(mx>=Math.max(2,Math.ceil(words.length/2)))best=sc.filter(x=>x.n===mx)}
+  if(best.length){ST.fuzzy=true;return best.sort((x,y)=>y.c-x.c||y.n-x.n||y.p.av-x.p.av).map(x=>x.p).slice(0,200)}}
+ a=a.filter(p=>(!F.mf||p.mf===F.mf)&&(!F.loc||p.locs.includes(F.loc))&&(!F.sh||p.sh.includes(F.sh))&&
   (!F.st||(F.st==='in'&&p.av>0)||(F.st==='out'&&p.av<=0)||(F.st==='exp'&&p.es==='exp')||(F.st==='s3'&&(p.es==='s3'))||(F.st==='s6'&&(p.es==='s6'))||(F.st==='rs'&&p.rs>0)||(F.st==='img'&&ST.imgs[p.k])||(F.st==='noimg'&&!ST.imgs[p.k])));
  const by={name:(x,y)=>x.name.localeCompare(y.name),avd:(x,y)=>y.av-x.av,ava:(x,y)=>x.av-y.av,exp:(x,y)=>(x.exp||'9999').localeCompare(y.exp||'9999'),val:(x,y)=>y.val-x.val,out:(x,y)=>y.out-x.out};
  return a.sort(by[F.sort]||by.name)}
@@ -4120,7 +4130,7 @@ function stockPanel(){stWatch();
   <select id="st-sort" aria-label="${L('الترتيب','Sort')}">${[['name',L('الاسم','Name')],['avd',L('الأكثر كمية','Most stock')],['ava',L('الأقل كمية','Least stock')],['exp',L('الأقرب انتهاءً','Expiring first')],['val',L('الأعلى قيمة','Highest value')],['out',L('الأكثر صرفاً','Most dispatched')]].map(o=>`<option value="${o[0]}" ${F.sort===o[0]?'selected':''}>${L('ترتيب: ','Sort: ')}${o[1]}</option>`).join('')}</select>
   <div class="st-vw" role="group" aria-label="${L('طريقة العرض','View')}"><button type="button" data-act="st-view" data-v="grid" aria-pressed="${F.view==='grid'}" title="${L('بطاقات','Cards')}">${P('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>')}</button><button type="button" data-act="st-view" data-v="list" aria-pressed="${F.view==='list'}" title="${L('جدول','Table')}">${P('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>')}</button></div>
  </div>
- <p class="st-cnt">${L('النتائج','Results')}: <b class="num">${fN(list.length)}</b>${F.q||F.mf||F.loc||F.st||F.sh?` · <button type="button" class="lnk" data-act="st-clear">${L('مسح الفلاتر','Clear filters')}</button>`:''}</p>
+ <p class="st-cnt">${L('النتائج','Results')}: <b class="num">${fN(list.length)}</b>${ST.fuzzy?` · <span class="st-b warn">${L('ما لقيت تطابق كامل لكل الكلمات — هذي أقرب النتائج','No exact match for every word — closest results')}</span>`:''}${!list.length&&F.q&&(F.mf||F.loc||F.st||F.sh)?` · <span class="st-b warn">${L('البحث داخل الفلتر المختار فقط','Searching within the selected filter only')}</span>`:''}${F.q||F.mf||F.loc||F.st||F.sh?` · <button type="button" class="lnk" data-act="st-clear">${L('مسح الفلاتر','Clear filters')}</button>`:''}</p>
  ${!list.length?`<div class="empty"><p>${L('ما فيه أصناف تطابق البحث.','No items match.')}</p></div>`:F.view==='list'?`<div class="st-tw"><table class="st-t"><thead><tr><th></th><th>${L('الصنف','Item')}</th><th>${L('الشركة','Mfr')}</th><th>${L('المتاح','Available')}</th><th>${L('محجوز','Reserved')}</th><th>${L('أقرب انتهاء','Nearest expiry')}</th><th>${L('الموقع','Location')}</th><th>${L('القيمة','Value')}</th></tr></thead><tbody>${shown.map(stRowT).join('')}</tbody></table></div>`:`<div class="st-grid">${shown.map(stCard).join('')}</div>`}
  ${list.length>shown.length?`<div class="st-more"><button class="btn" type="button" data-act="st-more">${L('عرض المزيد','Show more')} (<span class="num">${fN(list.length-shown.length)}</span>)</button></div>`:''}
  </div>`}
