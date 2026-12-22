@@ -4020,7 +4020,7 @@ function stUpOv(st){st=st||{};stOv(`${stHead(L('تحديث المخزون من �
  <label class="st-drop" id="st-drop"><input type="file" id="st-file" accept=".xlsx,.xlsm,.xls" hidden><b>${L('اختر ملف الإكسل','Choose the Excel file')}</b><span>${L('أو اسحبه وأفلته هنا','or drag and drop it here')}</span></label>`}
  ${st.err?`<p class="err">${esc(st.err)}</p>`:''}
  </div>${st.prev&&!st.busy?`<div class="sh-f"><button class="btn" type="button" data-st="x">${L('إلغاء','Cancel')}</button><button class="btn pri" type="button" data-act="st-save">${L('اعتمد التحديث','Save this update')}</button></div>`:''}`)}
-function stDiff(oldRows,newRows){const key=r=>r.sh+'|'+stKeyOf(r)+'|'+stNorm(r.batch)+'|'+stNorm(r.exp);const O={},N={};(oldRows||[]).forEach(r=>{const k=key(r);O[k]=(O[k]||0)+r.av});newRows.forEach(r=>{const k=key(r);N[k]=(N[k]||0)+r.av});
+function stDiff(oldRows,newRows){const key=r=>(/sample|عين/i.test(r.sh||'')?'S':'T')+'|'+stKeyOf(r)+'|'+stNorm(r.batch)+'|'+stNorm(r.exp);const O={},N={};(oldRows||[]).forEach(r=>{const k=key(r);O[k]=(O[k]||0)+r.av});newRows.forEach(r=>{const k=key(r);N[k]=(N[k]||0)+r.av});
  const nameOf={};(oldRows||[]).concat(newRows).forEach(r=>nameOf[key(r)]=[r.name,r.ref,r.batch]);const ch=[];let add=0,rm=0,up=0,down=0;
  Object.keys(N).forEach(k=>{if(!(k in O)){add++;ch.push({t:'add',k,n:nameOf[k],to:N[k]})}else if(O[k]!==N[k]){N[k]>O[k]?up++:down++;ch.push({t:N[k]>O[k]?'up':'down',k,n:nameOf[k],from:O[k],to:N[k]})}});
  Object.keys(O).forEach(k=>{if(!(k in N)){rm++;ch.push({t:'rm',k,n:nameOf[k],from:O[k]})}});
