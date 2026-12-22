@@ -612,7 +612,7 @@ html[dir=rtl] .ox-hero::after{-webkit-mask-image:radial-gradient(70% 90% at 15% 
 .ox-fig>.num{font-size:clamp(40px,5.4vw,64px);}.ox-fig small{font-size:20px;color:var(--hm);font-weight:500}
 .ox-sub{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--hm)}
 .ox-delta{display:inline-flex;align-items:center;gap:1px;padding:2px 8px;border-radius:99px;font-weight:600;color:var(--hb);background:#BFE3CF}.ox-delta.down{background:#F2D3C9;color:#6A2414}
-.ox-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--hl);border-radius:8px;overflow:hidden}
+.ox-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--hl);border-radius:8px;overflow:hidden}
 .ox-stats>*{display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:rgba(255,255,255,.04);border:0;border-inline-start:1px solid var(--hl);color:inherit;font:inherit;text-align:start;min-width:0}
 .ox-stats>*:first-child{border-inline-start:0}
 .ox-stats button{cursor:pointer;transition:background .2s}.ox-stats button:hover{background:rgba(255,255,255,.1)}
@@ -742,6 +742,10 @@ body:has(.ox-dr-wrap){overflow:hidden}
 @media (max-width:900px){.ox-rk{grid-template-columns:repeat(2,minmax(0,1fr))}.ox-fl{flex:1 1 160px}.ox-full{grid-column:auto}}
 @media (max-width:560px){.ox-pt{grid-template-columns:repeat(2,minmax(0,1fr))}.ox-pt>div{border-inline-start:0!important;border-top:1px solid var(--line)}.ox-pt>div:nth-child(-n+2){border-top:0}.ox-pt>div:nth-child(even){border-inline-start:1px solid var(--line)!important}.ox-rb .btn{flex:1;justify-content:center}}
 .ox-cg{display:flex;flex-direction:column;gap:8px;margin-top:8px}.ox-cg details{border:1px solid var(--line);border-radius:8px;padding:0 12px}.ox-cg summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none}.ox-cg summary::-webkit-details-marker{display:none}.ox-cg summary b{font-size:14px;font-weight:600}.ox-cg summary .num{font-weight:600;font-size:16px;background:var(--brand-soft);color:var(--brand-ink);border-radius:99px;padding:0 10px}.ox-cg details[open] summary{border-bottom:1px solid var(--line)}.ox-cg .ox-dl li>*{padding:8px 2px}
+
+.ox-rfn{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;opacity:.9}
+.ox-rfn:hover{opacity:1}
+.ox-stats>*:nth-child(odd){border-inline-start:0}.ox-stats>*:nth-child(n+3){border-top:1px solid var(--hl)}
 td.num small{display:block;color:var(--ink-3);font-size:13px;font-family:inherit}
 /* ===== Redesign 2026-12 (approved): warm white + company green, IBM Plex AR/EN, grouped sidebar ===== */
 :root{
@@ -1333,6 +1337,8 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .kpi.bad.kpi-btn{border-color:var(--coral)}
 .kf-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px;padding:10px 14px;border:1px solid var(--brand);border-radius:12px;background:var(--brand-soft);color:var(--brand-ink)}
 .tab .cnt[data-act]{cursor:pointer}
+.st-pop-l{list-style:none;margin:6px 0 8px;padding:6px 0 0;border-top:1px solid var(--line);display:grid;gap:4px;font-size:12.5px}
+.st-pop-l li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline}
 </style>
 </head>
 <body>
@@ -3064,7 +3070,7 @@ function oxCount(v,dec){return `<span class="num" data-count="${v}" data-dec="${
 function oxDonut(parts,tot){if(!tot)return '';let off=0;const C=2*Math.PI*42;return `<svg class="ox-donut" viewBox="0 0 100 100" role="img" aria-label="${L('التوزيع حسب الشركة','Split by company')}"><circle cx="50" cy="50" r="42" class="ox-dbg"/>${parts.map((p,i)=>{const len=p[1]/tot*C,el=`<circle cx="50" cy="50" r="42" stroke="${OXC[i%OXC.length]}" stroke-dasharray="${Math.max(0,len-1.2)} ${C}" stroke-dashoffset="${-off}" style="--i:${i}"/>`;off+=len;return el}).join('')}</svg>`}
 function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR=t=>t>=a&&t<b,today=iso(now());
  const T=exToday(),actE=allEmps().filter(e=>e.active!==false),act=actE.length;
- const coF=S.exCo||'',P=PAY.ready?PAY.reqs.filter(r=>r.status!=='cancelled'&&(!coF||r.co===coF)):[],paidAll=P.filter(r=>r.status==='paid'),paid=paidAll.filter(r=>inR(r.paidAt||0)),pend=P.filter(r=>/^(pending|finrev)$/.test(r.status)),appr=P.filter(r=>r.status==='approved');
+ const coF=S.exCo||'',P=PAY.ready?PAY.reqs.filter(r=>r.status!=='cancelled'&&(!coF||r.co===coF)):[],paidAll=P.filter(r=>r.status==='paid'),paid=paidAll.filter(r=>inR(r.paidAt||0)),pend=P.filter(r=>/^(pending|finrev)$/.test(r.status)),appr=P.filter(r=>r.status==='approved'),rf=P.filter(r=>r.status==='refunded'&&inR(r.rfAt||r.paidAt||0)),rfp=P.filter(r=>r.status==='paid'&&!!r.rfReq);
  const isS=r=>(r.cur||'SAR')==='SAR',sar=rs=>rs.filter(isS).reduce((s,r)=>s+(+r.amount||0),0),other=rs=>{const m=exSum(rs.filter(r=>!isS(r)));return Object.keys(m).map(c=>`<span class="num">${fMoney(m[c])}</span> ${esc(c)}`).join(' · ')};
  const grpBy=(rs,f)=>{const m={};rs.forEach(r=>{const k=f(r);(m[k]=m[k]||[]).push(r)});return Object.entries(m)};
  const tot=sar(paid);
@@ -3094,6 +3100,7 @@ function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR
  const meAppr=pcfg().approver===S.user;
  if(pend.length)alerts.push(['warn',meAppr?L(`${pend.length} طلب سداد بانتظار موافقتك`,`${pend.length} payment ${pend.length>1?'requests are':'request is'} waiting for your approval`):L(`${pend.length} طلب سداد بانتظار موافقة ${nm(emp(pcfg().approver))}`,`${pend.length} payment ${pend.length>1?'requests':'request'} waiting for ${nm(emp(pcfg().approver))}`),'pay-pend']);
  const pOld=pend.filter(r=>now()-r.at>3*DAY);if(pOld.length)alerts.push(['bad',L(`${pOld.length} طلب سداد ينتظر الموافقة أكثر من 3 أيام`,`${pOld.length} payment ${pOld.length>1?'requests have':'request has'} waited over 3 days for approval`),'pay-pend']);
+ if(rfp.length)alerts.push(['warn',L(`${rfp.length} استرداد بانتظار تأكيد منفّذ التحويل أو المدير المالي (${fMoney(sar(rfp))} ر.س ما زالت محسوبة كمحوّلة)`,`${rfp.length} refund${rfp.length>1?'s':''} awaiting confirmation (${fMoney(sar(rfp))} SAR still counted as paid)`),'pay-rfp']);
  if(appr.length)alerts.push(['warn',L(`${appr.length} طلب سداد موافق عليه بانتظار التحويل`,`${appr.length} approved ${appr.length>1?'payments':'payment'} not yet transferred`),'pay-appr']);
  if(rLate.length)alerts.push(['bad',L(`${rLate.length} طلب داخلي متأخر أكثر من يومين بدون قرار`,`${rLate.length} ${rLate.length>1?'requests have':'request has'} waited more than 2 days for a decision`),'req-late']);
 
@@ -3113,10 +3120,11 @@ function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR
   <div class="ox-main">
    <div class="ox-big"><span class="ox-lbl">${L('إجمالي المدفوعات المحوّلة','Total paid out')} · ${perL}</span>
     <button class="ox-fig" data-act="ox-d" data-k="pay-paid" aria-label="${L('تفاصيل التحويلات','Transfer details')}">${PAY.ready?oxMoney(tot):'…'}<small>${L('ر.س','SAR')}</small></button>
-    <div class="ox-sub">${delta!==null?`<span class="ox-delta ${delta>=0?'up':'down'}"><bdi dir="ltr">${delta>=0?'+':'−'}${Math.abs(delta)}%</bdi></span> ${prL}`:''}${other(paid)?`<span class="ox-oth">${L('وبعملات أخرى','Plus other currencies')}: ${other(paid)}</span>`:''}<span><span class="num">${paid.length}</span> ${L('حوالة',pl(paid.length,'transfer','transfers'))}</span></div></div>
+    <div class="ox-sub">${delta!==null?`<span class="ox-delta ${delta>=0?'up':'down'}"><bdi dir="ltr">${delta>=0?'+':'−'}${Math.abs(delta)}%</bdi></span> ${prL}`:''}${other(paid)?`<span class="ox-oth">${L('وبعملات أخرى','Plus other currencies')}: ${other(paid)}</span>`:''}<span><span class="num">${paid.length}</span> ${L('حوالة',pl(paid.length,'transfer','transfers'))}</span>${rf.length?`<button class="ox-rfn" data-act="ox-d" data-k="pay-rf">${L('لا يشمل','Excludes')} <b class="num">${fMoney(sar(rf))}</b> ${L('ر.س مُستردة','SAR refunded')} (<span class="num">${rf.length}</span>)</button>`:''}</div></div>
    <div class="ox-stats">
     <button data-act="ox-d" data-k="pay-pend"><span>${meAppr?L('بانتظار موافقتك','Awaiting your approval'):L('بانتظار الموافقة','Awaiting approval')}</span><b>${oxMoney(sar(pend))} <small>${L('ر.س','SAR')}</small></b><em><span class="num">${pend.length}</span> ${L('طلب',pl(pend.length,'request','requests'))}</em></button>
     <button data-act="ox-d" data-k="pay-appr"><span>${L('موافق عليه بانتظار التحويل','Approved, not yet transferred')}</span><b>${oxMoney(sar(appr))} <small>${L('ر.س','SAR')}</small></b><em><span class="num">${appr.length}</span> ${L('طلب',pl(appr.length,'request','requests'))}</em></button>
+    <button data-act="ox-d" data-k="pay-rf"><span>${L('مُسترد بعد التحويل','Refunded after transfer')}</span><b>${oxMoney(sar(rf))} <small>${L('ر.س','SAR')}</small></b><em><span class="num">${rf.length}</span> ${L('طلب',pl(rf.length,'request','requests'))}${rfp.length?` · <span class="num">${rfp.length}</span> ${L('بانتظار التأكيد','awaiting confirmation')}`:''}</em></button>
     <button data-act="ox-d" data-k="att-pres"><span>${L('على رأس العمل','Active employees')}</span><b>${oxCount(act)}</b><em>${T?`<span class="num">${T.present}</span> ${L('حاضر اليوم','in today')}`:L('الحضور يُحمَّل…','Loading attendance…')}</em></button>
    </div></div>
  </section>
@@ -3131,13 +3139,13 @@ function execPanel(){payWatch();hrLoad();const p=S.exP||'m',[a,b]=exRange(p),inR
   ${card(7,'',L('حضور اليوم','Attendance today'),'',T?`<div class="ox-mini">${[[L('حاضر','In'),T.present,'ok','att-pres'],[L('متأخر','Late'),T.late.length,'warn','att-late'],[L('غائب','Absent'),T.absent.length,'bad','att-abs'],[L('إجازة','Leave'),lvToday.length,'','att-lv']].map(x=>`<button class="${x[2]}" data-act="ox-d" data-k="${x[3]}"><b class="num">${x[1]}</b><span>${x[0]}</span></button>`).join('')}</div>`:`<p class="ox-empty ld">${L('جارٍ التحميل…','Loading…')}</p>`)}
   ${card(8,'',L('الطلبات الداخلية','Internal requests'),'',`<div class="ox-mini">${[[L('قيد المراجعة','In review'),rPend.length,'','req-pend'],[L('متأخرة','Overdue'),rLate.length,rLate.length?'bad':'','req-late'],[L('مقدّمة','Submitted'),rMon.length,'','req-mon'],[L('معتمدة','Approved'),rMon.filter(r=>r.status==='approved').length,'ok','req-ok']].map(x=>`<button class="${x[2]}" data-act="ox-d" data-k="${x[3]}"><b class="num">${x[1]}</b><span>${x[0]}</span></button>`).join('')}</div>`)}
  ${oxReportCard()}
- </div>${oxDrawer({T,lvToday,P,paidAll,paid,pend,appr,rPend,rLate,rMon,months,inR,sar,other,perL,mFmt})}</div>`}
+ </div>${oxDrawer({T,lvToday,P,paidAll,paid,pend,appr,rf,rfp,rPend,rLate,rMon,months,inR,sar,other,perL,mFmt})}</div>`}
 Object.assign(ACT,{'ex-co':el=>{S.exCo=el.dataset.co||'';renderApp()},'ex-p':el=>{S.exP=el.dataset.p;renderApp()}});
 
 let OXLAST=null;
 function oxDrawer(c){const k=S.oxD;if(!k){OXLAST=null;return ''}
  const anim=k!==OXLAST;OXLAST=k;
- const payRow=r=>`<li><button data-act="pay-open" data-id="${r.id}"><span class="ox-dm"><b>${esc(r.supName||'—')}</b><small><span class="num">${esc(r.ref)}</span> · ${esc(nm(emp(r.emp)))} · ${esc(payCoName(r.co))}</small></span><span class="ox-dv"><b class="num">${fMoney(+r.amount||0)}</b><small>${esc(r.cur||'SAR')} · <span class="num">${fS(r.status==='paid'?r.paidAt:r.at)}</span></small></span></button></li>`;
+ const payRow=r=>`<li><button data-act="pay-open" data-id="${r.id}"><span class="ox-dm"><b>${esc(r.supName||'—')}</b><small><span class="num">${esc(r.ref)}</span> · ${esc(nm(emp(r.emp)))} · ${esc(payCoName(r.co))}</small></span><span class="ox-dv"><b class="num">${fMoney(+r.amount||0)}</b><small>${esc(r.cur||'SAR')} · <span class="num">${fS(r.status==='refunded'?(r.rfAt||r.paidAt):r.status==='paid'?r.paidAt:r.at)}</span></small>${r.status==='refunded'?`<small class="ox-bad">${L('مُسترد','Refunded')}</small>`:r.status==='paid'&&r.rfReq?`<small class="ox-bad">${L('استرداد بانتظار التأكيد','Refund awaiting confirmation')}</small>`:''}</span></button></li>`;
  const reqRow=r=>`<li><button data-act="open" data-id="${r.id}"><span class="ox-dm"><b>${L(TYPES[r.type].ar,TYPES[r.type].en)}</b><small>${esc(nm(emp(r.emp)))} · <span class="num">${esc(r.ref||'')}</span></small></span><span class="ox-dv"><small><span class="num">${fS(r.at)}</span></small>${isLate(r)?`<small class="ox-bad">${L('متأخر','Overdue')}</small>`:''}</span></button></li>`;
  const empRow=(x,extra)=>{const e=x[0]||x,o=x[1]||{};return `<li><div><span class="ox-dm"><b>${esc(nm(e))}</b><small>${esc(ttl(e)||dpt(e)||'')}</small></span><span class="ox-dv">${extra(o,e)}</span></div></li>`};
  const att=(l,f)=>l.length?`<ul class="ox-dl">${l.map(x=>empRow(x,f)).join('')}</ul>`:'';
@@ -3146,6 +3154,8 @@ function oxDrawer(c){const k=S.oxD;if(!k){OXLAST=null;return ''}
  const P=c.P;
  if(k==='pay-pend'){t=L('بانتظار الموافقة','Awaiting approval');list=c.pend}
  else if(k==='pay-appr'){t=L('موافق عليه بانتظار التحويل','Approved, not yet transferred');list=c.appr}
+ else if(k==='pay-rf'){t=L('مُسترد بعد التحويل','Refunded after transfer')+' · '+c.perL;sub=L('حوالات تمّت ثم استُرد مبلغها بالكامل وأكّده منفّذ التحويل أو المدير المالي. لا تدخل في إجمالي المحوّل.','Transfers that were made and then fully refunded, confirmed by the transfer officer or finance manager. Not included in total paid.');list=c.rf}
+ else if(k==='pay-rfp'){t=L('استرداد بانتظار التأكيد','Refunds awaiting confirmation');sub=L('رُفع طلب استرداد ولم يؤكَّد بعد؛ المبلغ ما زال محسوباً ضمن المحوّل حتى يؤكَّد.','A refund was filed but not yet confirmed; the amount still counts as paid until it is.');list=c.rfp}
  else if(k==='pay-paid'){t=L('التحويلات','Transfers')+' · '+c.perL;list=c.paid}
  else if(k==='pay-all'){t=L('كل طلبات السداد','All payment requests')+' · '+c.perL;list=P.filter(r=>c.inR(r.at)||(r.status==='paid'&&c.inR(r.paidAt||0)))}
  else if(k.startsWith('emp:')){const e=k.slice(4);t=nm(emp(e));sub=L('طلبات السداد','Payment requests')+' · '+c.perL;list=P.filter(r=>r.emp===e&&(c.inR(r.at)||(r.status==='paid'&&c.inR(r.paidAt||0))))}
@@ -3228,7 +3238,7 @@ function oxRepData(){const k=oxRK(),p=oxRP(),[a,b]=oxRange(p),inR=t=>t>=a&&t<b,c
  const perL=L(rp[1],rp[2])+' · '+(coF?payCoName(coF):L('كل الشركات','All companies'));
  const P=(PAY.reqs||[]).filter(r=>r.status!=='cancelled'&&(!coF||r.co===coF)&&(!eF||r.emp===eF));
  const inP=P.filter(r=>inR(r.at||0)||(r.status==='paid'&&inR(r.paidAt||0)));
- const paid=P.filter(r=>r.status==='paid'&&inR(r.paidAt||0)),pend=P.filter(r=>/^(pending|finrev)$/.test(r.status)),appr=P.filter(r=>r.status==='approved'),rej=inP.filter(r=>r.status==='rejected');
+ const paid=P.filter(r=>r.status==='paid'&&inR(r.paidAt||0)),pend=P.filter(r=>/^(pending|finrev)$/.test(r.status)),appr=P.filter(r=>r.status==='approved'),rej=inP.filter(r=>r.status==='rejected'),rf=P.filter(r=>r.status==='refunded'&&inR(r.rfAt||r.paidAt||0)),rfp=P.filter(r=>r.status==='paid'&&!!r.rfReq);
  const reqs=(S.reqs||[]).filter(r=>inR(r.at||0)&&(!eF||r.emp===eF));
  const isS=r=>(r.cur||'SAR')==='SAR',sar=rs=>rs.filter(isS).reduce((s,r)=>s+(+r.amount||0),0);
  const fx=P.some(r=>!isS(r));
@@ -3252,7 +3262,7 @@ function oxRepData(){const k=oxRK(),p=oxRP(),[a,b]=oxRange(p),inR=t=>t>=a&&t<b,c
  const follow=pend.concat(appr).slice().sort((x,y)=>(x.at||0)-(y.at||0));
  const dec=inP.filter(r=>r.decAt&&r.at),avgDec=dec.length?dec.reduce((s,r)=>s+(r.decAt-r.at),0)/dec.length/36e5:null;
  const pdT=paid.filter(r=>r.decAt),avgPay=pdT.length?pdT.reduce((s,r)=>s+(r.paidAt-r.decAt),0)/pdT.length/36e5:null;
- return {k,perL,coF,eF,P,inP,paid,pend,appr,rej,reqs,tot,fx,cos,monthly,byCo,byEmp,bySup,byType,follow,avgDec,avgPay,sar,isS,now:new Date()}}
+ return {k,perL,coF,eF,P,inP,paid,pend,appr,rej,rf,rfp,reqs,tot,fx,cos,monthly,byCo,byEmp,bySup,byType,follow,avgDec,avgPay,sar,isS,now:new Date()}}
 
 const oxHrs=h=>h==null?'—':h<48?Math.round(h)+' '+L('ساعة','h'):Math.round(h/24)+' '+L('يوم','d');
 const H_SAR=()=>L('ر.س','SAR');
@@ -3264,7 +3274,8 @@ function oxReqHead(withEmp){return [L('الرقم','Ref'),L('التاريخ','Da
 
 function oxBlocks(d){const k=d.k,B=[],R=n=>Math.round(n*100)/100,S_=H_SAR();
  const kpis=()=>[[L('إجمالي المحوّل','Total transferred'),fMoney(R(d.tot))+' '+S_],[L('عدد الحوالات','Transfers'),fN(d.paid.length)],[L('متوسط الحوالة','Average transfer'),d.paid.filter(d.isS).length?fMoney(R(d.tot/d.paid.filter(d.isS).length))+' '+S_:'—'],[L('طلبات السداد المرفوعة','Payment requests filed'),fN(d.inP.length)],
-  [L('بانتظار الموافقة','Awaiting approval'),fMoney(R(d.sar(d.pend)))+' '+S_+' · '+d.pend.length],[L('بانتظار التحويل','Awaiting transfer'),fMoney(R(d.sar(d.appr)))+' '+S_+' · '+d.appr.length],[L('المرفوضة','Rejected'),fN(d.rej.length)],[L('الطلبات الداخلية','Internal requests'),fN(d.reqs.length)]];
+  [L('بانتظار الموافقة','Awaiting approval'),fMoney(R(d.sar(d.pend)))+' '+S_+' · '+d.pend.length],[L('بانتظار التحويل','Awaiting transfer'),fMoney(R(d.sar(d.appr)))+' '+S_+' · '+d.appr.length],[L('المرفوضة','Rejected'),fN(d.rej.length)],[L('مُسترد بعد التحويل (غير محسوب في المحوّل)','Refunded after transfer (not in total)'),fMoney(R(d.sar(d.rf)))+' '+S_+' · '+d.rf.length],...(d.rfp.length?[[L('استرداد بانتظار التأكيد (ما زال محسوباً)','Refund awaiting confirmation (still counted)'),fMoney(R(d.sar(d.rfp)))+' '+S_+' · '+d.rfp.length]]:[]),[L('الطلبات الداخلية','Internal requests'),fN(d.reqs.length)]];
+ const rfT=()=>({head:[L('الرقم','Ref'),L('تاريخ التحويل','Paid on'),L('تاريخ الاسترداد','Refunded on'),L('المورد','Supplier'),L('الشركة','Company'),L('مقدّم الطلب','Requested by'),L('المبلغ','Amount'),L('العملة','Cur.'),L('مرجع الاسترداد','Refund ref'),L('السبب','Reason'),L('طلبه','Requested by'),L('أكّده','Confirmed by')],rows:d.rf.slice().sort((a,b)=>(a.rfAt||0)-(b.rfAt||0)).map(r=>[r.ref||'',iso(r.paidAt||0),r.rfDate||iso(r.rfAt||0),r.supName||'',oxCoS(r.co),nm(emp(r.emp)),+r.amount||0,r.cur||'SAR',r.rfRef||'',r.rfNote||'',r.rfReqBy?nm(emp(r.rfReqBy)):'',r.rfBy?nm(emp(r.rfBy)):'']),num:[6],sheet:L('المُسترد','Refunded'),filter:1});
  const monT=()=>({head:[L('الشهر','Month'),L('طلبات مرفوعة','Filed'),L('حوالات','Transfers'),...d.cos.map(c=>oxCoS(c)+' ('+S_+')'),L('الإجمالي','Total')+' ('+S_+')',...(d.fx?[L('عملات أخرى','Other currencies')]:[]),L('طلبات داخلية','Internal')],
   rows:d.monthly.map(m=>[m.l,m.sub,m.n,...m.co,m.tot,...(d.fx?[m.fx]:[]),m.rq]).concat(d.monthly.length>1?[[L('المجموع','Total'),d.monthly.reduce((s,m)=>s+m.sub,0),d.monthly.reduce((s,m)=>s+m.n,0),...d.cos.map((c,i)=>d.monthly.reduce((s,m)=>s+m.co[i],0)),d.monthly.reduce((s,m)=>s+m.tot,0),...(d.fx?['']:[]),d.monthly.reduce((s,m)=>s+m.rq,0)]]:[]),
   num:[1,2,...d.cos.map((c,i)=>3+i),3+d.cos.length,4+d.cos.length+(d.fx?1:0)],total:d.monthly.length>1,sheet:L('شهري','Monthly')});
@@ -3297,9 +3308,10 @@ function oxBlocks(d){const k=d.k,B=[],R=n=>Math.round(n*100)/100,S_=H_SAR();
   B.push({h2:L('طلبات السداد','Payment requests')},{tbl:{head:oxPayHead(false),rows:oxPayRows(x.pays,false),num:[5],sheet:L('طلبات السداد','Payment requests'),filter:1}});
   B.push({h2:L('الطلبات الداخلية','Internal requests')},{tbl:{head:oxReqHead(false),rows:oxReqRows(x.reqs,false),sheet:L('الطلبات الداخلية','Internal requests'),filter:1}});
   const om=d.monthly.filter(m=>m.sub||m.n||m.rq);if(om.length)B.push({h2:L('الحركة الشهرية','Monthly activity')},{tbl:monT()});
- }else if(k==='sum'){B.push({kpi:kpis()},{kpi:perf(),small:1},{h2:L('حسب الشركة','By company')},{tbl:coT()},{h2:L('حسب الموظف','By employee')},{tbl:empT()},{h2:L('أكثر المورّدين استلاماً','Top suppliers')},{tbl:supT(10)})}
+ }else if(k==='sum'){B.push({kpi:kpis()},{kpi:perf(),small:1},{h2:L('حسب الشركة','By company')},{tbl:coT()},{h2:L('حسب الموظف','By employee')},{tbl:empT()},{h2:L('أكثر المورّدين استلاماً','Top suppliers')},{tbl:supT(10)});if(d.rf.length)B.push({h2:L('مُسترد بعد التحويل (مستبعد من الإجمالي)','Refunded after transfer (excluded from totals)')},{tbl:rfT()})}
  else if(k==='pay')B.push({tbl:{head:oxPayHead(true).concat([L('المعتمد','Approver'),L('ملاحظة القرار','Decision note')]),rows:d.inP.slice().sort((a,b)=>(a.at||0)-(b.at||0)).map((r,i)=>oxPayRows([r],true)[0].concat([r.decBy?nm(emp(r.decBy)):(r.appr?nm(emp(r.appr)):''),r.decNote||''])),num:[6],sheet:L('طلبات السداد','Payment requests'),filter:1}});
  else if(k==='paid')B.push({tbl:{head:[L('الرقم','Ref'),L('تاريخ التحويل','Paid on'),L('المورد','Supplier'),L('الشركة','Company'),L('مقدّم الطلب','Requested by'),L('المبلغ','Amount'),L('العملة','Cur.'),L('مرجع الحوالة','Transfer ref'),L('نفّذها','Paid by')],rows:d.paid.slice().sort((a,b)=>a.paidAt-b.paidAt).map(r=>[r.ref||'',iso(r.paidAt),r.supName||'',oxCoS(r.co),nm(emp(r.emp)),+r.amount||0,r.cur||'SAR',r.trRef||'',r.paidBy?nm(emp(r.paidBy)):'']),num:[5],sheet:L('التحويلات','Transfers'),filter:1}});
+ if(k==='paid'&&d.rf.length)B.push({h2:L('مُسترد بعد التحويل (مستبعد من الإجمالي)','Refunded after transfer (excluded from totals)')},{tbl:rfT()});
  else if(k==='req'){if(d.byType.length)B.push({h2:L('حسب النوع','By type')},{tbl:typT()});B.push({h2:L('كل الطلبات','All requests')},{tbl:{head:oxReqHead(true),rows:oxReqRows(d.reqs.slice().sort((a,b)=>(a.at||0)-(b.at||0)),true),sheet:L('الطلبات الداخلية','Internal requests'),filter:1}})}
  return B}
 
@@ -4042,8 +4054,8 @@ function stZoom(k){const u=ST.full[k]||ST.thumbs[k];if(!u)return;let z=document.
  z.innerHTML=`<div class="st-zoom" data-stz="bg" role="dialog" aria-modal="true" aria-label="${L('الصورة','Image')}"><button type="button" class="st-zx" data-stz="x" aria-label="${L('إغلاق','Close')}">${IC.x}</button><img src="${u}" alt="" data-stz="img"><p>${L('اضغط على الصورة للتكبير، وEsc أو خارجها للإغلاق','Click the image to zoom; Esc or click outside to close')}</p></div>`}
 const stHead=t=>`<div class="sh-h"><h2>${t}</h2><button class="x" type="button" data-st="x" aria-label="${L('إغلاق','Close')}">${IC.x}</button></div>`;
 function stDetail(k){const p=(ST.data||[]).find(x=>x.k===k);if(!p)return;ST.cur=k;
- const dest={};p.rows.forEach(r=>r.out.forEach(o=>{if(/^reject/i.test(o[0]))return;const d=stDest(o[0]),x=dest[d]||(dest[d]={out:0,rs:0,n:0});x.out+=o[1]||0;x.rs+=o[2]||0;x.n++}));const dl=Object.entries(dest).filter(x=>x[1].out||x[1].rs).sort((a,b)=>(b[1].out+b[1].rs)-(a[1].out+a[1].rs));const dmax=dl.length?dl[0][1].out+dl[0][1].rs:1;const pend=typeof stPend==='function'?stPend(k):0;
- const outs=p.rows.flatMap(r=>r.out.map(o=>({b:r.batch,doc:o[0],q:o[1],rs:o[2],rej:/^reject/i.test(o[0])})));
+ const SW=typeof stDocWhen==='function';if(SW)stSeenLoad();const dest={};p.rows.forEach(r=>r.out.forEach(o=>{if(/^reject/i.test(o[0]))return;const d=stDest(o[0]),x=dest[d]||(dest[d]={out:0,rs:0,n:0,last:null});x.out+=o[1]||0;x.rs+=o[2]||0;x.n++;if(SW){const w=stDocWhen(o[0]);if(w.d&&(!x.last||stWhenSort(w)>stWhenSort(x.last)))x.last=w}}));const dl=Object.entries(dest).filter(x=>x[1].out||x[1].rs).sort((a,b)=>(b[1].out+b[1].rs)-(a[1].out+a[1].rs));const dmax=dl.length?dl[0][1].out+dl[0][1].rs:1;const pend=typeof stPend==='function'?stPend(k):0;
+ const outs=p.rows.flatMap(r=>r.out.map(o=>({b:r.batch,doc:o[0],q:o[1],rs:o[2],rej:/^reject/i.test(o[0]),w:SW?stDocWhen(o[0]):null})));if(SW)outs.sort((a,b)=>stWhenSort(b.w).localeCompare(stWhenSort(a.w)));
  const kv=a=>`<dl class="kv">${a.filter(Boolean).map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`,ltr=v=>v?`<bdi dir="ltr">${esc(v)}</bdi>`:'—';
  stOv(`${stHead(L('تفاصيل الصنف','Item details'))}<div class="sh-b st-det">
   <div class="st-hero"><button type="button" class="st-pic" id="st-pic" data-stimg="${esc(k)}" data-act="st-zoom" data-k="${esc(k)}" aria-label="${L('عرض الصورة كاملة','View full image')}" ${ST.imgs[k]?'':'disabled'}>${stIco}<span class="st-zh">${L('عرض كامل','Full view')}</span></button>
@@ -4056,8 +4068,8 @@ function stDetail(k){const p=(ST.data||[]).find(x=>x.k===k);if(!p)return;ST.cur=
   <h4>${L('التشغيلات','Batches')} <small class="note">(${p.rows.length})</small></h4>
   <div class="st-tw"><table class="st-t"><thead><tr><th>${L('التشغيلة','Batch')}</th><th>${L('الانتهاء','Expiry')}</th><th class="c-in">${L('المستلم','Received')}</th><th class="c-out">${L('المصروف','Dispatched')}</th><th class="c-rs">${L('المحجوز','Reserved')}</th><th class="c-av">${L('المتاح','Available')}</th><th>${L('الموقع','Location')}</th><th>${L('التصنيع','Mfg')}</th><th>${L('ملاحظات','Remarks')}</th></tr></thead><tbody>
   ${p.rows.slice().sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9')).map(r=>{const es=stExpSt(r.exp);const ro=r.out.reduce((a,o)=>a+(/^reject/i.test(o[0])?0:(o[1]||0)),0);return `<tr><td dir="ltr">${esc(r.batch||'—')}</td><td><span class="st-exp ${es}">${esc(r.exp?stFmtD(r.exp,r.expM):(r.expT||'—'))}</span></td><td class="num c-in">${r.rcv?fN(r.rcv):'—'}</td><td class="num c-out">${ro?fN(ro):'—'}</td><td class="num c-rs">${r.rs?fN(r.rs):'—'}</td><td class="num c-av"><b${r.av<0?' class="neg" title="'+L('رصيد سالب في الملف','Negative balance in the file')+'"':''}>${r.avT===''&&!r.av?'—':fN(r.av)}</b></td><td dir="ltr">${esc(r.loc||'—')}</td><td class="num">${esc(stFmtD(r.mfd))}</td><td dir="ltr">${esc(r.rem||'')}</td></tr>`}).join('')}</tbody></table></div>
-  ${dl.length?`<h4>${L('الصرف حسب الجهة','By destination')} <small class="note">${L('مرّر أو اضغط على الجهة لتفاصيلها','Hover or tap a destination for details')}</small></h4><div class="st-tw"><table class="st-t st-dt"><thead><tr><th>${L('الجهة','Destination')}</th><th class="c-out">${L('المصروف','Dispatched')}</th><th class="c-rs">${L('المحجوز','Reserved')}</th><th>${L('مرات','Times')}</th><th class="st-barh"></th></tr></thead><tbody>${dl.map(([d,x])=>`<tr><td>${typeof stDn==='function'?stDn(d):esc(d)}</td><td class="num c-out"><b>${x.out?fN(x.out):'—'}</b></td><td class="num c-rs">${x.rs?fN(x.rs):'—'}</td><td class="num">${fN(x.n)}</td><td class="st-barc"><span class="st-bar"><i class="o" style="width:${Math.round(x.out/dmax*100)}%"></i><i class="r" style="width:${Math.round(x.rs/dmax*100)}%"></i></span></td></tr>`).join('')}</tbody></table></div>`:''}
-  ${outs.length?`<h4>${L('حركات الصرف','Dispatch records')} <small class="note">(${outs.length})</small></h4><div class="st-tw"><table class="st-t st-dt"><thead><tr><th>${L('الجهة','Destination')}</th><th>${L('رقم المستند','Document no.')}</th><th class="c-out">${L('المصروف','Dispatched')}</th><th class="c-rs">${L('المحجوز','Reserved')}</th><th>${L('التشغيلة','Batch')}</th></tr></thead><tbody>${outs.map(o=>{const dn=typeof stDocNo==='function'?stDocNo(o.doc):'';return `<tr${o.rej?' class="rej"':''}><td>${o.rej?`<span class="st-b bad">${L('مرفوض','Rejected')}</span> `:''}${typeof stDn==='function'?stDn(stDest(o.doc)):esc(o.doc)}</td><td dir="ltr" title="${esc(o.doc)}">${esc(dn||'—')}</td><td class="num c-out"><b>${o.q?fN(o.q):'—'}</b></td><td class="num c-rs">${o.rs?fN(o.rs):'—'}</td><td dir="ltr">${esc(o.b||'')}</td></tr>`}).join('')}</tbody></table></div>`:`<p class="note">${L('ما فيه حركات صرف مسجلة لهذا الصنف.','No dispatch records for this item.')}</p>`}
+  ${dl.length?`<h4>${L('الصرف حسب الجهة','By destination')} <small class="note">${L('مرّر أو اضغط على الجهة لتفاصيلها','Hover or tap a destination for details')}</small></h4><div class="st-tw"><table class="st-t st-dt"><thead><tr><th>${L('الجهة','Destination')}</th><th class="c-out">${L('المصروف','Dispatched')}</th><th class="c-rs">${L('المحجوز','Reserved')}</th><th>${L('مرات','Times')}</th>${SW?`<th>${L('آخر صرف','Last dispatch')}</th>`:''}<th class="st-barh"></th></tr></thead><tbody>${dl.map(([d,x])=>`<tr><td>${typeof stDn==='function'?stDn(d):esc(d)}</td><td class="num c-out"><b>${x.out?fN(x.out):'—'}</b></td><td class="num c-rs">${x.rs?fN(x.rs):'—'}</td><td class="num">${fN(x.n)}</td>${SW?`<td>${stWhenHTML(x.last)}</td>`:''}<td class="st-barc"><span class="st-bar"><i class="o" style="width:${Math.round(x.out/dmax*100)}%"></i><i class="r" style="width:${Math.round(x.rs/dmax*100)}%"></i></span></td></tr>`).join('')}</tbody></table></div>`:''}
+  ${outs.length?`<h4>${L('حركات الصرف','Dispatch records')} <small class="note">(${outs.length})</small></h4><div class="st-tw"><table class="st-t st-dt"><thead><tr>${SW?`<th>${L('التاريخ','Date')}</th>`:''}<th>${L('الجهة','Destination')}</th><th>${L('رقم المستند','Document no.')}</th><th class="c-out">${L('المصروف','Dispatched')}</th><th class="c-rs">${L('المحجوز','Reserved')}</th><th>${L('التشغيلة','Batch')}</th></tr></thead><tbody>${outs.map(o=>{const dn=typeof stDocNo==='function'?stDocNo(o.doc):'';return `<tr${o.rej?' class="rej"':''}>${SW?`<td>${stWhenHTML(o.w)}</td>`:''}<td>${o.rej?`<span class="st-b bad">${L('مرفوض','Rejected')}</span> `:''}${typeof stDn==='function'?stDn(stDest(o.doc)):esc(o.doc)}</td><td dir="ltr" title="${esc(o.doc)}">${esc(dn||'—')}</td><td class="num c-out"><b>${o.q?fN(o.q):'—'}</b></td><td class="num c-rs">${o.rs?fN(o.rs):'—'}</td><td dir="ltr">${esc(o.b||'')}</td></tr>`}).join('')}</tbody></table></div>`:`<p class="note">${L('ما فيه حركات صرف مسجلة لهذا الصنف.','No dispatch records for this item.')}</p>`}
  </div>`,true);
  if(ST.imgs[k]){const el=document.getElementById('st-pic');const put=u=>{const e=document.getElementById('st-pic');if(e&&ST.cur===k){e.style.backgroundImage=`url(${u})`;e.classList.add('has')}};if(ST.full[k])put(ST.full[k]);else stBE().full(k).then(u=>{if(u){ST.full[k]=u;put(u)}}).catch(()=>{})}}
 /* "INV08502 CARE" → "CARE"; "PUBLIC HEALTH" stays */
@@ -4088,7 +4100,7 @@ async function stSave(){const v=ST.pend;if(!v)return;stUpOv({busy:L('جارٍ ا
   const at=now(),by=S.realUser||S.user,d=v.diff;
   const meta={at,by,file:v.file,rows:v.rows.length,items:v.products,parts:parts.length,ver:at};
   const log={at,by,file:v.file,rows:v.rows.length,items:v.products,first:!!d.first,add:d.add,rm:d.rm,up:d.up,down:d.down,ch:d.ch.slice(0,300).map(c=>({t:c.t,n:(c.n||[]).map(x=>String(x||'').slice(0,90)),from:c.from==null?null:c.from,to:c.to==null?null:c.to}))};
-  await stBE().save(meta,parts,log);ST.pend=null;ST.logs=null;logA('تحديث المخزون',v.file+' · '+v.rows.length+' سطر');stOv('');toast(L('تم تحديث المخزون.','Inventory updated.'))}
+  await stBE().save(meta,parts,log);if(typeof stSeenUpdate==='function')stSeenUpdate(v.rows).catch(()=>{});ST.pend=null;ST.logs=null;logA('تحديث المخزون',v.file+' · '+v.rows.length+' سطر');stOv('');toast(L('تم تحديث المخزون.','Inventory updated.'))}
  catch(e){console.error(e);stUpOv({prev:v,err:saveErr(e)})}}
 
 /* ---------- images (zip with _Index.csv, or loose images) ---------- */
@@ -4220,11 +4232,11 @@ function stDestNames(code){const o=(stCfg().dest||{})[code];if(o&&(o.ar||o.en))r
 function stDestIdx(){if(STC.destIdx)return STC.destIdx;const I={};(ST.rows||[]).forEach(r=>r.out.forEach(o=>{if(/^reject/i.test(o[0]))return;const c=stDest(o[0]);const x=I[c]||(I[c]={out:0,rs:0,recs:0,items:new Set()});x.out+=o[1]||0;x.rs+=o[2]||0;x.recs++;x.items.add(stKeyOf(r))}));STC.destIdx=I;return I}
 const stDocNo=s=>{const m=String(s||'').match(/\b(INV|DN|DO|SO|PO)[-\s]?\d+/i);return m?m[0].toUpperCase().replace(/\s+/,''):''};
 const stDn=(code,extra)=>`<button type="button" class="st-dn" data-dest="${esc(code)}"${extra||''}><span class="st-dn-ar">${esc(stDestNames(code).ar)}</span><small dir="ltr">${esc(code)}</small></button>`;
-function stDestCard(code){const N=stDestNames(code),p=(ST.data||[]).find(x=>x.k===ST.cur);let mine={out:0,rs:0,recs:0};
- if(p)p.rows.forEach(r=>r.out.forEach(o=>{if(!/^reject/i.test(o[0])&&stDest(o[0])===code){mine.out+=o[1]||0;mine.rs+=o[2]||0;mine.recs++}}));
+function stDestCard(code){const N=stDestNames(code),p=(ST.data||[]).find(x=>x.k===ST.cur);let mine={out:0,rs:0,recs:0},mrecs=[];
+ if(p)p.rows.forEach(r=>r.out.forEach(o=>{if(!/^reject/i.test(o[0])&&stDest(o[0])===code){mine.out+=o[1]||0;mine.rs+=o[2]||0;mine.recs++;mrecs.push({doc:o[0],q:o[1]||0,rs:o[2]||0,w:typeof stDocWhen==='function'?stDocWhen(o[0]):null})}}));mrecs.sort((a,b)=>stWhenSort(b.w).localeCompare(stWhenSort(a.w)));
  const all=stDestIdx()[code]||{out:0,rs:0,recs:0,items:new Set()};
  return `<div class="st-pop-h"><b>${esc(N.ar)}</b><span dir="ltr">${esc(N.en)}</span>${N.manual?'':N.auto?`<small>${L('ترجمة تلقائية','Auto-translated')}</small>`:''}</div>
- ${p?`<div class="st-pop-g"><span>${L('هذا الصنف','This item')}</span><div><b class="num">${fN(mine.out)}</b><small>${L('أخذت','taken')}</small></div><div><b class="num">${fN(mine.rs)}</b><small>${L('محجوز لها','reserved')}</small></div><div><b class="num">${fN(mine.recs)}</b><small>${L('مرة','times')}</small></div></div>`:''}
+ ${p?`<div class="st-pop-g"><span>${L('هذا الصنف','This item')}</span><div><b class="num">${fN(mine.out)}</b><small>${L('أخذت','taken')}</small></div><div><b class="num">${fN(mine.rs)}</b><small>${L('محجوز لها','reserved')}</small></div><div><b class="num">${fN(mine.recs)}</b><small>${L('مرة','times')}</small></div></div>${mrecs.length?`<ul class="st-pop-l">${mrecs.slice(0,6).map(x=>`<li><span>${stWhenHTML(x.w)}</span><span dir="ltr">${esc(stDocNo(x.doc)||x.doc.slice(0,24))}</span><b class="num">${x.q?fN(x.q):fN(x.rs)+' '+L('محجوز','res.')}</b></li>`).join('')}${mrecs.length>6?`<li class="note">+${mrecs.length-6}</li>`:''}</ul>`:''}`:''}
  <div class="st-pop-g"><span>${L('كل الأصناف','All items')}</span><div><b class="num">${fN(all.out)}</b><small>${L('أخذت','taken')}</small></div><div><b class="num">${fN(all.rs)}</b><small>${L('محجوز لها','reserved')}</small></div><div><b class="num">${fN(all.items.size)}</b><small>${L('صنف','items')}</small></div></div>
  <p class="st-pop-c" dir="ltr">${esc(code)}</p>${isAdmin()?`<button type="button" class="btn sm" data-act="st-dest-edit" data-dest="${esc(code)}">${L('تعديل الاسم','Edit name')}</button>`:''}`}
 function stPopShow(el){let pp=document.getElementById('stpop');if(!pp){pp=document.createElement('div');pp.id='stpop';pp.className='st-pop';pp.setAttribute('role','tooltip');document.body.appendChild(pp)}
@@ -4413,7 +4425,7 @@ async function stSync(manual){if(!stUp()||STSY.busy||!ST.data)return;if(!manual&
   const at=now(),by=S.realUser||S.user,file='OneDrive · Stock Sheet';
   const meta={at,by,file,rows:p.rows.length,items,parts:parts.length,ver:at,hash,src:'onedrive'};
   const log={at,by,file:file+(manual?'':' (تلقائي)'),rows:p.rows.length,items,first:!!d.first,add:d.add,rm:d.rm,up:d.up,down:d.down,ch:d.ch.slice(0,300).map(c=>({t:c.t,n:(c.n||[]).map(x=>String(x||'').slice(0,90)),from:c.from==null?null:c.from,to:c.to==null?null:c.to}))};
-  await stBE().save(meta,parts,log);ST.logs=null;logA('تحديث المخزون من OneDrive',p.rows.length+' سطر · '+d.ch.length+' تغيير');
+  await stBE().save(meta,parts,log);if(typeof stSeenUpdate==='function')stSeenUpdate(p.rows).catch(()=>{});ST.logs=null;logA('تحديث المخزون من OneDrive',p.rows.length+' سطر · '+d.ch.length+' تغيير');
   if(manual||d.ch.length)toast(d.ch.length?L(`تحدّث المخزون من OneDrive: ${d.ch.length} تغيير.`,`Inventory updated from OneDrive: ${d.ch.length} changes.`):L('تحدّث المخزون من OneDrive.','Inventory updated from OneDrive.'))}
  catch(e){console.error(e);STSY.err=e.message||String(e);if(manual)toast(L('تعذّر التحديث: ','Could not update: ')+STSY.err)}
  finally{STSY.busy=false;renderApp()}}
@@ -4446,6 +4458,26 @@ document.addEventListener('click',ev=>{const d=ev.target.closest&&ev.target.clos
 document.addEventListener('mouseleave',ev=>{if(ev.target&&ev.target.id==='stpop')stPopHide()},true);
 document.addEventListener('scroll',()=>stPopHide(),true);
 window.__stImport=async list=>{const out=[];for(const x of list){try{await stImgFromUrl(x.k,x.url);out.push([x.k,'ok'])}catch(e){out.push([x.k,'ERR '+e.message])}}renderApp();return out};
+
+/* ---------- dispatch dates: date written in the doc text, else the date the invoice first appeared in the file (tracked from 22 Dec 2026) ---------- */
+const STSEEN={m:null,start:0,p:null};
+const stDocKey=d=>String(d||'').toUpperCase().replace(/\s+/g,' ').trim().slice(0,90);
+function stDocDate(d){d=String(d||'');let m=d.match(/\b(20\d\d)[\/.-](\d{1,2})[\/.-](\d{1,2})\b/);if(m)return stDD(+m[1],+m[2],+m[3]);m=d.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})\b/);if(m){let y=+m[3];if(y<100)y+=2000;return stDD(y,+m[2],+m[1])}return ''}
+function stDD(y,mo,d){if(y<2015||y>2100||mo<1||mo>12||d<1||d>31)return '';return y+'-'+p2(mo)+'-'+p2(d)}
+function stSeenDB(){return CFG.mock?null:firebase.firestore().collection('stock').doc('docseen')}
+function stSeenLoad(){if(STSEEN.m)return Promise.resolve(STSEEN);if(STSEEN.p)return STSEEN.p;
+ STSEEN.p=(async()=>{try{if(CFG.mock){const j=JSON.parse(localStorage.getItem('uti-mock-seen')||'null');STSEEN.m=j?j.m:{};STSEEN.start=j?j.start:0}else{const d=await stSeenDB().get();if(d.exists){const x=d.data();STSEEN.m=x.m||{};STSEEN.start=x.start||0}else STSEEN.m={}}
+  if(!STSEEN.start&&stUp()&&(ST.rows||[]).length)await stSeenUpdate(ST.rows,true)}catch(e){console.warn('[seen]',e);STSEEN.m=STSEEN.m||{}}
+  STSEEN.p=null;if(S.tab==='stock')renderApp();return STSEEN})();return STSEEN.p}
+async function stSeenUpdate(rows,baseline){if(!stUp())return;if(!STSEEN.m&&!baseline){await stSeenLoad();if(!STSEEN.m)return}
+ const m=Object.assign({},STSEEN.m||{}),t=now();let add=0;const first=!STSEEN.start;
+ (rows||[]).forEach(r=>(r.out||[]).forEach(o=>{const k=stDocKey(o[0]);if(k&&!(k in m)){m[k]=first?0:t;add++}}));
+ if(!add&&!first)return;const start=STSEEN.start||t;
+ try{if(CFG.mock)localStorage.setItem('uti-mock-seen',JSON.stringify({m,start}));else await stSeenDB().set({m,start,at:t,by:S.realUser||S.user});STSEEN.m=m;STSEEN.start=start}catch(e){console.warn('[seen save]',e)}}
+/* returns {d:'YYYY-MM-DD'|'' , how:'txt'|'seen'|'before'|''} */
+function stDocWhen(doc){const x=stDocDate(doc);if(x)return {d:x,how:'txt'};if(!STSEEN.m)return {d:'',how:''};const v=STSEEN.m[stDocKey(doc)];if(v)return {d:iso(v),how:'seen'};if(v===0||STSEEN.start)return {d:STSEEN.start?iso(STSEEN.start):'',how:'before'};return {d:'',how:''}}
+function stWhenHTML(w){if(!w||!w.d)return '<span class="note">—</span>';if(w.how==='before')return `<small class="note" title="${L('صُرفت قبل بدء تتبّع التواريخ في النظام، والملف ما فيه تاريخ لها','Dispatched before date tracking started; the file has no date for it')}">${L('قبل','Before')} <bdi class="num">${fS(d2ts(w.d))}</bdi></small>`;return `<bdi class="num">${fS(d2ts(w.d))}</bdi>${w.how==='seen'?`<small class="note" title="${L('التاريخ الذي ظهرت فيه الفاتورة في ملف المخزون لأول مرة','The date this invoice first appeared in the stock file')}"> · ${L('ظهرت في الملف','first seen')}</small>`:''}`}
+const stWhenSort=w=>w&&w.d?(w.how==='before'?'0'+w.d:'1'+w.d):'';
 
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){audAct(el);f(el,ev)}});
 document.addEventListener('change',ev=>{const t=ev.target;
