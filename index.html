@@ -4328,7 +4328,21 @@ function stCatMap(){if(STCM)return Promise.resolve(STCM);if(STCMp)return STCMp;
 function stCatFor(p){const m=STCM||{},e=(m.k||{})[p.k];if(e&&(m.cats||{})[e[0]])return {id:e[0],page:e[1]||0};const id=(m.mf||{})[String(p.mf||'').trim().toUpperCase()];return id&&(m.cats||{})[id]?{id,page:0}:null}
 function stCatRow(p){if(!stSees())return'';if(!STCM){stCatMap().then(()=>{if(ST.cur===p.k&&document.querySelector('.st-catrow-wait'))stDetail(p.k)});return '<div class="st-catrow-wait"></div>'}
  const c=stCatFor(p);if(!c)return'';const info=STCM.cats[c.id]||{};
- return `<div class="st-catrow"><span class="st-catico">${P('<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 20a4 4 0 0 1 0-8h12"/>')}</span><div><b>${L('كتالوج الشركة','Manufacturer catalogue')}</b><small dir="ltr">${esc(info.name||c.id)}${info.size?' · '+(info.size/1048576).toFixed(1)+' MB':''}${c.page?` · ${L('صفحة','page')} ${c.page}`:''}</small></div><span class="sp"></span><button class="btn sm" type="button" data-act="st-catopen" data-id="${esc(c.id)}" data-pg="${c.page}">${c.page?L('افتح على صفحة المنتج','Open at this product'):L('افتح الكتالوج','Open')}</button><button class="btn sm ghost" type="button" data-act="st-catdl" data-id="${esc(c.id)}">${L('تنزيل','Download')}</button></div>`}
+ return `<div class="st-catrow"><span class="st-catico">${P('<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 20a4 4 0 0 1 0-8h12"/>')}</span><div><b>${L('كتالوج الشركة','Manufacturer catalogue')}</b><small dir="ltr">${esc(info.name||c.id)}${info.size?' · '+(info.size/1048576).toFixed(1)+' MB':''}${c.page?` · ${L('صفحة','page')} ${c.page}`:''}</small></div><span class="sp"></span><button class="btn sm" type="button" data-act="st-catopen" data-id="${esc(c.id)}" data-pg="${c.page}">${c.page?L('افتح على صفحة المنتج','Open at this product'):L('افتح الكتالوج','Open')}</button>${c.page?`<button class="btn sm" type="button" data-act="st-catpg" data-id="${esc(c.id)}" data-pg="${c.page}" data-k="${esc(p.k)}">${L('حفظ صفحة المنتج فقط','Save product page')}</button>`:''}<button class="btn sm ghost" type="button" data-act="st-catdl" data-id="${esc(c.id)}">${L('تنزيل الكتالوج','Download catalogue')}</button></div>`}
+/* one page of the catalogue as its own PDF, named after the item */
+async function stCatPage(id,pg,k){if(CFG.mock){toast(L('غير متاح في الوضع التجريبي','Not available in demo mode'));return}
+ pg=+pg;if(!pg)return;toast(L('جارٍ تجهيز صفحة المنتج…','Preparing the product page…'));
+ try{const b=await stCatBlob(id);await loadPdfLib();const PL=window.PDFLib;
+  const src=await PL.PDFDocument.load(await (await fetch(b.url)).arrayBuffer(),{ignoreEncryption:true});
+  if(pg>src.getPageCount())throw new Error(L('رقم الصفحة أكبر من عدد صفحات الكتالوج','Page is beyond the catalogue'));
+  const out=await PL.PDFDocument.create();const [pgc]=await out.copyPages(src,[pg-1]);out.addPage(pgc);
+  const p=(ST.data||[]).find(x=>x.k===k)||{};out.setTitle(String((p.ref||'')+' '+(p.name||'')).trim()||b.name);
+  const blob=new Blob([await out.save()],{type:'application/pdf'});
+  const safe=s=>String(s||'').replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim().slice(0,60);
+  const fn=[safe(p.mf),safe(p.ref)||safe(p.name),L('صفحة','p')+pg].filter(Boolean).join(' - ')+'.pdf';
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60e3);
+  logA('حفظ صفحة كتالوج',fn);toast(L('حُفظت صفحة المنتج.','Product page saved.'))}
+ catch(e){console.error(e);toast(L('تعذّر حفظ الصفحة: ','Could not save the page: ')+(e.message||e))}}
 async function stCatBlob(id){if(STCB[id])return STCB[id];const db=firebase.firestore();const m=(await db.doc('catpdf/'+id).get()).data();if(!m)throw new Error(L('الكتالوج غير موجود','Catalogue not found'));
  const parts=[];for(let i=0;i<m.parts;i++){const d=await db.doc('catpdfp/'+id+'_'+i).get();parts.push(d.data().b.toUint8Array())}
  const url=URL.createObjectURL(new Blob(parts,{type:'application/pdf'}));STCB[id]={url,name:m.name||id+'.pdf'};return STCB[id]}
@@ -4369,7 +4383,7 @@ Object.assign(ACT,{'ct-open':el=>catView(+el.dataset.i,false),'ct-pres':()=>catV
  'ct-add1':el=>{const q=document.getElementById('ct-qty');catAdd(el.dataset.k,q?q.value:1);renderApp();if(STC.pres>=0)catView(STC.pres,true);else{const list=catList();catView(list.findIndex(p=>p.k===el.dataset.k),false)}},
  'ct-cart':()=>catCartOv(),'ct-rm':el=>{catReadForm();STC.cart.splice(+el.dataset.i,1);try{store.set('uti.ct.cart',JSON.stringify(STC.cart))}catch(e){}catCartOv();renderApp()},
  'ct-clear':()=>{STC.cart=[];try{store.set('uti.ct.cart','[]')}catch(e){}catCartOv();renderApp()},'ct-pdf':()=>catPDF(),'ct-reserve':()=>catReserve(),
- 'ct-mf':el=>{STC.f.mf=el.dataset.mf;STC.f.n=36;renderApp()},'ct-inc':el=>ctBump(el,1),'st-sync':()=>stSync(true),'st-catopen':el=>stCatOpen(el.dataset.id,el.dataset.pg,false),'st-catdl':el=>stCatOpen(el.dataset.id,0,true),'ct-dec':el=>ctBump(el,-1),'ct-more':()=>{STC.f.n+=36;renderApp()},
+ 'ct-mf':el=>{STC.f.mf=el.dataset.mf;STC.f.n=36;renderApp()},'ct-inc':el=>ctBump(el,1),'st-sync':()=>stSync(true),'st-catopen':el=>stCatOpen(el.dataset.id,el.dataset.pg,false),'st-catdl':el=>stCatOpen(el.dataset.id,0,true),'st-catpg':el=>stCatPage(el.dataset.id,el.dataset.pg,el.dataset.k),'ct-dec':el=>ctBump(el,-1),'ct-more':()=>{STC.f.n+=36;renderApp()},
  'ct-set':()=>stOv(`${stHead(L('إعدادات الكتالوج','Catalogue settings'))}<div class="sh-b"><div class="ct-form"><label>${L('نسبة الربح الافتراضية على التكلفة %','Default margin on cost %')}<input id="cts-m" type="number" min="0" step="1" value="${stMargin()}"></label></div><p class="note">${L('صلاحية «كتالوج المبيعات» تعطيها من الإعدادات ← الصلاحيات.','Grant “Sales catalogue” from Settings → Permissions.')}</p></div><div class="sh-f"><button class="btn pri" type="button" data-act="cts-save">${L('حفظ','Save')}</button></div>`),
  'cts-save':async()=>{const m=+document.getElementById('cts-m').value;try{await stBE2().cfgSave({margin:Math.max(0,m)});STC.q.margin=null;toast(L('حُفظ.','Saved.'));stOv('')}catch(e){toast(saveErr(e))}},
  'st-res':()=>stResOv(),'st-res-ok':el=>stResSet(el.dataset.id,'approved'),'st-res-no':el=>stResSet(el.dataset.id,'rejected'),'st-res-cancel':el=>stResSet(el.dataset.id,'cancelled'),
