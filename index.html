@@ -3940,7 +3940,7 @@ function stWatch(){if(ST.un||!(stSees()||(typeof stSale==='function'&&stSale()))
  ST.un=stBE().watchMeta(async m=>{ST.meta=m;if(!m){ST.data=[];ST.loading=false;renderApp();return}
   try{const parts=await stBE().getParts(m.parts||0);const rows=JSON.parse(parts.join(''));ST.rows=rows;ST.data=stBuild(rows);ST.err=''}catch(e){console.error(e);ST.err=L('تعذّر قراءة بيانات المخزون.','Could not read the inventory data.')}
   try{ST.imgs=await stBE().imgIndex()}catch(e){}
-  ST.loading=false;if(S.tab==='stock'||S.tab==='cat')renderApp()},e=>{console.error(e);ST.loading=false;ST.err=L('ما عندك صلاحية على المخزون، أو تعذّر الاتصال.','No access to inventory, or connection failed.');renderApp()})}
+  ST.loading=false;if(S.tab==='stock'||S.tab==='cat')renderApp();if(typeof stSync==='function'&&S.tab==='stock')setTimeout(()=>stSync(false),1500)},e=>{console.error(e);ST.loading=false;ST.err=L('ما عندك صلاحية على المخزون، أو تعذّر الاتصال.','No access to inventory, or connection failed.');renderApp()})}
 
 /* thumbnails: loaded after render for the visible cards */
 function stLoadThumbs(){document.querySelectorAll('[data-stimg]').forEach(el=>{const k=el.dataset.stimg;if(ST.thumbs[k]){el.style.backgroundImage=`url(${ST.thumbs[k]})`;el.classList.add('has');return}
@@ -3961,9 +3961,9 @@ function stCard(p){return `<button type="button" class="st-card" data-act="st-op
 const stFmtD=(iso,m)=>iso?(m?iso.slice(5,7)+'/'+iso.slice(0,4):iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4)):'—';
 function stRowT(p){return `<tr data-act="st-open" data-k="${esc(p.k)}"><td><span class="st-img sm" data-stimg="${esc(p.k)}">${stIco}</span></td><td dir="ltr"><b>${esc(p.name)}</b><small>${esc(p.ref||'')}</small></td><td dir="ltr">${esc(p.mf||'—')}</td><td class="num">${fN(p.av)} <small>${esc(p.uom||'')}</small></td><td class="num">${p.rs?fN(p.rs):'—'}</td><td><span class="st-exp ${p.es}">${esc(stFmtD(p.exp,p.expM))}</span></td><td dir="ltr">${esc(p.locs.join(', ')||'—')}</td><td class="num">${p.val?fMoney(p.val):'—'}</td></tr>`}
 function stockPanel(){stWatch();
- const resN=typeof STC!=='undefined'&&STC.res?STC.res.filter(r=>r.status==='pending').length:0,resB=`<button class="btn" type="button" data-act="st-res">${L('طلبات الحجز','Reservations')}${resN?` <b class="num">${resN}</b>`:''}</button>`;
- const tools=stUp()?`<div class="st-tools">${resB}<button class="btn pri" type="button" data-act="st-up">${L('تحديث المخزون من الإكسل','Update from Excel')}</button><button class="btn" type="button" data-act="st-imgs">${L('إضافة صور','Add images')}</button><button class="btn" type="button" data-act="st-log">${L('سجل التحديثات','Update history')}</button></div>`:`<div class="st-tools">${resB}<button class="btn" type="button" data-act="st-log">${L('سجل التحديثات','Update history')}</button></div>`;
- const m=ST.meta,upd=m?`<p class="st-upd">${L('آخر تحديث','Last update')}: <b>${fS(m.at)} ${fT(m.at)}</b> · ${esc(nm(emp(m.by)))}${m.file?` · <bdi dir="ltr">${esc(m.file)}</bdi>`:''}</p>`:'';
+ const resN=typeof STC!=='undefined'&&STC.res?STC.res.filter(r=>r.status==='pending').length:0,resB=typeof STC==='undefined'||!(STC.res||[]).length?'':`<button class="btn" type="button" data-act="st-res">${L('طلبات الحجز','Reservations')}${resN?` <b class="num">${resN}</b>`:''}</button>`;
+ const tools=stUp()?`<div class="st-tools">${resB}<button class="btn pri" type="button" data-act="st-sync"${typeof STSY!=='undefined'&&STSY.busy?' disabled':''}>${typeof STSY!=='undefined'&&STSY.busy?L('جارٍ التحديث…','Updating…'):L('تحديث من OneDrive','Update from OneDrive')}</button><button class="btn" type="button" data-act="st-up">${L('رفع ملف يدوي','Upload a file')}</button><button class="btn" type="button" data-act="st-imgs">${L('إضافة صور','Add images')}</button><button class="btn" type="button" data-act="st-log">${L('سجل التحديثات','Update history')}</button></div>`:`<div class="st-tools">${resB}<button class="btn" type="button" data-act="st-log">${L('سجل التحديثات','Update history')}</button></div>`;
+ const m=ST.meta,upd=m?`<p class="st-upd">${L('آخر تحديث','Last update')}: <b>${fS(m.at)} ${fT(m.at)}</b> · ${esc(nm(emp(m.by)))}${m.src==='onedrive'?` · <span class="st-b ok">${L('مرتبط تلقائيًا بملف OneDrive','Auto-linked to OneDrive')}</span>`:m.file?` · <bdi dir="ltr">${esc(m.file)}</bdi>`:''}${typeof STSY!=='undefined'&&STSY.chk?` · <small>${L('آخر فحص','Last check')} ${fT(STSY.chk)}</small>`:''}${typeof STSY!=='undefined'&&STSY.err?` · <small class="err">${esc(STSY.err)}</small>`:''}</p>`:'';
  if(ST.err)return `<div class="st">${tools}<p class="err">${esc(ST.err)}</p></div>`;
  if(!ST.data)return `<div class="st">${tools}<p class="note ld">${L('جارٍ تحميل المخزون…','Loading inventory…')}</p></div>`;
  if(!ST.data.length)return `<div class="st">${tools}<div class="empty"><p><b>${L('ما فيه بيانات مخزون بعد','No inventory data yet')}</b></p><p class="note">${stUp()?L('اضغط «تحديث المخزون من الإكسل» وارفع ملف المخزون. النظام يقرأ الأصناف والكميات والصلاحيات وحركات الصرف.','Press “Update from Excel” and upload the stock file.'):L('ينتظر أول رفع لملف المخزون.','Waiting for the first stock file upload.')}</p></div></div>`;
@@ -4306,6 +4306,27 @@ function ctSave(){try{store.set('uti.ct.cart',JSON.stringify(STC.cart))}catch(e)
 function ctReView(){if(!document.querySelector('.ct-v'))return;const list=catList();if(STC.pres>=0)catView(STC.pres,true);else{const i=list.findIndex(p=>p.k===ST.cur);if(i>=0)catView(i,false)}}
 function ctBump(el,d){const inCart=!!document.querySelector('.ct2-cart');if(inCart)catReadForm();let c=el.dataset.i!=null?STC.cart[+el.dataset.i]:STC.cart.find(x=>x.k===el.dataset.k);if(!c)return;
  c.qty=Math.max(0,c.qty+d);if(!c.qty)STC.cart=STC.cart.filter(x=>x!==c);ctSave();renderApp();if(inCart)catCartOv();else ctReView()}
+/* ---------- live link to the OneDrive workbook (via mail worker /stockfile) ---------- */
+const STSY={busy:false,last:0,chk:0,err:''};
+async function stSync(manual){if(!stUp()||STSY.busy||!ST.data)return;if(!manual&&(CFG.mock||Date.now()-STSY.last<10*60e3||document.hidden))return;
+ STSY.busy=true;STSY.last=Date.now();STSY.err='';if(manual)renderApp();
+ try{let buf,hash;
+  if(CFG.mock){throw new Error(L('غير متاح في الوضع التجريبي','Not available in demo mode'))}
+  const t=await firebase.auth().currentUser.getIdToken();const r=await fetch(MAIL_URL+'/stockfile',{method:'POST',headers:{Authorization:'Bearer '+t}});
+  if(!r.ok){let j={};try{j=await r.json()}catch(e){}const m=String(j.error||('HTTP '+r.status));throw new Error(/not configured/.test(m)?L('رابط OneDrive ما انضاف بعد','The OneDrive link is not set up yet'):/Anyone|not an Excel/.test(m)?L('الرابط لازم يكون «أي شخص معه الرابط يقدر يعرض»','The link must be "Anyone with the link can view"'):m)}
+  hash=r.headers.get('X-Hash')||'';STSY.chk=now();
+  if(hash&&ST.meta&&ST.meta.hash===hash){if(manual)toast(L('المخزون محدّث، ما فيه تغيير في الملف.','Up to date — the file has not changed.'));return}
+  buf=await r.arrayBuffer();const p=await stParseFile(new File([buf],'Stock Sheet (OneDrive).xlsx'));
+  if(!p.rows.length)throw new Error(p.warn.join(' · ')||L('ما لقيت أصناف في الملف','No items found in the file'));
+  const d=stDiff(ST.rows,p.rows),items=stBuild(p.rows).length,js=JSON.stringify(p.rows),CH=700000,parts=[];for(let i=0;i<js.length;i+=CH)parts.push(js.slice(i,i+CH));
+  const at=now(),by=S.realUser||S.user,file='OneDrive · Stock Sheet';
+  const meta={at,by,file,rows:p.rows.length,items,parts:parts.length,ver:at,hash,src:'onedrive'};
+  const log={at,by,file:file+(manual?'':' (تلقائي)'),rows:p.rows.length,items,first:!!d.first,add:d.add,rm:d.rm,up:d.up,down:d.down,ch:d.ch.slice(0,300).map(c=>({t:c.t,n:(c.n||[]).map(x=>String(x||'').slice(0,90)),from:c.from==null?null:c.from,to:c.to==null?null:c.to}))};
+  await stBE().save(meta,parts,log);ST.logs=null;logA('تحديث المخزون من OneDrive',p.rows.length+' سطر · '+d.ch.length+' تغيير');
+  if(manual||d.ch.length)toast(d.ch.length?L(`تحدّث المخزون من OneDrive: ${d.ch.length} تغيير.`,`Inventory updated from OneDrive: ${d.ch.length} changes.`):L('تحدّث المخزون من OneDrive.','Inventory updated from OneDrive.'))}
+ catch(e){console.error(e);STSY.err=e.message||String(e);if(manual)toast(L('تعذّر التحديث: ','Could not update: ')+STSY.err)}
+ finally{STSY.busy=false;renderApp()}}
+setInterval(()=>{if(S&&S.tab==='stock')stSync(false)},60e3);
 /* ---------- wiring ---------- */
 {const __pn=panel;panel=function(){return S.tab==='cat'?catPanel():__pn()}}
 {const __ra=renderApp;renderApp=function(){__ra.apply(this,arguments);if(S.tab==='cat'||S.tab==='stock')setTimeout(stLoadThumbs,0);if(S.tab==='stock'||S.tab==='cat')stWatch2()}}
@@ -4315,7 +4336,7 @@ Object.assign(ACT,{'ct-open':el=>catView(+el.dataset.i,false),'ct-pres':()=>catV
  'ct-add1':el=>{const q=document.getElementById('ct-qty');catAdd(el.dataset.k,q?q.value:1);renderApp();if(STC.pres>=0)catView(STC.pres,true);else{const list=catList();catView(list.findIndex(p=>p.k===el.dataset.k),false)}},
  'ct-cart':()=>catCartOv(),'ct-rm':el=>{catReadForm();STC.cart.splice(+el.dataset.i,1);try{store.set('uti.ct.cart',JSON.stringify(STC.cart))}catch(e){}catCartOv();renderApp()},
  'ct-clear':()=>{STC.cart=[];try{store.set('uti.ct.cart','[]')}catch(e){}catCartOv();renderApp()},'ct-pdf':()=>catPDF(),'ct-reserve':()=>catReserve(),
- 'ct-mf':el=>{STC.f.mf=el.dataset.mf;STC.f.n=36;renderApp()},'ct-inc':el=>ctBump(el,1),'ct-dec':el=>ctBump(el,-1),'ct-more':()=>{STC.f.n+=36;renderApp()},
+ 'ct-mf':el=>{STC.f.mf=el.dataset.mf;STC.f.n=36;renderApp()},'ct-inc':el=>ctBump(el,1),'st-sync':()=>stSync(true),'ct-dec':el=>ctBump(el,-1),'ct-more':()=>{STC.f.n+=36;renderApp()},
  'ct-set':()=>stOv(`${stHead(L('إعدادات الكتالوج','Catalogue settings'))}<div class="sh-b"><div class="ct-form"><label>${L('نسبة الربح الافتراضية على التكلفة %','Default margin on cost %')}<input id="cts-m" type="number" min="0" step="1" value="${stMargin()}"></label></div><p class="note">${L('صلاحية «كتالوج المبيعات» تعطيها من الإعدادات ← الصلاحيات.','Grant “Sales catalogue” from Settings → Permissions.')}</p></div><div class="sh-f"><button class="btn pri" type="button" data-act="cts-save">${L('حفظ','Save')}</button></div>`),
  'cts-save':async()=>{const m=+document.getElementById('cts-m').value;try{await stBE2().cfgSave({margin:Math.max(0,m)});STC.q.margin=null;toast(L('حُفظ.','Saved.'));stOv('')}catch(e){toast(saveErr(e))}},
  'st-res':()=>stResOv(),'st-res-ok':el=>stResSet(el.dataset.id,'approved'),'st-res-no':el=>stResSet(el.dataset.id,'rejected'),'st-res-cancel':el=>stResSet(el.dataset.id,'cancelled'),
