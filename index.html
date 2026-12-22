@@ -1349,6 +1349,9 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .st-zbar span{color:#fff;min-width:52px;text-align:center;font-size:13px}
 .st-zx{z-index:5;background:rgba(255,255,255,.9);color:#111;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .st-zbar,.st-zoom p{position:relative;z-index:4}
+.bk-guide{border-color:var(--coral);background:var(--coral-soft)}.bk-guide .btn{margin-inline-start:auto}
+.bk-prog{position:fixed;z-index:2000;bottom:max(16px,env(safe-area-inset-bottom));inset-inline:16px;max-width:460px;margin-inline:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 16px;display:grid;gap:6px}
+.bk-prog i{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bk-prog em{display:block;height:100%;background:var(--brand);transition:width .2s}.bk-prog small{color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -3607,6 +3610,64 @@ function toolsBox(){const nR=(S.reqs||[]).length,nP=PAY.ready?PAY.reqs.length:0,
 {const __sp=settingsPanel;settingsPanel=function(){return (realOwner()&&!S.as?toolsBox():'')+__sp()}}
 Object.assign(ACT,{'demo-start':()=>demoStart(),'demo-end':()=>demoEnd(),'rst-open':()=>{S.rst={};renderApp()},'rst-cancel':()=>{S.rst=null;renderApp()},'rst-go':()=>resetRun()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demoBadge);else setTimeout(demoBadge,0);
+
+/* ===== النسخة الاحتياطية الكاملة (كل البيانات + كل الملفات) + تذكير أسبوعي ===== */
+const BK={at:null,loaded:false,busy:false};
+function bkLoad(){if(BK.loaded||CFG.mock||!window.firebase||!firebase.auth().currentUser)return;BK.loaded=true;firebase.firestore().collection('config').doc('backup').get().then(d=>{BK.at=d.exists?(d.data().at||null):0;BK.info=d.exists?d.data():null;renderApp()}).catch(()=>{BK.loaded=false})}
+const bkDays=()=>BK.at?Math.floor((now()-BK.at)/DAY):null;
+function bkBanner(){if(!ownerOnly())return '';bkLoad();if(BK.at===null)return '';const d=bkDays();if(d!==null&&d<7)return '';
+ return `<div class="guide bk-guide"><b>${L('النسخة الاحتياطية الأسبوعية','Weekly backup')}</b><span>${d===null?L('ما نزّلت نسخة احتياطية كاملة إلى الآن.','You have not downloaded a full backup yet.'):L(`آخر نسخة احتياطية قبل ${d} يوم.`,`Last full backup was ${d} days ago.`)} ${L('نزّلها واحفظها في مجلدك الخاص على OneDrive أو هارد خارجي.','Download it and keep it in your private OneDrive folder or an external drive.')}</span><button type="button" class="btn pri sm" data-act="bk-full"${S.bkBusy?' disabled':''}>${S.bkBusy?L('جارٍ التجهيز…','Preparing…'):L('نزّل نسخة الآن','Download backup now')}</button></div>`}
+{const _sb=staffBanner;staffBanner=function(){return _sb.apply(this,arguments)+bkBanner()}}
+function bkProg(t,p){let el=document.getElementById('bkprog');if(!t){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='bkprog';el.className='bk-prog';el.setAttribute('role','status');document.body.appendChild(el)}el.innerHTML=`<b>${L('النسخة الاحتياطية','Backup')}</b><span>${t}</span>${p!=null?`<i><em style="width:${Math.max(2,Math.min(100,p))}%"></em></i>`:''}<small>${L('لا تقفل الصفحة حتى ينتهي.','Keep this page open until it finishes.')}</small>`}
+const bkDataUrlBlob=u=>{const m=/^data:([^;,]+)(;base64)?,(.*)$/.exec(u||'');if(!m)return null;const b=atob(m[3]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:m[1]})};
+const bkExt=t=>/webp/.test(t)?'.webp':/png/.test(t)?'.png':/gif/.test(t)?'.gif':'.jpg';
+async function bkSha(s){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+const __fbOld=fullBackup;
+fullBackup=async function(){if(!ownerOnly()||S.bkBusy)return;if(CFG.mock)return __fbOld();S.bkBusy=true;S.audMute=1;renderApp();
+ const db=firebase.firestore(),cnt={},files={},bad=[];const add=(k,n)=>{files[k]=(files[k]||0)+(n||1)};
+ try{await loadZip();await loadXLSX();const z=new window.JSZip(),X=window.XLSX;
+  // 1) كل المجموعات
+  const C=['employees','salaries','config','counters','requests','suppliers','porders','hrfiles','hrnotes','hrdocs','wreports','tasks','audit','presence','att','attdev','attusers','payreqs','payinv','paysup','staffidx','loginreq','stock','stocklog','stockquote','stockres','catpdf'];
+  const D={exportedAt:new Date().toISOString(),by:S.user,project:'utit-requests'};let stockParts={};
+  for(const [i,c] of C.entries()){bkProg(L('قراءة البيانات: ','Reading data: ')+c,i/C.length*15);try{const q=await db.collection(c).get();D[c]={};q.forEach(x=>{if(c==='stock'&&/^p\d+$/.test(x.id)){stockParts[x.id]=x.data().d||'';return}D[c][x.id]=x.data()});cnt[c]=q.size}catch(e){console.warn(c,e);bad.push(c+': '+(e.code||e.message))}}
+  const dj=JSON.stringify(D,(k,v)=>v&&typeof v.toDate==='function'?v.toDate().toISOString():v,1);z.file('البيانات/data.json',dj);
+  // 2) مستندات الموظفين
+  const docs=D.hrdocs||{},used={};let i=0;for(const id of Object.keys(docs)){i++;bkProg(L('مستندات الموظفين','Employee documents')+` ${i}/${Object.keys(docs).length}`,15+i/Math.max(1,Object.keys(docs).length)*10);const m=docs[id],e=emp(m.emp);let n=safeName((e.no||'')+' - '+(e.ar||m.emp))+'/'+safeName(((HK.find(x=>x[0]===m.kind)||HK[8])[1])+' - '+m.name);if(used[n]){const j=n.lastIndexOf('.');n=(j>0?n.slice(0,j):n)+' ('+(++used[n])+')'+(j>0?n.slice(j):'')}else used[n]=1;try{z.file('مستندات الموظفين/'+n,b642blob(await BE.hrGetDoc(id,m.n),m.type));add('hrdocs')}catch(x){bad.push('hrdoc '+id)}}
+  // 3) إثباتات المهام
+  const tks=D.tasks||{};for(const id of Object.keys(tks)){const t=tks[id];if(!t.pN)continue;try{z.file('إثباتات المهام/'+safeName(id+' - '+(t.pName||'proof')),b642blob(await BE.tkGetProof(id,t.pN),t.pType));add('proofs')}catch(x){bad.push('proof '+id)}}
+  // 4) طلبات السداد ومرفقاتها
+  const prs=Object.entries(D.payreqs||{}).map(([id,r])=>Object.assign({id},r));i=0;for(const r of prs){i++;bkProg(L('طلبات السداد','Payment requests')+` ${i}/${prs.length}`,25+i/Math.max(1,prs.length)*10);try{const b=await payAddToZip(z.folder('طلبات السداد').folder(safeName(payCoName(r.co,'ar'))).folder(safeName(nm(emp(r.emp),'ar'))).folder(payFolder(r)),r);add('payreqs');add('payfiles',(r.files||[]).length-b);if(b)bad.push('pay '+r.ref+': '+b)}catch(x){bad.push('pay '+r.ref)}}
+  if(prs.length)try{z.file('طلبات السداد/كشف طلبات السداد.xlsx',await payXlsxBlob(prs))}catch(x){}
+  // 5) المخزون
+  let rows=[];const sm=(D.stock||{}).meta;if(sm){try{const js=Array.from({length:sm.parts||0},(_,j)=>stockParts['p'+j]||'').join('');rows=JSON.parse(js);z.file('المخزون/بيانات المخزون.json',js);
+   const ws=X.utils.aoa_to_sheet([['الورقة','الموقع','الشركة','رقم الصنف','الاسم','كود نوبكو','الوحدة','التشغيلة','التصنيع','الانتهاء','المستلم','المتاح','المحجوز','الصرف (الجهة · الكمية · المحجوز)','ملاحظات']].concat(rows.map(r=>[r.sh,r.loc,r.mf,r.ref,r.name,r.nup,r.uom,r.batch,r.mfd,r.exp||r.expT,r.rcv,r.av,r.rs,(r.out||[]).map(o=>o[0]+' · '+o[1]+(o[2]?' · '+o[2]:'')).join(' | '),r.rem])));ws['!cols']=[{wch:10},{wch:8},{wch:14},{wch:16},{wch:44},{wch:14},{wch:8},{wch:14},{wch:11},{wch:11},{wch:8},{wch:8},{wch:8},{wch:60},{wch:20}];const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'المخزون');z.file('المخزون/المخزون.xlsx',X.write(wb,{type:'array',bookType:'xlsx'}));add('stockrows',rows.length)}catch(x){bad.push('stock data')}}
+  const nameOf={};rows.forEach(r=>{const k=stKeyOf(r);if(!nameOf[k])nameOf[k]=r.name});
+  // 6) صور الأصناف (الكاملة + الأصلية قبل التحسين)
+  const ik=Object.keys(((D.stock||{}).imgs||{}).k||{});i=0;for(const k of ik){i++;if(i%10===1)bkProg(L('صور الأصناف','Item images')+` ${i}/${ik.length}`,35+i/Math.max(1,ik.length)*25);try{const d=await db.collection('stockimgf').doc(k).get();const x=d.exists?d.data():{};let u=x.f;if(!u){const t=await db.collection('stockimg').doc(k).get();u=t.exists?t.data().t:''}const b=bkDataUrlBlob(u);if(!b){bad.push('img '+k);continue}const nm2=safeName(k+(nameOf[k]?' - '+String(nameOf[k]).slice(0,60):''));z.file('صور الأصناف/'+nm2+bkExt(b.type),b);add('images');if(x.o){const ob=bkDataUrlBlob(x.o);if(ob){z.file('صور الأصناف/الأصلية قبل التحسين/'+nm2+bkExt(ob.type),ob);add('imgorig')}}}catch(e){bad.push('img '+k)}}
+  // 7) كتالوجات الشركات
+  const cats=Object.entries(D.catpdf||{});i=0;for(const [id,c] of cats){i++;bkProg(L('كتالوجات الشركات','Company catalogues')+` ${i}/${cats.length} · ${c.name||id}`,60+i/Math.max(1,cats.length)*15);try{const parts=[];for(let j=0;j<(c.parts||0);j++){const p=await db.collection('catpdfp').doc(id+'_'+j).get();if(!p.exists)throw new Error('part');parts.push(p.data().b.toUint8Array())}const blob=new Blob(parts,{type:'application/pdf'});if(c.size&&blob.size!==c.size)throw new Error('size');z.file('كتالوجات الشركات/'+safeName(c.name||id),blob);add('catalogs')}catch(e){bad.push('catalog '+(c.name||id))}}
+  // 8) سجلات المنشأة
+  if(H.key===hrKey()){try{z.file('سجلات المنشأة.xlsx',await hrRegisters())}catch(x){}}
+  // 9) فهرس + اقرأني
+  const sha=await bkSha(dj);const man={createdAt:D.exportedAt,by:S.user,dataSha256:sha,collections:cnt,files,problems:bad};z.file('البيانات/manifest.json',JSON.stringify(man,null,1));
+  const lines=['نسخة احتياطية كاملة من نظام الطلبات الداخلية — UTiTCo','التاريخ: '+new Date().toLocaleString('en-GB'),'نزّلها: '+S.user,'','المحتويات:',
+   '- البيانات/data.json : كل بيانات النظام كما هي (الموظفون، الرواتب، الطلبات، الإجازات، طلبات السداد، ملفات الموظفين، التقارير، المهام، المشتريات، المخزون، الحجوزات، الإعدادات، سجل المراقبة، الحضور). منه يُسترجع النظام بالكامل.',
+   '- البيانات/manifest.json : عدد السجلات في كل جزء + بصمة SHA-256 للتحقق إن الملف ما تغيّر.',
+   '- مستندات الموظفين : '+(files.hrdocs||0)+' مستند','- إثباتات المهام : '+(files.proofs||0)+' ملف','- طلبات السداد : '+(files.payreqs||0)+' طلب بمرفقاتها ('+(files.payfiles||0)+' مرفق) + كشف Excel',
+   '- المخزون : المخزون.xlsx ('+(files.stockrows||0)+' سطر) + بيانات المخزون.json','- صور الأصناف : '+(files.images||0)+' صورة (والأصلية قبل التحسين: '+(files.imgorig||0)+')','- كتالوجات الشركات : '+(files.catalogs||0)+' كتالوج PDF','- سجلات المنشأة.xlsx : كشوف جاهزة للطباعة','',
+   'عدد السجلات: '+Object.entries(cnt).map(([k,v])=>k+' '+v).join('، '),bad.length?'\r\nتنبيه — تعذّر تنزيل: '+bad.join('، '):'تم التحقق: كل الملفات نزلت بدون أخطاء.','',
+   'تحذير: هذا الملف فيه هويات وحسابات بنكية وبيانات موظفين. احفظه في مجلد خاص (OneDrive أو هارد خارجي) ولا ترسله لأحد.','للاسترجاع: احتفظ بآخر 4 نسخ أسبوعية على الأقل.'];
+  z.file('اقرأني.txt','\uFEFF'+lines.join('\r\n'));
+  // 10) الضغط والتحقق
+  bkProg(L('جارٍ ضغط الملف…','Compressing…'),76);const blob=await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}},m=>bkProg(L('جارٍ ضغط الملف…','Compressing…')+' '+Math.round(m.percent)+'%',76+m.percent*0.18));
+  bkProg(L('جارٍ التحقق من الملف…','Verifying the file…'),95);const chk=await window.JSZip.loadAsync(blob);const dj2=await chk.file('البيانات/data.json').async('string');if(await bkSha(dj2)!==sha)throw new Error('verify');
+  const nf=Object.keys(chk.files).filter(n=>!chk.files[n].dir).length;
+  await saveFile('نسخة-كاملة-utitco-'+iso(now())+'.zip',blob);
+  const info={at:now(),by:S.user,bytes:blob.size,files:nf,counts:cnt,problems:bad.length};try{await db.collection('config').doc('backup').set(info);BK.at=info.at;BK.info=info}catch(x){}
+  logA('نسخة احتياطية كاملة',fN(blob.size/1048576,1)+' MB · '+nf+' ملف'+(bad.length?' · تعذّر '+bad.length:''));
+  bkProg('');toast(bad.length?L(`نزلت النسخة (${fN(blob.size/1048576,1)} MB)، وتعذّر ${bad.length} عنصر — التفاصيل في اقرأني.txt.`,`Backup downloaded (${fN(blob.size/1048576,1)} MB); ${bad.length} item(s) failed — see the readme.`):L(`نزلت النسخة الكاملة وتم التحقق منها: ${nf} ملف · ${fN(blob.size/1048576,1)} MB. احفظها في مكان آمن.`,`Full backup downloaded and verified: ${nf} files · ${fN(blob.size/1048576,1)} MB. Keep it safe.`))}
+ catch(e){console.error(e);bkProg('');toast(L('تعذّر تجهيز النسخة الكاملة: ','Could not prepare the backup: ')+(e.message||e))}
+ S.bkBusy=false;S.audMute=0;renderApp()};
 
 /* ===== Email: notifications + invitations (via the utit-mail worker → Gmail SMTP) ===== */
 const MAIL_URL=String((window.UTI_CONFIG||{}).mailUrl||'https://utit-mail.hamad-d85.workers.dev').replace(/\/$/,'');
