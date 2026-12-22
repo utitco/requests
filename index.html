@@ -3627,7 +3627,7 @@ fullBackup=async function(){if(!ownerOnly()||S.bkBusy)return;if(CFG.mock)return 
  const db=firebase.firestore(),cnt={},files={},bad=[];const add=(k,n)=>{files[k]=(files[k]||0)+(n||1)};
  try{await loadZip();await loadXLSX();const z=new window.JSZip(),X=window.XLSX;
   // 1) كل المجموعات
-  const C=['employees','salaries','config','counters','requests','suppliers','porders','hrfiles','hrnotes','hrdocs','wreports','tasks','audit','presence','att','attdev','attusers','payreqs','payinv','paysup','staffidx','loginreq','stock','stocklog','stockquote','stockres','catpdf'];
+  const C=['employees','config','counters','requests','suppliers','porders','hrfiles','hrnotes','hrdocs','wreports','tasks','audit','presence','att','attdev','attusers','payreqs','payinv','paysup','staffidx','loginreq','stock','stocklog','stockquote','stockres','catpdf'];
   const D={exportedAt:new Date().toISOString(),by:S.user,project:'utit-requests'};let stockParts={};
   for(const [i,c] of C.entries()){bkProg(L('قراءة البيانات: ','Reading data: ')+c,i/C.length*15);try{const q=await db.collection(c).get();D[c]={};q.forEach(x=>{if(c==='stock'&&/^p\d+$/.test(x.id)){stockParts[x.id]=x.data().d||'';return}D[c][x.id]=x.data()});cnt[c]=q.size}catch(e){console.warn(c,e);bad.push(c+': '+(e.code||e.message))}}
   const dj=JSON.stringify(D,(k,v)=>v&&typeof v.toDate==='function'?v.toDate().toISOString():v,1);z.file('البيانات/data.json',dj);
