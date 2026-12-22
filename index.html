@@ -1339,6 +1339,14 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .tab .cnt[data-act]{cursor:pointer}
 .st-pop-l{list-style:none;margin:6px 0 8px;padding:6px 0 0;border-top:1px solid var(--line);display:grid;gap:4px;font-size:12.5px}
 .st-pop-l li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline}
+.st-zoom{justify-content:flex-start}
+.st-zst{position:relative;flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:zoom-in}
+.st-zst img{max-width:min(96vw,1100px);max-height:calc(100vh - 140px);object-fit:contain;background:#fff;border-radius:8px;transform-origin:center center;user-select:none;-webkit-user-drag:none;will-change:transform}
+.st-zst img.zm{cursor:grab}
+.st-zbar{display:flex;gap:6px;align-items:center;margin-top:10px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px}
+.st-zbar button{min-width:40px;height:36px;border:0;border-radius:999px;background:rgba(255,255,255,.9);color:#111;font:600 18px/1 inherit;cursor:pointer;padding:0 12px}
+.st-zbar button[data-stz=fit]{font-size:13px}
+.st-zbar span{color:#fff;min-width:52px;text-align:center;font-size:13px}
 </style>
 </head>
 <body>
@@ -4050,8 +4058,20 @@ function stockPanel(){stWatch();
 /* ---------- overlay ---------- */
 function stOv(h,wide){let o=document.getElementById('stov');if(!o){o=document.createElement('div');o.id='stov';document.body.appendChild(o)}
  o.innerHTML=h?`<div class="ov${wide?'':' mid'} st-ov" data-st="bg"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`:'';document.body.style.overflow=h?'hidden':'';if(h)stLoadThumbs()}
-function stZoom(k){const u=ST.full[k]||ST.thumbs[k];if(!u)return;let z=document.getElementById('stzoom');if(!z){z=document.createElement('div');z.id='stzoom';document.body.appendChild(z)}
- z.innerHTML=`<div class="st-zoom" data-stz="bg" role="dialog" aria-modal="true" aria-label="${L('الصورة','Image')}"><button type="button" class="st-zx" data-stz="x" aria-label="${L('إغلاق','Close')}">${IC.x}</button><img src="${u}" alt="" data-stz="img"><p>${L('اضغط على الصورة للتكبير، وEsc أو خارجها للإغلاق','Click the image to zoom; Esc or click outside to close')}</p></div>`}
+function stZoom(k){let z=document.getElementById('stzoom');if(!z){z=document.createElement('div');z.id='stzoom';document.body.appendChild(z)}
+ const u0=ST.full[k]||ST.thumbs[k];if(!u0)return;
+ z.innerHTML=`<div class="st-zoom" data-stz="bg" role="dialog" aria-modal="true" aria-label="${L('الصورة','Image')}"><button type="button" class="st-zx" data-stz="x" aria-label="${L('إغلاق','Close')}">${IC.x}</button><div class="st-zst" data-stz="stage"><img src="${u0}" alt="" draggable="false"></div><div class="st-zbar"><button type="button" data-stz="out" aria-label="${L('تصغير','Zoom out')}">−</button><span class="num" id="stz-p">100%</span><button type="button" data-stz="in" aria-label="${L('تكبير','Zoom in')}">+</button><button type="button" data-stz="fit">${L('ملء الشاشة','Fit')}</button></div><p>${L('كبّر بالأزرار أو عجلة الماوس أو بإصبعين، واسحب للتحريك. ضغطتين للتكبير السريع. Esc للإغلاق.','Zoom with the buttons, mouse wheel or pinch; drag to move; double-click to zoom; Esc to close.')}</p></div>`;
+ stZInit();if(!ST.full[k])stBE().full(k).then(f=>{if(f){ST.full[k]=f;const im=document.querySelector('#stzoom .st-zst img');if(im)im.src=f}}).catch(()=>{})}
+const STZ={s:1,x:0,y:0};
+function stZApply(){const im=document.querySelector('#stzoom .st-zst img');if(!im)return;im.style.transform=`translate(${STZ.x}px,${STZ.y}px) scale(${STZ.s})`;im.classList.toggle('zm',STZ.s>1.01);const p=document.getElementById('stz-p');if(p)p.textContent=Math.round(STZ.s*100)+'%'}
+function stZSet(s,cx,cy){const st=document.querySelector('#stzoom .st-zst');if(!st)return;s=Math.max(1,Math.min(8,s));const r=st.getBoundingClientRect();if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2}
+ const ox=cx-(r.left+r.width/2),oy=cy-(r.top+r.height/2),k=s/STZ.s;STZ.x=ox-(ox-STZ.x)*k;STZ.y=oy-(oy-STZ.y)*k;STZ.s=s;if(s<=1.001){STZ.x=0;STZ.y=0}stZApply()}
+function stZInit(){STZ.s=1;STZ.x=0;STZ.y=0;stZApply();const st=document.querySelector('#stzoom .st-zst');if(!st)return;const pts=new Map();let last=null,pinch=null,moved=false;
+ st.addEventListener('wheel',e=>{e.preventDefault();stZSet(STZ.s*(e.deltaY<0?1.2:1/1.2),e.clientX,e.clientY)},{passive:false});
+ st.addEventListener('dblclick',e=>{stZSet(STZ.s>1.01?1:2.5,e.clientX,e.clientY)});
+ st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:STZ.s,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}else last={x:e.clientX,y:e.clientY}});
+ st.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);stZSet(pinch.s*d/pinch.d,pinch.cx,pinch.cy);moved=true;return}if(last&&STZ.s>1.01){STZ.x+=e.clientX-last.x;STZ.y+=e.clientY-last.y;last={x:e.clientX,y:e.clientY};moved=true;stZApply()}});
+ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)last=null;else{const v=[...pts.values()][0];last={x:v.x,y:v.y}}};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up)}
 const stHead=t=>`<div class="sh-h"><h2>${t}</h2><button class="x" type="button" data-st="x" aria-label="${L('إغلاق','Close')}">${IC.x}</button></div>`;
 function stDetail(k){const p=(ST.data||[]).find(x=>x.k===k);if(!p)return;ST.cur=k;
  const SW=typeof stDocWhen==='function';if(SW)stSeenLoad();const dest={};p.rows.forEach(r=>r.out.forEach(o=>{if(/^reject/i.test(o[0]))return;const d=stDest(o[0]),x=dest[d]||(dest[d]={out:0,rs:0,n:0,last:null});x.out+=o[1]||0;x.rs+=o[2]||0;x.n++;if(SW){const w=stDocWhen(o[0]);if(w.d&&(!x.last||stWhenSort(w)>stWhenSort(x.last)))x.last=w}}));const dl=Object.entries(dest).filter(x=>x[1].out||x[1].rs).sort((a,b)=>(b[1].out+b[1].rs)-(a[1].out+a[1].rs));const dmax=dl.length?dl[0][1].out+dl[0][1].rs:1;const pend=typeof stPend==='function'?stPend(k):0;
@@ -4158,7 +4178,7 @@ Object.assign(ACT,{'st-open':el=>stDetail(el.dataset.k),'st-up':()=>{ST.pend=nul
  'st-imgdel':async el=>{const k=el.dataset.k;try{await stBE().delImg(k);delete ST.imgs[k];delete ST.thumbs[k];delete ST.full[k];logA('حذف صورة صنف',k);stDetail(k);renderApp()}catch(e){toast(saveErr(e))}}});
 try{const v=store.get('uti.st.view');if(v==='list'||v==='grid')ST.f.view=v}catch(e){}
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-st]');if(!t)return;const a=t.dataset.st;if(a==='x'||(a==='bg'&&ev.target===t)){ev.preventDefault();ev.stopPropagation();ST.cur=null;stOv('')}},true);
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-stz]');if(!t)return;const a=t.dataset.stz;if(a==='img'){t.classList.toggle('big');return}if(a==='x'||(a==='bg'&&ev.target===t)){ev.stopPropagation();document.getElementById('stzoom').innerHTML=''}},true);
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-stz]');if(!t)return;const a=t.dataset.stz;if(a==='in'){stZSet(STZ.s*1.5);return}if(a==='out'){stZSet(STZ.s/1.5);return}if(a==='fit'){stZSet(1);return}if(a==='stage')return;if(a==='x'||(a==='bg'&&ev.target===t)){ev.stopPropagation();document.getElementById('stzoom').innerHTML=''}},true);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const zz=document.getElementById('stzoom');if(zz&&zz.innerHTML){ev.stopPropagation();zz.innerHTML='';return}const o=document.getElementById('stov');if(o&&o.innerHTML){ev.stopPropagation();ST.cur=null;stOv('')}}},true);
 document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.id)return;
  if(t.id==='st-file')stPickFile(t.files[0]);else if(t.id==='st-zip')stImgPick(t.files);else if(t.id==='st-one')stOneImg(t.files[0]);
