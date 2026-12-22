@@ -1319,6 +1319,10 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 @media (max-width:700px){.ct2-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ct2-top select{flex:1;min-width:0;max-width:none}.ct2-tools .btn span{display:none}
  .ct2-line{grid-template-columns:40px minmax(0,1fr) 90px 28px;grid-template-areas:"i n n x" "s s p t"}.ct2-line>.st-img{grid-area:i}.ct2-ln{grid-area:n}.ct2-line>.x{grid-area:x}.ct2-line>.ct2-step{grid-area:s}.ct2-lp{grid-area:p}.ct2-lt{grid-area:t}.ct2-b h3{font-size:12.5px}.ct2-pr b{font-size:15px}}
 .ct2-step button svg{width:17px;height:17px;vertical-align:-3px}
+/* manufacturer catalogue row in item detail */
+.st-catrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--brand) 6%,var(--surface))}
+.st-catrow .sp{flex:1}.st-catrow b{display:block;font-size:13px}.st-catrow small{color:var(--ink-3);font-size:11.5px}
+.st-catico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--brand);color:#fff;flex-shrink:0}.st-catico svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -4002,6 +4006,7 @@ function stDetail(k){const p=(ST.data||[]).find(x=>x.k===k);if(!p)return;ST.cur=
    <div class="st-hi"><h3 dir="ltr">${esc(p.name)}</h3><p class="st-ref" dir="ltr">${esc(p.ref||'')}${p.mf?' · '+esc(p.mf):''}</p><div class="st-bs">${stBadge(p)}</div>
     <div class="st-big"><div><b class="num">${fN(p.av)}</b><span>${L('المتاح','Available')} ${esc(p.uom||'')}</span></div><div><b class="num">${fN(p.rs)}</b><span>${L('محجوز (في الملف)','Reserved (file)')}${pend?` · <bdi class="num">${fN(pend)}</bdi> ${L('حجز مبدئي','pending')}`:''}</span></div><div><b class="num">${fN(p.out)}</b><span>${L('إجمالي المصروف','Total dispatched')}${p.rcv?` · ${L('من','of')} <bdi class="num">${fN(p.rcv)}</bdi> ${L('مستلم','received')}`:''}</span></div><div><b class="num">${p.val?fMoney(p.val):'—'}</b><span>${L('القيمة (ر.س)','Value (SAR)')}</span></div></div>
     ${stUp()?`<div class="st-imgact"><label class="btn sm">${ST.imgs[k]?L('تغيير الصورة','Change image'):L('إضافة صورة','Add image')}<input type="file" accept="image/*" id="st-one" hidden></label>${ST.imgs[k]?`<button class="btn sm danger" type="button" data-act="st-imgdel" data-k="${esc(k)}">${L('حذف الصورة','Remove image')}</button>`:''}</div>${isAdmin()?`<div class="st-urlrow"><input id="st-url" type="url" dir="ltr" placeholder="${L('أو الصق رابط صورة من موقع الشركة المصنعة','or paste an image link from the manufacturer site')}"><button class="btn sm" type="button" data-act="st-imgurl">${L('جلب','Fetch')}</button></div>`:''}`:''}
+    ${typeof stCatRow==='function'?stCatRow(p):''}
    </div></div>
   <h4>${L('البيانات','Details')}</h4>${kv([[L('رقم الصنف / الكتالوج','Item / catalog no.'),ltr(p.ref)],[L('كود نوبكو','NUPCO code'),ltr(p.nup)],[L('كود الوزارة','MOH code'),ltr(p.moh)],[L('الشركة المصنعة','Manufacturer'),ltr(p.mf)],[L('الوحدة / التعبئة','Unit / packing'),ltr([p.uom,p.pk].filter(Boolean).join(' · '))],[L('سعر نوبكو','NUPCO price'),p.np?`<span class="num">${fMoney(p.np)}</span>`:'—'],[L('سعر التكلفة للوحدة','Unit cost'),p.uc?`<span class="num">${fMoney(p.uc)}</span>`:'—'],[L('الموقع في المستودع','Warehouse location'),ltr(p.locs.join(', '))],p.sh.some(x=>/sample/i.test(x))?[L('الورقة','Sheet'),L('عينات','Samples')]:null])}
   <h4>${L('التشغيلات','Batches')} <small class="note">(${p.rows.length})</small></h4>
@@ -4046,7 +4051,7 @@ async function stSave(){const v=ST.pend;if(!v)return;stUpOv({busy:L('جارٍ ا
 function stImgOv(st){st=st||{};stOv(`${stHead(L('إضافة صور للأصناف','Add item images'))}<div class="sh-b">
  ${st.busy?`<p class="note ld">${esc(st.busy)}</p>${st.pct!=null?`<div class="st-prog"><i style="width:${st.pct}%"></i></div>`:''}`:st.res?st.res:`<p>${L('ارفع ملف مضغوط (zip) فيه الصور، أو اختر صور مباشرة. النظام يطابق كل صورة مع الصنف حسب رقم الكتالوج الموجود في اسم الصورة (أو في ملف _Index.csv إذا موجود)، ويصغّر حجمها تلقائياً.','Upload a zip of images or pick images. Each image is matched to an item by the catalog number in its name (or _Index.csv), and resized automatically.')}</p>
  <label class="st-drop"><input type="file" id="st-zip" accept=".zip,image/*" multiple hidden><b>${L('اختر الصور أو الملف المضغوط','Choose images or a zip')}</b><span>${L('أو اسحبها وأفلتها هنا','or drag and drop here')}</span></label>`}
- ${st.err?`<p class="err">${esc(st.err)}</p>`:''}</div>${st.ready?`<div class="sh-f"><button class="btn" type="button" data-st="x">${L('إلغاء','Cancel')}</button><button class="btn pri" type="button" data-act="st-imgsave">${L('ارفع','Upload')} ${fN(st.ready)} ${L('صورة','images')}</button></div>`:''}`)}
+ ${st.err?`<p class="err">${esc(st.err)}</p>`:''}</div>${st.ready||st.cats?`<div class="sh-f"><button class="btn" type="button" data-st="x">${L('إلغاء','Cancel')}</button><button class="btn pri" type="button" data-act="st-imgsave">${L('ارفع','Upload')} ${st.ready?fN(st.ready)+' '+L('صورة','images'):''}${st.ready&&st.cats?' + ':''}${st.cats?fN(st.cats)+' '+L('كتالوج','catalogues'):''}</button></div>`:''}`)}
 function stMatch(fname,catalog){const prods=ST.data||[],byKey={};prods.forEach(p=>{byKey[p.k]=p});
  if(catalog){const k=stNorm(catalog);if(byKey[k])return byKey[k];const hit=prods.find(p=>stNorm(p.ref)&&(stNorm(p.ref)===k||(k.length>=5&&stNorm(p.ref).includes(k))||(stNorm(p.ref).length>=5&&k.includes(stNorm(p.ref)))));if(hit)return hit}
  const f=stNorm(String(fname).replace(/\.[a-z0-9]+$/i,''));let best=null;prods.forEach(p=>{const r=stNorm(p.ref);if(r.length>=4&&f.includes(r)&&(!best||r.length>stNorm(best.ref).length))best=p});return best}
@@ -4055,12 +4060,13 @@ async function stImgPick(files){files=[...(files||[])];if(!files.length)return;i
  try{let items=[],idx={};
   for(const f of files){if(/\.zip$/i.test(f.name)){await loadZip();const z=await JSZip.loadAsync(f);const csv=Object.values(z.files).find(x=>/_?index\.csv$/i.test(x.name));
     if(csv){const t=await csv.async('string');const lines=t.replace(/^\uFEFF/,'').split(/\r?\n/);const hd=stCsv(lines[0]||'').map(x=>x.toLowerCase());const ci=hd.findIndex(x=>/catalog|ref|item\s*no/.test(x)),fi=hd.findIndex(x=>/image|file/.test(x));if(ci>=0&&fi>=0)lines.slice(1).forEach(l=>{const c=stCsv(l);if(c[fi])idx[c[fi].trim().toLowerCase()]=c[ci]})}
-    Object.values(z.files).forEach(x=>{if(!x.dir&&/\.(jpe?g|png|webp|gif|bmp)$/i.test(x.name))items.push({name:x.name.split('/').pop(),get:()=>x.async('blob')})})}
+    Object.values(z.files).forEach(x=>{if(!x.dir&&/\.(jpe?g|png|webp|gif|bmp)$/i.test(x.name))items.push({name:x.name.split('/').pop(),get:()=>x.async('blob')})});
+    const cm=Object.values(z.files).find(x=>/(^|\/)catmap\.json$/i.test(x.name));if(cm&&stUp()){try{const m=JSON.parse(await cm.async('string'));const pdfs=Object.values(z.files).filter(x=>!x.dir&&/\.pdf$/i.test(x.name)).map(x=>({name:x.name.split('/').pop(),get:()=>x.async('uint8array')}));ST.catPend={map:m,pdfs}}catch(e){console.error(e)}}}
    else if(/^image\//.test(f.type))items.push({name:f.name,get:async()=>f})}
   const ok=[],miss=[];items.forEach(it=>{const p=stMatch(it.name,idx[it.name.toLowerCase()]);if(p)ok.push(Object.assign(it,{p}));else miss.push(it.name)});
   const seen=new Set(),uniq=ok.filter(it=>!seen.has(it.p.k)&&seen.add(it.p.k));
-  ST.imgPend=uniq;const rep=ok.filter(it=>ST.imgs[it.p.k]).length;
-  stImgOv({ready:uniq.length,res:`<div class="st-sum"><div><b class="num">${fN(items.length)}</b><span>${L('صورة في الملف','images found')}</span></div><div class="up"><b class="num">${fN(uniq.length)}</b><span>${L('طابقت صنف','matched')}</span></div><div class="down"><b class="num">${fN(miss.length)}</b><span>${L('ما طابقت','unmatched')}</span></div>${rep?`<div><b class="num">${fN(rep)}</b><span>${L('بتستبدل صورة موجودة','replace existing')}</span></div>`:''}</div>
+  ST.imgPend=uniq;const rep=ok.filter(it=>ST.imgs[it.p.k]).length,nc=ST.catPend?ST.catPend.pdfs.length:0;
+  stImgOv({ready:uniq.length,cats:nc,res:`<div class="st-sum">${nc?`<div class="up"><b class="num">${fN(nc)}</b><span>${L('كتالوج شركة','catalogues')}</span></div>`:''}<div><b class="num">${fN(items.length)}</b><span>${L('صورة في الملف','images found')}</span></div><div class="up"><b class="num">${fN(uniq.length)}</b><span>${L('طابقت صنف','matched')}</span></div><div class="down"><b class="num">${fN(miss.length)}</b><span>${L('ما طابقت','unmatched')}</span></div>${rep?`<div><b class="num">${fN(rep)}</b><span>${L('بتستبدل صورة موجودة','replace existing')}</span></div>`:''}</div>
    ${uniq.length?`<div class="st-mgrid">${uniq.slice(0,30).map(it=>`<div><b dir="ltr">${esc(it.p.ref)}</b><small dir="ltr">${esc(it.p.name)}</small></div>`).join('')}</div>${uniq.length>30?`<p class="note">${L('وغيرها','and')} ${fN(uniq.length-30)}…</p>`:''}`:''}
    ${miss.length?`<details class="st-miss"><summary>${L('الصور اللي ما طابقت','Unmatched images')} (${fN(miss.length)})</summary><p class="note">${L('رقم الكتالوج في اسمها ما يطابق أي صنف في ملف المخزون. تقدر تضيفها يدوياً من صفحة الصنف.','Their catalog number does not match any item. You can add them manually from the item page.')}</p><ul dir="ltr">${miss.slice(0,200).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`})}
  catch(e){console.error(e);stImgOv({err:L('تعذّر فتح الملف.','Could not open the file.')})}}
@@ -4068,10 +4074,18 @@ function stCsv(l){const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const 
 async function stResize(blob,max,qual){const bm=await createImageBitmap(blob);const s=Math.min(1,max/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*s)),h=Math.max(1,Math.round(bm.height*s));
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bm,0,0,w,h);bm.close&&bm.close();
  let u=c.toDataURL('image/webp',qual);if(!/^data:image\/webp/.test(u))u=c.toDataURL('image/jpeg',qual);return u}
-async function stImgSave(){const L2=ST.imgPend||[];if(!L2.length)return;let done=0,fail=0;
+async function stImgSave(){const L2=ST.imgPend||[],CP=ST.catPend;if(!L2.length&&!CP)return;let done=0,fail=0,cdone=0,cfail=0;
  for(const it of L2){stImgOv({busy:L('جارٍ رفع الصور…','Uploading images…')+` ${done+fail+1}/${L2.length}`,pct:Math.round((done+fail)/L2.length*100)});
   try{const b=await it.get();const t=await stResize(b,260,.78),f=await stResize(b,1400,.8);await stBE().putImg(it.p.k,t,f,it.name);ST.imgs[it.p.k]=now();ST.thumbs[it.p.k]=t;delete ST.full[it.p.k];done++}catch(e){console.error(e);fail++}}
- ST.imgPend=null;logA('صور المخزون',done+' صورة');stOv('');toast(fail?L(`رُفعت ${done} صورة، وتعذّر ${fail}.`,`${done} uploaded, ${fail} failed.`):L(`رُفعت ${done} صورة.`,`${done} images uploaded.`));renderApp()}
+ if(CP&&!CFG.mock){const db=firebase.firestore(),cats=(CP.map&&CP.map.cats)||{},byName={};Object.entries(cats).forEach(([id,c])=>{byName[String(c.name||'').toLowerCase()]=id});
+  for(const [i,f] of CP.pdfs.entries()){const id=byName[f.name.toLowerCase()];if(!id){cfail++;continue}
+   stImgOv({busy:L('جارٍ رفع الكتالوجات…','Uploading catalogues…')+` ${i+1}/${CP.pdfs.length} · ${f.name}`,pct:Math.round(i/CP.pdfs.length*100)});
+   try{const u=await f.get(),CH=900000,n=Math.ceil(u.length/CH);
+    for(let j=0;j<n;j++)await db.doc('catpdfp/'+id+'_'+j).set({b:firebase.firestore.Blob.fromUint8Array(u.subarray(j*CH,(j+1)*CH))});
+    await db.doc('catpdf/'+id).set({name:f.name,size:u.length,parts:n,at:now(),by:S.user});cdone++}catch(e){console.error(e);cfail++}}
+  try{await db.doc('stock/catmap').set(Object.assign({},CP.map,{at:now(),by:S.user}));if(typeof STCM!=='undefined'){STCM=null;STCMp=null}}catch(e){console.error(e);cfail++}}
+ ST.imgPend=null;ST.catPend=null;logA('صور المخزون',done+' صورة'+(cdone?' · '+cdone+' كتالوج':''));stOv('');
+ toast((fail||cfail)?L(`رُفعت ${done} صورة و${cdone} كتالوج، وتعذّر ${fail+cfail}.`,`${done} images + ${cdone} catalogues uploaded, ${fail+cfail} failed.`):L(`رُفعت ${done} صورة`+(cdone?` و${cdone} كتالوج`:'')+'.',`${done} images`+(cdone?` + ${cdone} catalogues`:'')+' uploaded.'));renderApp()}
 async function stOneImg(file){const k=ST.cur;if(!file||!k)return;try{toast(L('جارٍ رفع الصورة…','Uploading…'));const t=await stResize(file,260,.78),f=await stResize(file,1400,.8);await stBE().putImg(k,t,f,file.name);ST.imgs[k]=now();ST.thumbs[k]=t;ST.full[k]=f;logA('صورة صنف',k);stDetail(k);renderApp();toast(L('حُفظت الصورة.','Image saved.'))}catch(e){console.error(e);toast(saveErr(e))}}
 
 /* ---------- update history ---------- */
@@ -4306,6 +4320,25 @@ function ctSave(){try{store.set('uti.ct.cart',JSON.stringify(STC.cart))}catch(e)
 function ctReView(){if(!document.querySelector('.ct-v'))return;const list=catList();if(STC.pres>=0)catView(STC.pres,true);else{const i=list.findIndex(p=>p.k===ST.cur);if(i>=0)catView(i,false)}}
 function ctBump(el,d){const inCart=!!document.querySelector('.ct2-cart');if(inCart)catReadForm();let c=el.dataset.i!=null?STC.cart[+el.dataset.i]:STC.cart.find(x=>x.k===el.dataset.k);if(!c)return;
  c.qty=Math.max(0,c.qty+d);if(!c.qty)STC.cart=STC.cart.filter(x=>x!==c);ctSave();renderApp();if(inCart)catCartOv();else ctReView()}
+/* ---------- manufacturer catalogues (PDF in Firestore chunks: catpdf/{id} + catpdfp/{id}_{n}; map in stock/catmap) ---------- */
+let STCM=null,STCMp=null;const STCB={};
+function stCatMap(){if(STCM)return Promise.resolve(STCM);if(STCMp)return STCMp;
+ if(CFG.mock){STCM={};return Promise.resolve(STCM)}
+ STCMp=firebase.firestore().doc('stock/catmap').get().then(d=>{STCM=d.exists?d.data():{};return STCM}).catch(()=>{STCM={};return STCM});return STCMp}
+function stCatFor(p){const m=STCM||{},e=(m.k||{})[p.k];if(e&&(m.cats||{})[e[0]])return {id:e[0],page:e[1]||0};const id=(m.mf||{})[String(p.mf||'').trim().toUpperCase()];return id&&(m.cats||{})[id]?{id,page:0}:null}
+function stCatRow(p){if(!stSees())return'';if(!STCM){stCatMap().then(()=>{if(ST.cur===p.k&&document.querySelector('.st-catrow-wait'))stDetail(p.k)});return '<div class="st-catrow-wait"></div>'}
+ const c=stCatFor(p);if(!c)return'';const info=STCM.cats[c.id]||{};
+ return `<div class="st-catrow"><span class="st-catico">${P('<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 20a4 4 0 0 1 0-8h12"/>')}</span><div><b>${L('كتالوج الشركة','Manufacturer catalogue')}</b><small dir="ltr">${esc(info.name||c.id)}${info.size?' · '+(info.size/1048576).toFixed(1)+' MB':''}${c.page?` · ${L('صفحة','page')} ${c.page}`:''}</small></div><span class="sp"></span><button class="btn sm" type="button" data-act="st-catopen" data-id="${esc(c.id)}" data-pg="${c.page}">${c.page?L('افتح على صفحة المنتج','Open at this product'):L('افتح الكتالوج','Open')}</button><button class="btn sm ghost" type="button" data-act="st-catdl" data-id="${esc(c.id)}">${L('تنزيل','Download')}</button></div>`}
+async function stCatBlob(id){if(STCB[id])return STCB[id];const db=firebase.firestore();const m=(await db.doc('catpdf/'+id).get()).data();if(!m)throw new Error(L('الكتالوج غير موجود','Catalogue not found'));
+ const parts=[];for(let i=0;i<m.parts;i++){const d=await db.doc('catpdfp/'+id+'_'+i).get();parts.push(d.data().b.toUint8Array())}
+ const url=URL.createObjectURL(new Blob(parts,{type:'application/pdf'}));STCB[id]={url,name:m.name||id+'.pdf'};return STCB[id]}
+async function stCatOpen(id,pg,dl){if(CFG.mock){toast(L('غير متاح في الوضع التجريبي','Not available in demo mode'));return}
+ let w=null;if(!dl){w=window.open('','_blank');if(w){try{w.document.title=L('جارٍ تحميل الكتالوج…','Loading…');w.document.body.innerHTML='<p style="font:16px system-ui;padding:24px">'+L('جارٍ تحميل الكتالوج…','Loading the catalogue…')+'</p>'}catch(e){}}}
+ if(!STCB[id])toast(L('جارٍ تحميل الكتالوج…','Loading the catalogue…'));
+ try{const b=await stCatBlob(id);logA(dl?'تنزيل كتالوج':'فتح كتالوج',b.name);
+  if(dl||!w){const a=document.createElement('a');a.href=b.url;a.download=b.name;document.body.appendChild(a);a.click();a.remove();if(w)w.close()}
+  else w.location.href=b.url+(+pg?'#page='+(+pg):'')}
+ catch(e){if(w)w.close();toast(L('تعذّر تحميل الكتالوج: ','Could not load the catalogue: ')+(e.message||e))}}
 /* ---------- live link to the OneDrive workbook (via mail worker /stockfile) ---------- */
 const STSY={busy:false,last:0,chk:0,err:''};
 async function stSync(manual){if(!stUp()||STSY.busy||!ST.data)return;if(!manual&&(CFG.mock||Date.now()-STSY.last<10*60e3||document.hidden))return;
@@ -4336,7 +4369,7 @@ Object.assign(ACT,{'ct-open':el=>catView(+el.dataset.i,false),'ct-pres':()=>catV
  'ct-add1':el=>{const q=document.getElementById('ct-qty');catAdd(el.dataset.k,q?q.value:1);renderApp();if(STC.pres>=0)catView(STC.pres,true);else{const list=catList();catView(list.findIndex(p=>p.k===el.dataset.k),false)}},
  'ct-cart':()=>catCartOv(),'ct-rm':el=>{catReadForm();STC.cart.splice(+el.dataset.i,1);try{store.set('uti.ct.cart',JSON.stringify(STC.cart))}catch(e){}catCartOv();renderApp()},
  'ct-clear':()=>{STC.cart=[];try{store.set('uti.ct.cart','[]')}catch(e){}catCartOv();renderApp()},'ct-pdf':()=>catPDF(),'ct-reserve':()=>catReserve(),
- 'ct-mf':el=>{STC.f.mf=el.dataset.mf;STC.f.n=36;renderApp()},'ct-inc':el=>ctBump(el,1),'st-sync':()=>stSync(true),'ct-dec':el=>ctBump(el,-1),'ct-more':()=>{STC.f.n+=36;renderApp()},
+ 'ct-mf':el=>{STC.f.mf=el.dataset.mf;STC.f.n=36;renderApp()},'ct-inc':el=>ctBump(el,1),'st-sync':()=>stSync(true),'st-catopen':el=>stCatOpen(el.dataset.id,el.dataset.pg,false),'st-catdl':el=>stCatOpen(el.dataset.id,0,true),'ct-dec':el=>ctBump(el,-1),'ct-more':()=>{STC.f.n+=36;renderApp()},
  'ct-set':()=>stOv(`${stHead(L('إعدادات الكتالوج','Catalogue settings'))}<div class="sh-b"><div class="ct-form"><label>${L('نسبة الربح الافتراضية على التكلفة %','Default margin on cost %')}<input id="cts-m" type="number" min="0" step="1" value="${stMargin()}"></label></div><p class="note">${L('صلاحية «كتالوج المبيعات» تعطيها من الإعدادات ← الصلاحيات.','Grant “Sales catalogue” from Settings → Permissions.')}</p></div><div class="sh-f"><button class="btn pri" type="button" data-act="cts-save">${L('حفظ','Save')}</button></div>`),
  'cts-save':async()=>{const m=+document.getElementById('cts-m').value;try{await stBE2().cfgSave({margin:Math.max(0,m)});STC.q.margin=null;toast(L('حُفظ.','Saved.'));stOv('')}catch(e){toast(saveErr(e))}},
  'st-res':()=>stResOv(),'st-res-ok':el=>stResSet(el.dataset.id,'approved'),'st-res-no':el=>stResSet(el.dataset.id,'rejected'),'st-res-cancel':el=>stResSet(el.dataset.id,'cancelled'),
