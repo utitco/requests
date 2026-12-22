@@ -3625,7 +3625,7 @@ async function bkSha(s){const h=await crypto.subtle.digest('SHA-256',new TextEnc
 const __fbOld=fullBackup;
 fullBackup=async function(){if(!ownerOnly()||S.bkBusy)return;if(CFG.mock)return __fbOld();S.bkBusy=true;S.audMute=1;renderApp();
  const db=firebase.firestore(),cnt={},files={},bad=[];const add=(k,n)=>{files[k]=(files[k]||0)+(n||1)};
- try{await loadZip();await loadXLSX();const z=new window.JSZip(),X=window.XLSX;
+ try{await loadZip();await loadXLSX();let z=new window.JSZip();const X=window.XLSX;
   // 1) كل المجموعات
   const C=['employees','config','counters','requests','suppliers','porders','hrfiles','hrnotes','hrdocs','wreports','tasks','audit','presence','att','attdev','attusers','payreqs','payinv','paysup','staffidx','loginreq','stock','stocklog','stockquote','stockres','catpdf'];
   const D={exportedAt:new Date().toISOString(),by:S.user,project:'utit-requests'};let stockParts={};
@@ -3658,9 +3658,16 @@ fullBackup=async function(){if(!ownerOnly()||S.bkBusy)return;if(CFG.mock)return 
    'عدد السجلات: '+Object.entries(cnt).map(([k,v])=>k+' '+v).join('، '),bad.length?'\r\nتنبيه — تعذّر تنزيل: '+bad.join('، '):'تم التحقق: كل الملفات نزلت بدون أخطاء.','',
    'تحذير: هذا الملف فيه هويات وحسابات بنكية وبيانات موظفين. احفظه في مجلد خاص (OneDrive أو هارد خارجي) ولا ترسله لأحد.','للاسترجاع: احتفظ بآخر 4 نسخ أسبوعية على الأقل.'];
   z.file('اقرأني.txt','\uFEFF'+lines.join('\r\n'));
-  // 10) الضغط والتحقق
-  bkProg(L('جارٍ ضغط الملف…','Compressing…'),76);const blob=await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}},m=>bkProg(L('جارٍ ضغط الملف…','Compressing…')+' '+Math.round(m.percent)+'%',76+m.percent*0.18));
-  bkProg(L('جارٍ التحقق من الملف…','Verifying the file…'),95);const chk=await window.JSZip.loadAsync(blob);const dj2=await chk.file('البيانات/data.json').async('string');if(await bkSha(dj2)!==sha)throw new Error('verify');
+  // 10) أسماء متوافقة مع ويندوز (بدون رموز ممنوعة/نقطة أو مسافة في النهاية/أسماء محجوزة/طول زائد/تكرار)
+  bkProg(L('تجهيز أسماء الملفات لويندوز…','Making file names Windows-safe…'),75);
+  const RES=/^(con|prn|aux|nul|com\d|lpt\d)$/i,seen={},seg=(x,last)=>{x=String(x).normalize('NFC').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/[<>:"\\|?*]+/g,'-').replace(/\s+/g,' ').trim();let ext='';if(last){const m=/(\.[A-Za-z0-9]{1,6})$/.exec(x);if(m){ext=m[1];x=x.slice(0,-ext.length)}}x=x.slice(0,70).replace(/[ .]+$/,'').replace(/^[ .]+/,'');if(!x)x='_';if(RES.test(x))x='_'+x;return x+ext};
+  const z2=new window.JSZip(),ents=Object.keys(z.files).filter(n=>!z.files[n].dir);const MEDIA=/\.(webp|jpe?g|png|gif|pdf|zip|xlsx|docx)$/i;
+  for(const n of ents){const parts=n.split('/');let p=parts.map((x,j)=>seg(x,j===parts.length-1)).join('/');if(p.length>180){const f=parts[parts.length-1];p=parts.slice(0,-1).map(x=>seg(x).slice(0,30)).join('/')+'/'+seg(f,true)}let q=p,k=2;while(seen[q.toLowerCase()]){const d=p.lastIndexOf('.');q=d>p.lastIndexOf('/')?p.slice(0,d)+' ('+k+')'+p.slice(d):p+' ('+k+')';k++}seen[q.toLowerCase()]=1;if(q!==n)(window.__bkRen=window.__bkRen||[]).push([n,q]);
+   z2.file(q,await z.file(n).async('uint8array'),{compression:MEDIA.test(q)?'STORE':'DEFLATE',date:new Date()})}
+  z=z2;
+  // 11) الضغط والتحقق
+  bkProg(L('جارٍ ضغط الملف…','Compressing…'),76);const blob=await z.generateAsync({type:'blob',compressionOptions:{level:6},platform:'DOS'},m=>bkProg(L('جارٍ ضغط الملف…','Compressing…')+' '+Math.round(m.percent)+'%',76+m.percent*0.18));
+  bkProg(L('جارٍ التحقق من الملف…','Verifying the file…'),95);const chk=await window.JSZip.loadAsync(blob);const dj2=await chk.file('البيانات/data.json').async('string');const badN=Object.keys(chk.files).filter(n=>/[<>:"\\|?*\u0000-\u001f]|[ .]\/|[ .]$/.test(n.replace(/\/$/,''))||n.length>200);if(badN.length)throw new Error('names: '+badN.slice(0,3).join(' | '));if(await bkSha(dj2)!==sha)throw new Error('verify');
   const nf=Object.keys(chk.files).filter(n=>!chk.files[n].dir).length;
   await saveFile('نسخة-كاملة-utitco-'+iso(now())+'.zip',blob);
   const info={at:now(),by:S.user,bytes:blob.size,files:nf,counts:cnt,problems:bad.length};try{await db.collection('config').doc('backup').set(info);BK.at=info.at;BK.info=info}catch(x){}
