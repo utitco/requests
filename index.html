@@ -1347,6 +1347,8 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .st-zbar button{min-width:40px;height:36px;border:0;border-radius:999px;background:rgba(255,255,255,.9);color:#111;font:600 18px/1 inherit;cursor:pointer;padding:0 12px}
 .st-zbar button[data-stz=fit]{font-size:13px}
 .st-zbar span{color:#fff;min-width:52px;text-align:center;font-size:13px}
+.st-zx{z-index:5;background:rgba(255,255,255,.9);color:#111;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.st-zbar,.st-zoom p{position:relative;z-index:4}
 </style>
 </head>
 <body>
@@ -4066,11 +4068,12 @@ const STZ={s:1,x:0,y:0};
 function stZApply(){const im=document.querySelector('#stzoom .st-zst img');if(!im)return;im.style.transform=`translate(${STZ.x}px,${STZ.y}px) scale(${STZ.s})`;im.classList.toggle('zm',STZ.s>1.01);const p=document.getElementById('stz-p');if(p)p.textContent=Math.round(STZ.s*100)+'%'}
 function stZSet(s,cx,cy){const st=document.querySelector('#stzoom .st-zst');if(!st)return;s=Math.max(1,Math.min(8,s));const r=st.getBoundingClientRect();if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2}
  const ox=cx-(r.left+r.width/2),oy=cy-(r.top+r.height/2),k=s/STZ.s;STZ.x=ox-(ox-STZ.x)*k;STZ.y=oy-(oy-STZ.y)*k;STZ.s=s;if(s<=1.001){STZ.x=0;STZ.y=0}stZApply()}
-function stZInit(){STZ.s=1;STZ.x=0;STZ.y=0;stZApply();const st=document.querySelector('#stzoom .st-zst');if(!st)return;const pts=new Map();let last=null,pinch=null,moved=false;
+function stZInit(){STZ.s=1;STZ.x=0;STZ.y=0;stZApply();const st=document.querySelector('#stzoom .st-zst');if(!st)return;const pts=new Map();let last=null,pinch=null,moved=false,downImg=false;
  st.addEventListener('wheel',e=>{e.preventDefault();stZSet(STZ.s*(e.deltaY<0?1.2:1/1.2),e.clientX,e.clientY)},{passive:false});
  st.addEventListener('dblclick',e=>{stZSet(STZ.s>1.01?1:2.5,e.clientX,e.clientY)});
- st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:STZ.s,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}else last={x:e.clientX,y:e.clientY}});
+ st.addEventListener('pointerdown',e=>{downImg=e.target.tagName==='IMG';st.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:STZ.s,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}else last={x:e.clientX,y:e.clientY}});
  st.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);stZSet(pinch.s*d/pinch.d,pinch.cx,pinch.cy);moved=true;return}if(last&&STZ.s>1.01){STZ.x+=e.clientX-last.x;STZ.y+=e.clientY-last.y;last={x:e.clientX,y:e.clientY};moved=true;stZApply()}});
+ st.addEventListener('click',e=>{if(!downImg&&!moved){const z=document.getElementById('stzoom');if(z)z.innerHTML=''}});
  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)last=null;else{const v=[...pts.values()][0];last={x:v.x,y:v.y}}};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up)}
 const stHead=t=>`<div class="sh-h"><h2>${t}</h2><button class="x" type="button" data-st="x" aria-label="${L('إغلاق','Close')}">${IC.x}</button></div>`;
 function stDetail(k){const p=(ST.data||[]).find(x=>x.k===k);if(!p)return;ST.cur=k;
