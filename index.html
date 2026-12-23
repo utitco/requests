@@ -4242,7 +4242,7 @@ async function stImgSave(){const L2=ST.imgPend||[],CP=ST.catPend;if(!L2.length&&
    try{const u=await f.get(),CH=900000,n=Math.ceil(u.length/CH);
     for(let j=0;j<n;j++)await db.doc('catpdfp/'+id+'_'+j).set({b:firebase.firestore.Blob.fromUint8Array(u.subarray(j*CH,(j+1)*CH))});
     await db.doc('catpdf/'+id).set({name:f.name,size:u.length,parts:n,at:now(),by:S.user});cdone++}catch(e){console.error(e);cfail++}}
-  try{await db.doc('stock/catmap').set(Object.assign({},CP.map,{at:now(),by:S.user}));if(typeof STCM!=='undefined'){STCM=null;STCMp=null}}catch(e){console.error(e);cfail++}}
+  try{await db.doc('stock/catmap').set(Object.assign({},CP.map,{at:now(),by:S.user}),{merge:true});if(typeof STCM!=='undefined'){STCM=null;STCMp=null}}catch(e){console.error(e);cfail++}}
  ST.imgPend=null;ST.catPend=null;logA('صور المخزون',done+' صورة'+(cdone?' · '+cdone+' كتالوج':''));stOv('');
  toast((fail||cfail)?L(`رُفعت ${done} صورة و${cdone} كتالوج، وتعذّر ${fail+cfail}.`,`${done} images + ${cdone} catalogues uploaded, ${fail+cfail} failed.`):L(`رُفعت ${done} صورة`+(cdone?` و${cdone} كتالوج`:'')+'.',`${done} images`+(cdone?` + ${cdone} catalogues`:'')+' uploaded.'));renderApp()}
 async function stOneImg(file){const k=ST.cur;if(!file||!k)return;try{toast(L('جارٍ رفع الصورة…','Uploading…'));const t=await stResize(file,260,.78),f=await stResize(file,1400,.8);await stBE().putImg(k,t,f,file.name);ST.imgs[k]=now();ST.thumbs[k]=t;ST.full[k]=f;logA('صورة صنف',k);stDetail(k);renderApp();toast(L('حُفظت الصورة.','Image saved.'))}catch(e){console.error(e);toast(saveErr(e))}}
