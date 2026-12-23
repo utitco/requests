@@ -2552,6 +2552,8 @@ function purchOv(m){if(m.kind==='pxi')return pxiView(m);const s=curSup();if(!s&&
    <div class="sh-h"><h2>${m.id?L('تعديل مورّد','Edit supplier'):L('مورّد جديد','New supplier')}</h2>${x}</div>
    <div class="sh-b"><div class="grid2">${f('code',L('رمز المورّد','Supplier code'),inp('code','text',d.code,'dir="ltr" placeholder="CRR"'))}${f('currency',L('عملة الشراء','Purchase currency'),inp('currency','text',d.currency,'dir="ltr" placeholder="USD"'))}${f('name',L('اسم المورّد','Supplier name'),inp('name','text',d.name),true)}${f('country',L('الدولة (اختياري)','Country (optional)'),inp('country','text',d.country),true)}</div>${m.ask?`<p class="err">${L('سيُحذف المورّد مع كل أصنافه وطلبياته','The supplier will be deleted with all its items and orders')} (<span class="num">${S.pos.filter(o=>o.sup===m.id).length}</span>). ${L('اضغط «تأكيد الحذف» للمتابعة.','Press Confirm delete to continue.')}</p>`:''}</div>
    ${foot(m.id?'psup-del':'')}</form></div>`}
+/* عدّاد الأرقام: لو اثنين رفعوا بنفس اللحظة، يعيد المحاولة بدل ما يطلع خطأ */
+async function txRetry(fn){let e;for(let a=0;a<8;a++){try{return await fn()}catch(x){e=x;if(!/permission-denied|aborted|failed-precondition|unavailable|deadline/.test(x&&x.code||''))throw x;await new Promise(r=>setTimeout(r,100+Math.random()*300*(a+1)))}}throw e}
 const pval=(id,n)=>{const f=$('#'+id);return f&&f.elements[n]?String(f.elements[n].value).trim():''};
 const pclean=o=>{const c=Object.assign({},o);delete c.id;return c};
 async function psave(col,id,data,msg){const m=S.modal;if(m&&m.busy)return;if(m)m.busy=true;try{const nid=await BE.savePurch(col,id,data);toast(msg);return nid}catch(e){if(m)m.busy=false;console.error(e);toast(saveErr(e));return null}}
@@ -3047,7 +3049,7 @@ function payFbBE(){const db=firebase.firestore(),C=db.collection('payreqs'),snap
   payCfgWatch(cb){const go=()=>db.collection('config').doc('pay').onSnapshot(d=>{PAY.cfgErr='';cb(d.exists?d.data():{})},e=>{console.error(e);PAY.cfgErr=e.code||e.message||'error';if(PAY.cfg===null)PAY.cfg=null;renderApp();setTimeout(go,5000)});return go()},
   async payCfgSave(c){await db.collection('config').doc('pay').set(c)},
   payWatch(empKey,cb,err,fld){return (empKey?C.where(fld||'emp','==',empKey):C).onSnapshot(q=>cb(snap(q)),err)},
-  async payNextRef(){const y=new Date().getFullYear(),ref=db.collection('counters').doc('pay'+y);const n=await db.runTransaction(async t=>{const d=await t.get(ref),n=(d.exists?d.data().n:0)+1;t.set(ref,{n});return n});return 'PAY-'+y+'-'+String(n).padStart(4,'0')},
+  async payNextRef(){const y=new Date().getFullYear(),ref=db.collection('counters').doc('pay'+y);const n=await txRetry(()=>db.runTransaction(async t=>{const d=await t.get(ref),n=(d.exists?d.data().n:0)+1;t.set(ref,{n});return n}));return 'PAY-'+y+'-'+String(n).padStart(4,'0')},
   async payCreate(o){const r=C.doc();await r.set(o);return r.id},
   async payUpdate(id,p){await C.doc(id).update(p)},
   async paySaved(id,k){await C.doc(id).update({['saved.'+k]:now()})},
@@ -4798,7 +4800,7 @@ function fbBE(){
   init(){auth.onAuthStateChanged(async u=>{stop();S.owner=false;try{if(u&&u.email&&CFG.ownerHash)S.owner=(await sha(u.email.toLowerCase()))===CFG.ownerHash}catch(e){}if(onUser(u&&u.email,u&&u.emailVerified))watch()})},
   signIn(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({hd:'*',prompt:'select_account'});return auth.signInWithPopup(p)},
   signOut(){return auth.signOut()},
-  async nextRef(){const y=new Date().getFullYear(),ref=db.collection('counters').doc(String(y));const n=await db.runTransaction(async t=>{const d=await t.get(ref),n=(d.exists?d.data().n:0)+1;if(d.exists)t.update(ref,{n});else t.set(ref,{n});return n});return 'UTI-'+y+'-'+String(n).padStart(4,'0')},
+  async nextRef(){const y=new Date().getFullYear(),ref=db.collection('counters').doc(String(y));const n=await txRetry(()=>db.runTransaction(async t=>{const d=await t.get(ref),n=(d.exists?d.data().n:0)+1;if(d.exists)t.update(ref,{n});else t.set(ref,{n});return n}));return 'UTI-'+y+'-'+String(n).padStart(4,'0')},
   async addRequest(r){const d=RQ.doc(),data=Object.assign({},r);delete data.id;await d.set(data);return d.id},
   updateRequest(id,p){return RQ.doc(id).update(p)},
   saveEmployee(key,data,sal){const b=db.batch();b.set(E.doc(key),data,{merge:true});if(sal===null)b.delete(SAL.doc(key));else if(sal!==undefined)b.set(SAL.doc(key),{sal});return b.commit()},
