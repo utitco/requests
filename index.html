@@ -4604,10 +4604,15 @@ function stMvSection(p){const a=stMoves(p);if(!a.length)return STMV.ev?`<h4>${L(
  return `<h4>${L('سجل الحركات','Movement log')} <small class="note">(${L('من تحديثات ملف المخزون','from stock-file updates')})</small></h4><div class="st-tw"><table class="st-t"><thead><tr><th>${L('التاريخ','Date')}</th><th>${L('الحركة','Movement')}</th><th>${L('الكمية','Qty')}</th><th>${L('التشغيلة','Batch')}</th><th>${L('التفاصيل','Details')}</th></tr></thead><tbody>${a.slice(0,25).map(m=>`<tr><td><bdi class="num">${fS(m.at)}</bdi>${m.src==='log'?` <small class="note">${new Date(m.at).toTimeString().slice(0,5)}</small>`:''}</td><td><span class="st-mvl ${m.t==='in'?'in':'out'}">${m.t==='in'?'↑':'↓'} ${stMvLbl(m)}</span></td><td class="num">${fN(m.q)}</td><td dir="ltr">${esc(m.b||'—')}</td><td dir="ltr">${m.t==='disp'?esc(m.doc):m.src==='log'?`<small>${L('المتاح','Available')}: <span class="num">${fN(m.from)}</span> → <span class="num">${fN(m.to)}</span></small>`:''}</td></tr>`).join('')}</tbody></table></div>${a.length>25?`<p class="note">+${a.length-25}</p>`:''}`}
 
 /* ---------- same product in other sizes shares one image ---------- */
-const STFU=new Set(['SIZE','NO','FR','G','MM','CM','ML','M','L','S','XS','XL','XXL','XXXL','SMALL','MEDIUM','LARGE','EXTRA','IN','INCH','GAUGE','CH','MTR','METER','LTR','GM','KG','UL','UM']);
-function stFamName(p){const t=String(p.name||'').toUpperCase().replace(/#/g,' ').replace(/(\d)\s*[X*]\s*(?=\d)/g,'$1x').split(/[\s,;:()\[\]\/\\+&-]+/).filter(Boolean)
- .filter(w=>!STFU.has(w.replace(/\.$/,''))&&!/^\d+([.,]\d+)?(x\d+([.,]\d+)?)*(MM|CM|ML|FR|G|L|M|IN|INCH|"|'|CH|GM|UL|KG|MTR)?\.?$/i.test(w)&&!/^(\d+\/\d+|\d+")$/.test(w));
- return t.join(' ')}
+const STFU=new Set(['SIZE','NO','NO.','FR','G','MM','CM','ML','M','L','S','XS','XL','XXL','XXXL','SMALL','MEDIUM','LARGE','EXTRA','IN','INCH','GAUGE','CH','MTR','METER','LTR','GM','KG','UL','UM','RXN','#']),STSW=new Set(['SIZE','NO','NO.','FR','CH','#','GAUGE']),STUN=new Set(['MM','CM','ML','M','L','G','FR','IN','INCH','CH','GM','KG','UL','UM','MTR','LTR','RXN','TEST','TESTS','T','"']);
+function stFamName(p){const t=String(p.name||'').toUpperCase().replace(/#/g,' # ').replace(/(\d)\s*[X*]\s*(?=\d)/g,'$1X').split(/[\s,;:()\[\]]+/).map(w=>w.replace(/^[-\/.]+|[-\/.]+$/g,'')).filter(Boolean);
+ const out=[];for(let i=0;i<t.length;i++){const w=t[i],pv=t[i-1]||'',nx=(t[i+1]||'').replace(/\.$/,'');
+  if(STFU.has(w.replace(/\.$/,'')))continue;
+  if(/^(SIZE|FR|NO|CH)[-:#.]?\d/.test(w))continue;
+  if(/^\d+$/.test(w)){if(STSW.has(pv.replace(/\.$/,''))||STUN.has(nx)||/^(SIZE|FR|NO|CH)$/.test(pv))continue;out.push(w);continue}
+  if(/^[\d.,\/]+(MM|CM|ML|M|IN|INCH|"|'|G|FR|CH|GM|UL|KG|MTR|L|RXN|T)?(X[\d.,]+(MM|CM|ML|M|IN|"|')?)*(-\d+)*#?$/.test(w))continue;
+  out.push(w)}
+ return out.join(' ')}
 let STFM=null;
 function stFams(){const d=ST.data||[];if(STFM&&STFM.d===d)return STFM;const by={},of={};
  d.forEach(p=>{const n=stFamName(p);if(n.replace(/[^A-Z]/g,'').length<4)return;const f=String(p.mf||'').trim().toUpperCase()+'|'+n;(by[f]=by[f]||[]).push(p.k);of[p.k]=f});
