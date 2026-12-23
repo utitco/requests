@@ -1353,6 +1353,7 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .bk-prog{position:fixed;z-index:2000;bottom:max(16px,env(safe-area-inset-bottom));inset-inline:16px;max-width:460px;margin-inline:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 16px;display:grid;gap:6px}
 .bk-prog i{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bk-prog em{display:block;height:100%;background:var(--brand);transition:width .2s}.bk-prog small{color:var(--ink-3)}
 .st-mvl{display:inline-flex;gap:4px;align-items:baseline;font-size:11.5px;border-radius:99px;padding:1px 8px;white-space:nowrap}.st-mvl.in{background:var(--brand-soft);color:var(--brand-ink)}.st-mvl.out{background:var(--coral-soft);color:var(--coral-ink,#8a3a2a)}.st-card .st-mvl{margin-top:4px;align-self:flex-start}
+.st-picw{display:flex;flex-direction:column;gap:6px;min-width:0}.st-famn{text-align:center;font-size:12px;color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -4092,23 +4093,23 @@ const stNz=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'');
 function stWordHit(p,w){if(p.hay.includes(w))return true;const n=stNz(w);if(n.length>=2){if(!p.hayN)p.hayN=stNz(p.hay);if(p.hayN.includes(n))return true}const sy=STSYN[n];return !!(sy&&sy.some(x=>p.hay.includes(x)))}
 function stFiltered(){const F=ST.f,q=F.q.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean);ST.fuzzy=false;
  const base=p=>(typeof stMvMatch!=='function'||stMvMatch(p,F.mv))&&(!F.mf||p.mf===F.mf)&&(!F.loc||p.locs.includes(F.loc))&&(!F.sh||p.sh.includes(F.sh))&&
-  (!F.st||(F.st==='in'&&p.av>0)||(F.st==='out'&&p.av<=0)||(F.st==='exp'&&p.es==='exp')||(F.st==='s3'&&(p.es==='s3'))||(F.st==='s6'&&(p.es==='s6'))||(F.st==='rs'&&p.rs>0)||(F.st==='img'&&ST.imgs[p.k])||(F.st==='noimg'&&!ST.imgs[p.k]));
+  (!F.st||(F.st==='in'&&p.av>0)||(F.st==='out'&&p.av<=0)||(F.st==='exp'&&p.es==='exp')||(F.st==='s3'&&(p.es==='s3'))||(F.st==='s6'&&(p.es==='s6'))||(F.st==='rs'&&p.rs>0)||(F.st==='img'&&stIK(p.k))||(F.st==='noimg'&&!stIK(p.k)&&stFamLead(p.k)));
  let a=(ST.data||[]).filter(p=>base(p)&&(!words.length||words.every(w=>stWordHit(p,w))));
  if(!a.length&&words.length>1){const isCode=w=>/[a-z]/.test(w)&&/\d/.test(w)&&stNz(w).length>=4;const codes=words.filter(isCode);
   const sc=(ST.data||[]).filter(base).map(p=>{let n=0,c=0;words.forEach(w=>{if(stWordHit(p,w)){n++;if(isCode(w))c++}});return {p,n,c}});
   let best=codes.length?sc.filter(x=>x.c>0):[];if(!best.length){const mx=Math.max(0,...sc.map(x=>x.n));if(mx>=Math.max(2,Math.ceil(words.length/2)))best=sc.filter(x=>x.n===mx)}
   if(best.length){ST.fuzzy=true;return best.sort((x,y)=>y.c-x.c||y.n-x.n||y.p.av-x.p.av).map(x=>x.p).slice(0,200)}}
  a=a.filter(p=>(typeof stMvMatch!=='function'||stMvMatch(p,F.mv))).filter(p=>(!F.mf||p.mf===F.mf)&&(!F.loc||p.locs.includes(F.loc))&&(!F.sh||p.sh.includes(F.sh))&&
-  (!F.st||(F.st==='in'&&p.av>0)||(F.st==='out'&&p.av<=0)||(F.st==='exp'&&p.es==='exp')||(F.st==='s3'&&(p.es==='s3'))||(F.st==='s6'&&(p.es==='s6'))||(F.st==='rs'&&p.rs>0)||(F.st==='img'&&ST.imgs[p.k])||(F.st==='noimg'&&!ST.imgs[p.k])));
+  (!F.st||(F.st==='in'&&p.av>0)||(F.st==='out'&&p.av<=0)||(F.st==='exp'&&p.es==='exp')||(F.st==='s3'&&(p.es==='s3'))||(F.st==='s6'&&(p.es==='s6'))||(F.st==='rs'&&p.rs>0)||(F.st==='img'&&stIK(p.k))||(F.st==='noimg'&&!stIK(p.k)&&stFamLead(p.k))));
  const by={name:(x,y)=>x.name.localeCompare(y.name),avd:(x,y)=>y.av-x.av,ava:(x,y)=>x.av-y.av,exp:(x,y)=>(x.exp||'9999').localeCompare(y.exp||'9999'),val:(x,y)=>y.val-x.val,out:(x,y)=>y.out-x.out,mv:(x,y)=>((stLast(y)||{}).at||0)-((stLast(x)||{}).at||0)};
  return a.sort(by[F.sort]||by.name)}
 function stBadge(p){const e=p.es&&p.es!=='ok'?STEXP[p.es]:null;return `${p.av<=0?`<span class="st-b bad">${L('نفد','Out of stock')}</span>`:''}${e?`<span class="st-b ${e[2]}">${L(e[0],e[1])}</span>`:''}${p.rs>0?`<span class="st-b">${L('محجوز','Reserved')} <bdi class="num">${fN(p.rs)}</bdi></span>`:''}`}
-function stCard(p){return `<button type="button" class="st-card" data-act="st-open" data-k="${esc(p.k)}"><span class="st-img" data-stimg="${esc(p.k)}">${stIco}</span>
+function stCard(p){return `<button type="button" class="st-card" data-act="st-open" data-k="${esc(p.k)}"><span class="st-img" data-stimg="${esc(stIK(p.k)||p.k)}">${stIco}</span>
  <span class="st-cb"><b class="st-nm" dir="ltr">${esc(p.name)}</b><span class="st-ref" dir="ltr">${esc(p.ref||'—')}${p.mf?` · ${esc(p.mf)}`:''}</span>${typeof stMvLine==='function'?stMvLine(p,true):''}
  <span class="st-row"><span class="st-av${p.av<=0?' zero':''}"><b class="num">${fN(p.av)}</b> <small>${esc(p.uom||'')}</small></span>${p.exp?`<span class="st-exp ${p.es}" title="${L('أقرب انتهاء','Nearest expiry')}">${esc(stFmtD(p.exp,p.expM))}</span>`:''}</span>
  <span class="st-bs">${stBadge(p)}</span></span></button>`}
 const stFmtD=(iso,m)=>iso?(m?iso.slice(5,7)+'/'+iso.slice(0,4):iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4)):'—';
-function stRowT(p){return `<tr data-act="st-open" data-k="${esc(p.k)}"><td><span class="st-img sm" data-stimg="${esc(p.k)}">${stIco}</span></td><td dir="ltr"><b>${esc(p.name)}</b><small>${esc(p.ref||'')}</small></td><td dir="ltr">${esc(p.mf||'—')}</td><td class="num">${fN(p.av)} <small>${esc(p.uom||'')}</small></td><td class="num">${p.rs?fN(p.rs):'—'}</td><td><span class="st-exp ${p.es}">${esc(stFmtD(p.exp,p.expM))}</span></td><td dir="ltr">${esc(p.locs.join(', ')||'—')}</td><td class="num">${p.val?fMoney(p.val):'—'}</td><td>${typeof stMvLine==='function'?stMvLine(p,true)||'—':'—'}</td></tr>`}
+function stRowT(p){return `<tr data-act="st-open" data-k="${esc(p.k)}"><td><span class="st-img sm" data-stimg="${esc(stIK(p.k)||p.k)}">${stIco}</span></td><td dir="ltr"><b>${esc(p.name)}</b><small>${esc(p.ref||'')}</small></td><td dir="ltr">${esc(p.mf||'—')}</td><td class="num">${fN(p.av)} <small>${esc(p.uom||'')}</small></td><td class="num">${p.rs?fN(p.rs):'—'}</td><td><span class="st-exp ${p.es}">${esc(stFmtD(p.exp,p.expM))}</span></td><td dir="ltr">${esc(p.locs.join(', ')||'—')}</td><td class="num">${p.val?fMoney(p.val):'—'}</td><td>${typeof stMvLine==='function'?stMvLine(p,true)||'—':'—'}</td></tr>`}
 function stockPanel(){stWatch();
  const resN=typeof STC!=='undefined'&&STC.res?STC.res.filter(r=>r.status==='pending').length:0,resB=typeof STC==='undefined'||!(STC.res||[]).length?'':`<button class="btn" type="button" data-act="st-res">${L('طلبات الحجز','Reservations')}${resN?` <b class="num">${resN}</b>`:''}</button>`;
  const tools=stUp()?`<div class="st-tools">${resB}<button class="btn pri" type="button" data-act="st-sync"${typeof STSY!=='undefined'&&STSY.busy?' disabled':''}>${typeof STSY!=='undefined'&&STSY.busy?L('جارٍ التحديث…','Updating…'):L('تحديث من OneDrive','Update from OneDrive')}</button><button class="btn" type="button" data-act="st-up">${L('رفع ملف يدوي','Upload a file')}</button><button class="btn" type="button" data-act="st-imgs">${L('إضافة صور','Add images')}</button><button class="btn" type="button" data-act="st-log">${L('سجل التحديثات','Update history')}</button></div>`:`<div class="st-tools">${resB}<button class="btn" type="button" data-act="st-log">${L('سجل التحديثات','Update history')}</button></div>`;
@@ -4161,7 +4162,7 @@ function stDetail(k){const p=(ST.data||[]).find(x=>x.k===k);if(!p)return;ST.cur=
  const outs=p.rows.flatMap(r=>r.out.map(o=>({b:r.batch,doc:o[0],q:o[1],rs:o[2],rej:/^reject/i.test(o[0]),w:SW?stDocWhen(o[0]):null})));if(SW)outs.sort((a,b)=>stWhenSort(b.w).localeCompare(stWhenSort(a.w)));
  const kv=a=>`<dl class="kv">${a.filter(Boolean).map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`,ltr=v=>v?`<bdi dir="ltr">${esc(v)}</bdi>`:'—';
  stOv(`${stHead(L('تفاصيل الصنف','Item details'))}<div class="sh-b st-det">
-  <div class="st-hero"><button type="button" class="st-pic" id="st-pic" data-stimg="${esc(k)}" data-act="st-zoom" data-k="${esc(k)}" aria-label="${L('عرض الصورة كاملة','View full image')}" ${ST.imgs[k]?'':'disabled'}>${stIco}<span class="st-zh">${L('عرض كامل','Full view')}</span></button>
+  <div class="st-hero"><div class="st-picw"><button type="button" class="st-pic" id="st-pic" data-stimg="${esc(stIK(k)||k)}" data-act="st-zoom" data-k="${esc(stIK(k)||k)}" aria-label="${L('عرض الصورة كاملة','View full image')}" ${stIK(k)?'':'disabled'}>${stIco}<span class="st-zh">${L('عرض كامل','Full view')}</span></button>${stIK(k)&&stIK(k)!==k?`<small class="st-famn">${L('صورة من نفس المنتج بمقاس أو رقم آخر','Image of the same product in another size')}</small>`:''}</div>
    <div class="st-hi"><h3 dir="ltr">${esc(p.name)}</h3><p class="st-ref" dir="ltr">${esc(p.ref||'')}${p.mf?' · '+esc(p.mf):''}</p><div class="st-bs">${stBadge(p)}</div>
     <div class="st-big"><div><b class="num">${fN(p.av)}</b><span>${L('المتاح','Available')} ${esc(p.uom||'')}</span></div><div><b class="num">${fN(p.rs)}</b><span>${L('محجوز (في الملف)','Reserved (file)')}${pend?` · <bdi class="num">${fN(pend)}</bdi> ${L('حجز مبدئي','pending')}`:''}</span></div><div><b class="num">${fN(p.out)}</b><span>${L('إجمالي المصروف','Total dispatched')}${p.rcv?` · ${L('من','of')} <bdi class="num">${fN(p.rcv)}</bdi> ${L('مستلم','received')}`:''}</span></div><div><b class="num">${p.val?fMoney(p.val):'—'}</b><span>${L('القيمة (ر.س)','Value (SAR)')}</span></div></div>
     ${stUp()?`<div class="st-imgact"><label class="btn sm">${ST.imgs[k]?L('تغيير الصورة','Change image'):L('إضافة صورة','Add image')}<input type="file" accept="image/*" id="st-one" hidden></label>${ST.imgs[k]?`<button class="btn sm danger" type="button" data-act="st-imgdel" data-k="${esc(k)}">${L('حذف الصورة','Remove image')}</button>`:''}</div>${isAdmin()?`<div class="st-urlrow"><input id="st-url" type="url" dir="ltr" placeholder="${L('أو الصق رابط صورة من موقع الشركة المصنعة','or paste an image link from the manufacturer site')}"><button class="btn sm" type="button" data-act="st-imgurl">${L('جلب','Fetch')}</button></div>`:''}`:''}
@@ -4174,7 +4175,7 @@ function stDetail(k){const p=(ST.data||[]).find(x=>x.k===k);if(!p)return;ST.cur=
   ${dl.length?`<h4>${L('الصرف حسب الجهة','By destination')} <small class="note">${L('مرّر أو اضغط على الجهة لتفاصيلها','Hover or tap a destination for details')}</small></h4><div class="st-tw"><table class="st-t st-dt"><thead><tr><th>${L('الجهة','Destination')}</th><th class="c-out">${L('المصروف','Dispatched')}</th><th class="c-rs">${L('المحجوز','Reserved')}</th><th>${L('مرات','Times')}</th>${SW?`<th>${L('آخر صرف','Last dispatch')}</th>`:''}<th class="st-barh"></th></tr></thead><tbody>${dl.map(([d,x])=>`<tr><td>${typeof stDn==='function'?stDn(d):esc(d)}</td><td class="num c-out"><b>${x.out?fN(x.out):'—'}</b></td><td class="num c-rs">${x.rs?fN(x.rs):'—'}</td><td class="num">${fN(x.n)}</td>${SW?`<td>${stWhenHTML(x.last)}</td>`:''}<td class="st-barc"><span class="st-bar"><i class="o" style="width:${Math.round(x.out/dmax*100)}%"></i><i class="r" style="width:${Math.round(x.rs/dmax*100)}%"></i></span></td></tr>`).join('')}</tbody></table></div>`:''}
   ${outs.length?`${typeof stMvSection==='function'?stMvSection(p):''}<h4>${L('حركات الصرف','Dispatch records')} <small class="note">(${outs.length})</small></h4><div class="st-tw"><table class="st-t st-dt"><thead><tr>${SW?`<th>${L('التاريخ','Date')}</th>`:''}<th>${L('الجهة','Destination')}</th><th>${L('رقم المستند','Document no.')}</th><th class="c-out">${L('المصروف','Dispatched')}</th><th class="c-rs">${L('المحجوز','Reserved')}</th><th>${L('التشغيلة','Batch')}</th></tr></thead><tbody>${outs.map(o=>{const dn=typeof stDocNo==='function'?stDocNo(o.doc):'';return `<tr${o.rej?' class="rej"':''}>${SW?`<td>${stWhenHTML(o.w)}</td>`:''}<td>${o.rej?`<span class="st-b bad">${L('مرفوض','Rejected')}</span> `:''}${typeof stDn==='function'?stDn(stDest(o.doc)):esc(o.doc)}</td><td dir="ltr" title="${esc(o.doc)}">${esc(dn||'—')}</td><td class="num c-out"><b>${o.q?fN(o.q):'—'}</b></td><td class="num c-rs">${o.rs?fN(o.rs):'—'}</td><td dir="ltr">${esc(o.b||'')}</td></tr>`}).join('')}</tbody></table></div>`:`<p class="note">${L('ما فيه حركات صرف مسجلة لهذا الصنف.','No dispatch records for this item.')}</p>`}
  </div>`,true);
- if(ST.imgs[k]){const el=document.getElementById('st-pic');const put=u=>{const e=document.getElementById('st-pic');if(e&&ST.cur===k){e.style.backgroundImage=`url(${u})`;e.classList.add('has')}};if(ST.full[k])put(ST.full[k]);else stBE().full(k).then(u=>{if(u){ST.full[k]=u;put(u)}}).catch(()=>{})}}
+ {const ik=stIK(k);if(ik){const put=u=>{const e=document.getElementById('st-pic');if(e&&ST.cur===k){e.style.backgroundImage=`url(${u})`;e.classList.add('has')}};if(ST.full[ik])put(ST.full[ik]);else stBE().full(ik).then(u=>{if(u){ST.full[ik]=u;put(u)}}).catch(()=>{})}}}
 /* "INV08502 CARE" → "CARE"; "PUBLIC HEALTH" stays */
 function stDest(s){s=String(s||'').trim();if(!s)return L('غير محدد','Unspecified');if(/^reject/i.test(s))s=s.replace(/^rejected?\s*/i,'').replace(/^\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\s*/,'');const t=s.replace(/^(INV|DN|DO|SO|PO)[-\s]?\d+\s*[-–]?\s*/i,'').replace(/^\d{3,}\s*/,'').trim();return (t||s).toUpperCase().slice(0,40)}
 
@@ -4354,11 +4355,11 @@ const stPrice=(p,m)=>{const c=stCost(p);return c?Math.round(c*(1+(m==null?stMarg
 const stAvail=p=>Math.max(0,p.av-stPend(p.k));
 function catList(){const F=STC.f,q=F.q.trim().toLowerCase(),w=q.split(/\s+/).filter(Boolean);
  return (ST.data||[]).filter(p=>(F.all||stAvail(p)>0)&&p.es!=='exp'&&(!F.mf||p.mf===F.mf)&&(!w.length||w.every(x=>p.hay.includes(x))))
-  .sort((a,b)=>((ST.imgs[b.k]?1:0)-(ST.imgs[a.k]?1:0))||a.name.localeCompare(b.name))}
+  .sort((a,b)=>((stIK(b.k)?1:0)-(stIK(a.k)?1:0))||a.name.localeCompare(b.name))}
 function ctPh(p){const w=String(p.mf||p.name||'').trim().split(/\s+/)[0]||'';return `<span class="ct2-ph"><b dir="ltr">${esc(w.slice(0,14))}</b></span>`}
 function ctStep(k,qty,i){const at=i!=null?`data-i="${i}"`:`data-k="${esc(k)}"`;return `<span class="ct2-step"><button type="button" data-act="ct-inc" ${at} aria-label="${L('زيادة','More')}">+</button><b class="num">${fN(qty)}</b><button type="button" data-act="ct-dec" ${at} aria-label="${L('إنقاص','Less')}">${qty>1?'−':P('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>')}</button></span>`}
 function catCard(p,i){const inC=STC.cart.find(c=>c.k===p.k),av=stAvail(p),pr=stPrice(p,stMargin());
- return `<article class="ct2-card${inC?' in':''}"><button type="button" class="ct2-img" data-act="ct-open" data-i="${i}" data-stimg="${esc(p.k)}" aria-label="${esc(p.name)}">${ctPh(p)}</button>
+ return `<article class="ct2-card${inC?' in':''}"><button type="button" class="ct2-img" data-act="ct-open" data-i="${i}" data-stimg="${esc(stIK(p.k)||p.k)}" aria-label="${esc(p.name)}">${ctPh(p)}</button>
  <div class="ct2-b"><p class="ct2-mf" dir="ltr">${esc(p.mf||'')}</p><h3 dir="ltr" data-act="ct-open" data-i="${i}">${esc(p.name)}</h3>
  <div class="ct2-row"><span class="ct2-pr">${pr?`<b class="num">${fMoney(pr)}</b> <small>${L('ريال','SAR')}</small>`:`<small>${L('السعر عند الطلب','Price on request')}</small>`}</span><span class="ct2-av${av>0?'':' no'}">${av>0?L('متوفر','In stock'):L('غير متوفر','Out')}</span></div>
  ${inC?ctStep(p.k,inC.qty):`<button type="button" class="ct2-add" data-act="ct-add" data-k="${esc(p.k)}">${L('+ أضف','+ Add')}</button>`}</div></article>`}
@@ -4380,7 +4381,7 @@ function catPanel(){stWatch();stWatch2();
  </div>`}
 /* product view (sheet) and presentation mode (full screen, one product at a time) */
 function catView(i,pres){const list=catList(),p=list[i];if(!p)return;ST.cur=p.k;STC.pres=pres?i:-1;const av=stAvail(p),inC=STC.cart.find(c=>c.k===p.k);
- const body=`<div class="ct-v${pres?' pres':''}"><button type="button" class="ct-vimg st-pic" id="st-pic" data-stimg="${esc(p.k)}" data-act="st-zoom" data-k="${esc(p.k)}" ${ST.imgs[p.k]?'':'disabled'}>${stIco}<span class="st-zh">${L('عرض كامل','Full view')}</span></button>
+ const body=`<div class="ct-v${pres?' pres':''}"><button type="button" class="ct-vimg st-pic" id="st-pic" data-stimg="${esc(stIK(p.k)||p.k)}" data-act="st-zoom" data-k="${esc(stIK(p.k)||p.k)}" ${stIK(p.k)?'':'disabled'}>${stIco}<span class="st-zh">${L('عرض كامل','Full view')}</span></button>
   <div class="ct-vb"><p class="ct-mf" dir="ltr">${esc(p.mf||'')}</p><h2 dir="ltr">${esc(p.name)}</h2>
   <dl class="kv">${[[L('رقم الكتالوج','Catalog no.'),p.ref],[L('كود نوبكو','NUPCO code'),p.nup],[L('كود الوزارة','MOH code'),p.moh],[L('الوحدة / التعبئة','Unit / packing'),[p.uom,p.pk].filter(Boolean).join(' · ')],[L('الصلاحية','Expiry'),p.exp?stFmtD(p.exp,p.expM):'']].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd dir="ltr">${esc(x[1])}</dd>`).join('')}</dl>
   <p class="ct2-vpr">${stPrice(p,stMargin())?`<b class="num">${fMoney(stPrice(p,stMargin()))}</b> ${L('ريال','SAR')} <small>${L('للوحدة، بدون ضريبة','per unit, excl. VAT')}</small>`:`<small>${L('السعر عند الطلب','Price on request')}</small>`}</p>
@@ -4390,7 +4391,7 @@ function catView(i,pres){const list=catList(),p=list[i];if(!p)return;ST.cur=p.k;
   </div></div>`;
  stOv(`${stHead(pres?L('وضع العرض','Presentation'):L('المنتج','Product'))}<div class="sh-b">${body}</div>`,true);
  const o=document.querySelector('#stov .ov');if(o&&pres)o.classList.add('ct-presov');
- if(ST.imgs[p.k]){const put=u=>{const e=document.getElementById('st-pic');if(e&&ST.cur===p.k){e.style.backgroundImage=`url(${u})`;e.classList.add('has')}};if(ST.full[p.k])put(ST.full[p.k]);else stBE().full(p.k).then(u=>{if(u){ST.full[p.k]=u;put(u)}}).catch(()=>{})}}
+ {const ik=stIK(p.k);if(ik){const put=u=>{const e=document.getElementById('st-pic');if(e&&ST.cur===p.k){e.style.backgroundImage=`url(${u})`;e.classList.add('has')}};if(ST.full[ik])put(ST.full[ik]);else stBE().full(ik).then(u=>{if(u){ST.full[ik]=u;put(u)}}).catch(()=>{})}}}
 function catAdd(k,qty){const p=(ST.data||[]).find(x=>x.k===k);if(!p)return;qty=Math.max(1,Math.round(+qty||1));const c=STC.cart.find(x=>x.k===k);
  if(c)c.qty=qty;else STC.cart.push({k,qty,price:null});try{store.set('uti.ct.cart',JSON.stringify(STC.cart))}catch(e){}}
 /* the current quote: client, margin, lines, export / reserve */
@@ -4400,7 +4401,7 @@ function catCartOv(msg){const Q=STC.q;if(Q.margin==null)Q.margin=stMargin();cons
  stOv(`${stHead(L('عرض السعر','Quote'))}<div class="sh-b ct2-cart">
   ${!lines.length?`<div class="empty"><p>${L('ما أضفت منتجات بعد. اضغط «+ أضف» على أي منتج.','No products yet.')}</p></div>`:`
   <h4 class="ct2-h"><span>1</span>${L('المنتجات','Products')}</h4>
-  <div class="ct2-lines">${lines.map(x=>{const pr=price(x);return `<div class="ct2-line"><span class="st-img sm" data-stimg="${esc(x.p.k)}">${stIco}</span>
+  <div class="ct2-lines">${lines.map(x=>{const pr=price(x);return `<div class="ct2-line"><span class="st-img sm" data-stimg="${esc(stIK(x.p.k)||x.p.k)}">${stIco}</span>
    <div class="ct2-ln" dir="ltr"><b>${esc(x.p.name)}</b><small>${esc(x.p.ref||'')}${x.p.uom?' · '+esc(x.p.uom):''}</small>${x.c.qty>stAvail(x.p)?`<small class="err" dir="rtl">${L('أكثر من المتوفر','More than available')} (${fN(stAvail(x.p))})</small>`:''}</div>
    ${ctStep(x.p.k,x.c.qty,x.i)}
    <label class="ct2-lp">${L('سعر الوحدة','Unit')}<input class="ct-n${pr?'':' miss'}" type="number" min="0" step="0.01" data-ct="price" data-i="${x.i}" value="${pr||''}" placeholder="${L('السعر','Price')}"></label>
@@ -4424,7 +4425,7 @@ function catReadForm(){const v=id=>{const e=document.getElementById(id);return e
 function catLines(){const Q=STC.q;return STC.cart.map(c=>{const p=(ST.data||[]).find(x=>x.k===c.k);if(!p)return null;const pr=c.price!=null?+c.price:stPrice(p,Q.margin);return {k:p.k,ref:p.ref,name:p.name,uom:p.uom,pk:p.pk,nup:p.nup,qty:c.qty,price:pr,total:Math.round(pr*c.qty*100)/100}}).filter(Boolean)}
 /* quotation PDF: A4 pages, product photos, company header */
 function catQuoteHTML(qt,lines,page,pages,first){const co=PAYCO.find(c=>c[0]===qt.co)||PAYCO[0],E=s=>esc(s==null?'':s),F="font-family:Tahoma,'Segoe UI',Arial,sans-serif";
- const rows=lines.map((l,i)=>`<tr><td style="text-align:center">${l.n}</td><td style="width:58px">${ST.thumbs[l.k]?`<img src="${ST.thumbs[l.k]}" style="width:52px;height:52px;object-fit:contain;background:#fff;border:1px solid #e3e6e4;border-radius:6px">`:''}</td><td style="text-align:left" dir="ltr"><b>${E(l.name.length>130?l.name.slice(0,127)+'…':l.name)}</b><br><span style="color:#6b726d;font-size:11px">${E(l.ref)}${l.nup?' · NUPCO '+E(l.nup):''}${l.pk?' · '+E(l.pk):''}</span></td><td style="text-align:center">${E(l.uom||'')}</td><td style="text-align:center">${fN(l.qty)}</td><td style="text-align:center">${fMoney(l.price)}</td><td style="text-align:center"><b>${fMoney(l.total)}</b></td></tr>`).join('');
+ const rows=lines.map((l,i)=>`<tr><td style="text-align:center">${l.n}</td><td style="width:58px">${ST.thumbs[stIK(l.k)||l.k]?`<img src="${ST.thumbs[stIK(l.k)||l.k]}" style="width:52px;height:52px;object-fit:contain;background:#fff;border:1px solid #e3e6e4;border-radius:6px">`:''}</td><td style="text-align:left" dir="ltr"><b>${E(l.name.length>130?l.name.slice(0,127)+'…':l.name)}</b><br><span style="color:#6b726d;font-size:11px">${E(l.ref)}${l.nup?' · NUPCO '+E(l.nup):''}${l.pk?' · '+E(l.pk):''}</span></td><td style="text-align:center">${E(l.uom||'')}</td><td style="text-align:center">${fN(l.qty)}</td><td style="text-align:center">${fMoney(l.price)}</td><td style="text-align:center"><b>${fMoney(l.total)}</b></td></tr>`).join('');
  return `<div style="width:794px;height:1123px;box-sizing:border-box;padding:46px 50px;background:#fff;color:#1c1f1d;${F};direction:rtl;position:relative">
  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1F5A43;padding-bottom:14px"><div><div style="font-size:19px;font-weight:700">${E(co[1])}</div><div dir="ltr" style="font-size:12px;color:#6b726d">${E(co[2])}</div></div>${qt.co==='utit'?`<img src="${LOGO}" style="height:58px">`:''}</div>
  ${first?`<div style="display:flex;justify-content:space-between;margin:22px 0 14px"><div><div style="font-size:24px;font-weight:700;color:#1F5A43">عرض سعر</div><div dir="ltr" style="font-size:12px;color:#6b726d">Quotation</div></div>
@@ -4440,7 +4441,7 @@ async function catPDF(){catReadForm();const lines=catLines();if(!lines.length)re
  const d=new Date(),ref='QT-'+String(d.getFullYear()).slice(2)+p2(d.getMonth()+1)+p2(d.getDate())+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
  const qt=Object.assign({ref,at:now(),by:S.realUser||S.user,total:Math.round(lines.reduce((a,l)=>a+l.total,0)*100)/100},STC.q);
  catCartOv({t:L('جارٍ تجهيز ملف PDF…','Preparing the PDF…')});
- await Promise.all(lines.map(l=>ST.thumbs[l.k]||!ST.imgs[l.k]?0:stBE().thumb(l.k).then(t=>{if(t)ST.thumbs[l.k]=t}).catch(()=>{})));
+ await Promise.all(lines.map(l=>{const ik=stIK(l.k);return !ik||ST.thumbs[ik]?0:stBE().thumb(ik).then(t=>{if(t)ST.thumbs[ik]=t}).catch(()=>{})}));
  lines.forEach((l,i)=>l.n=i+1);const per=[],FIRST=9,REST=13;let i=0;per.push(lines.slice(0,FIRST));i=FIRST;while(i<lines.length){per.push(lines.slice(i,i+REST));i+=REST}
  if(per.length>1&&per[per.length-1].length>REST-3)per.push([]);
  const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:794px';document.body.appendChild(host);
@@ -4601,6 +4602,20 @@ function stMvLine(p,short){const m=stLast(p);if(!m)return '';const ic=m.t==='in'
 function stMvMatch(p,v){if(!v)return true;const m=v.match(/^(all|in|out)(\d+)$/);if(!m)return true;const since=now()-(+m[2])*DAY;return stMoves(p).some(x=>x.at>=since&&(m[1]==='all'||(m[1]==='in'?x.t==='in':x.t!=='in')))}
 function stMvSection(p){const a=stMoves(p);if(!a.length)return STMV.ev?`<h4>${L('سجل الحركات','Movement log')}</h4><p class="note">${L('ما فيه حركات مسجّلة على هالصنف من بداية ربط ملف OneDrive (22/12/2026).','No recorded movements since the OneDrive link started (22/12/2026).')}</p>`:'';
  return `<h4>${L('سجل الحركات','Movement log')} <small class="note">(${L('من تحديثات ملف المخزون','from stock-file updates')})</small></h4><div class="st-tw"><table class="st-t"><thead><tr><th>${L('التاريخ','Date')}</th><th>${L('الحركة','Movement')}</th><th>${L('الكمية','Qty')}</th><th>${L('التشغيلة','Batch')}</th><th>${L('التفاصيل','Details')}</th></tr></thead><tbody>${a.slice(0,25).map(m=>`<tr><td><bdi class="num">${fS(m.at)}</bdi>${m.src==='log'?` <small class="note">${new Date(m.at).toTimeString().slice(0,5)}</small>`:''}</td><td><span class="st-mvl ${m.t==='in'?'in':'out'}">${m.t==='in'?'↑':'↓'} ${stMvLbl(m)}</span></td><td class="num">${fN(m.q)}</td><td dir="ltr">${esc(m.b||'—')}</td><td dir="ltr">${m.t==='disp'?esc(m.doc):m.src==='log'?`<small>${L('المتاح','Available')}: <span class="num">${fN(m.from)}</span> → <span class="num">${fN(m.to)}</span></small>`:''}</td></tr>`).join('')}</tbody></table></div>${a.length>25?`<p class="note">+${a.length-25}</p>`:''}`}
+
+/* ---------- same product in other sizes shares one image ---------- */
+const STFU=new Set(['SIZE','NO','FR','G','MM','CM','ML','M','L','S','XS','XL','XXL','XXXL','SMALL','MEDIUM','LARGE','EXTRA','IN','INCH','GAUGE','CH','MTR','METER','LTR','GM','KG','UL','UM']);
+function stFamName(p){const t=String(p.name||'').toUpperCase().replace(/#/g,' ').replace(/(\d)\s*[X*]\s*(?=\d)/g,'$1x').split(/[\s,;:()\[\]\/\\+&-]+/).filter(Boolean)
+ .filter(w=>!STFU.has(w.replace(/\.$/,''))&&!/^\d+([.,]\d+)?(x\d+([.,]\d+)?)*(MM|CM|ML|FR|G|L|M|IN|INCH|"|'|CH|GM|UL|KG|MTR)?\.?$/i.test(w)&&!/^(\d+\/\d+|\d+")$/.test(w));
+ return t.join(' ')}
+let STFM=null;
+function stFams(){const d=ST.data||[];if(STFM&&STFM.d===d)return STFM;const by={},of={};
+ d.forEach(p=>{const n=stFamName(p);if(n.replace(/[^A-Z]/g,'').length<4)return;const f=String(p.mf||'').trim().toUpperCase()+'|'+n;(by[f]=by[f]||[]).push(p.k);of[p.k]=f});
+ Object.keys(of).forEach(k=>{if(by[of[k]].length<2)delete of[k]});STFM={d,by,of};return STFM}
+function stIK(k){if(!k)return '';if(ST.imgs&&ST.imgs[k])return k;const F=stFams(),f=F.of[k];if(!f)return '';for(const s of F.by[f])if(ST.imgs[s])return s;return ''}
+function stFamLead(k){const F=stFams(),f=F.of[k];return !f||F.by[f][0]===k}
+function stFamList(k){const F=stFams(),f=F.of[k];return f?F.by[f]:[k]}
+window.__stF={stFams,stIK,stFamLead,ST:()=>ST};
 
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){audAct(el);f(el,ev)}});
 document.addEventListener('change',ev=>{const t=ev.target;
