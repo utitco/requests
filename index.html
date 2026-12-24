@@ -1605,7 +1605,7 @@ function renderApp(){(S.reqs||[]).forEach(safeRef);
  if(canManage())tabs.push(['emps',L('الموظفون','Employees')]);
  if(isAdmin())tabs.push(['settings',L('الإعدادات','Settings')]);
  if(audOK())tabs.push(['audit',L('المراقبة','Monitoring')]);
- if(isExec()){const keep=['queue','all','pay','stock','cat','att','team','stats'],t2=tabs.filter(t=>keep.includes(t[0])&&(t[0]!=='queue'||t[2]));tabs.length=0;tabs.push(['dash',L('لوحة الإدارة','Leadership overview')],...t2);if(!S.exTab){S.exTab=1;S.tab='dash'}}
+ if(isExec()){const keep=['queue','all','leaves','pay','purch','stock','cat','att','team','stats'],t2=tabs.filter(t=>keep.includes(t[0])&&(t[0]!=='queue'||t[2]));tabs.length=0;tabs.push(['dash',L('لوحة الإدارة','Leadership overview')],...t2);if(!S.exTab){S.exTab=1;S.tab='dash'}}
  if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
  const noRoute=!R.hr||!R.fin||!R.ceo,nEmps=Object.keys(S.emps).length;
  let setup='';
@@ -1865,7 +1865,7 @@ async function saveEmp(){readEmp();const m=S.modal,d=m.d,e={},req=L('هذا ال
  let sal;
   try{if(conv){await BE.empMove(m.key,conv);key=conv}await BE.saveEmployee(key,data,sal);S.modal=null;if(conv)hrLoad(true);toast(L('حُفظت بيانات الموظف.','Employee saved.'))}catch(x){m.busy=false;console.error(x);toast(saveErr(x))}
  render()}
-function settingsPanel(){const opts=v=>[['','—']].concat(allEmps().filter(e=>!noAcc(e.key)&&!isStaffKey(e.key)).sort((a,b)=>nm(a).localeCompare(nm(b))).map(e=>[e.key,nm(e)+' — '+ttl(e)])).map(o=>`<option value="${esc(o[0])}"${o[0]===v?' selected':''}>${esc(o[1])}</option>`).join('');
+function settingsPanel(){const opts=v=>[['','—']].concat(allEmps().filter(e=>!noAcc(e.key)&&!isStaffKey(e.key)).sort((a,b)=>nm(a).localeCompare(nm(b))).map(e=>[e.key,nm(e)+(ttl(e)?' — '+ttl(e):'')])).map(o=>`<option value="${esc(o[0])}"${o[0]===v?' selected':''}>${esc(o[1])}</option>`).join('');
  const f=(n,label,v,ex)=>`<div class="f"><label for="s-${n}">${label}</label><input type="text" id="s-${n}" name="${n}" value="${esc(v)}" maxlength="110" ${ex||''}></div>`;
  return `<form id="sform" class="settings" novalidate>
   <div class="chart"><h3>${L('المعتمدون','Approvers')}</h3><p class="note">${L('من يعتمد مرحلة الموارد البشرية والمالية في كل الطلبات، ومن يعتمد طلبات المدراء أنفسهم. المدير المباشر يُحدَّد لكل موظف من بياناته.','Who approves the HR and Finance stages of every request, and who approves the managers’ own requests. The line manager is set on each employee.')}</p>
@@ -3586,7 +3586,7 @@ function demoEnd(){const mine=dmLS('uti.demo.by')&&dmLS('uti.demo.by')===dmLS('u
     db.collection('config').doc('demo').onSnapshot(d=>{const x=d.data()||{};if(!x.on||String(x.at)!==dmLS('uti.demo.at')){toast(L('انتهى العرض التجريبي المشترك.','The shared demo has ended.'));setTimeout(()=>{DEMO_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});dmLS('uti.demo.by',null);location.reload()},1500)}},()=>{})});return}
   if(BE.mock||!S.user||S.auth!=='in'||!Object.keys(S.emps||{}).length||typeof firebase==='undefined'||!firebase.apps.length)return;
   un=firebase.firestore().collection('config').doc('demo').onSnapshot(d=>{const x=d.data()||{};
-   if(!x.on||!(x.for||[]).includes(S.user)||x.by===S.user||S.as)return;if(now()-x.at>6*36e5)return;if(+(dmLS('uti.demo.at')||0)>=x.at)return;
+   const who=S.as?S.realUser:S.user;if(!x.on||!((x.for||[]).includes(S.user)||x.by===who))return;if(now()-x.at>6*36e5)return;if(+(dmLS('uti.demo.at')||0)>=x.at)return;
    dmLS('uti.demo.at',String(x.at));toast(L('بدأ '+nm(emp(x.by))+' العرض التجريبي، جارٍ فتحه عندك…',nm(emp(x.by))+' started the demo; opening it for you…'));
    const go=()=>{if(PAY.cfg||Date.now()-t0>8000)demoStart(x.by,true);else setTimeout(go,500)},t0=Date.now();setTimeout(go,800)},()=>{})};
  setInterval(tick,3000);setTimeout(tick,1500)})();
