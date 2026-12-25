@@ -206,11 +206,11 @@ select{padding-inline-end:28px}
 .charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .chart{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
 .chart h3{font-size:14px;font-weight:600;margin-bottom:12px}
-.bar{display:grid;grid-template-columns:118px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:13px;margin-bottom:8px}
-.bar i{display:block;height:14px;border-radius:4px;background:var(--brand);min-width:2px}
-.bar.c i{background:var(--coral)}
-.bar .t{background:var(--surface-2);border-radius:4px}
-.bar b{text-align:end;font-weight:600}
+.sbar{display:grid;grid-template-columns:118px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:13px;margin-bottom:8px}
+.sbar i{display:block;height:14px;border-radius:4px;background:var(--brand);min-width:2px}
+.sbar.c i{background:var(--coral)}
+.sbar .t{background:var(--surface-2);border-radius:4px}
+.sbar b{text-align:end;font-weight:600}
 .stack{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px;background:var(--surface)}
 .stack i{display:block;height:100%;min-width:3px}
 .lg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13px}
@@ -263,7 +263,7 @@ select{padding-inline-end:28px}
   .tiles,.grid2{grid-template-columns:minmax(0,1fr)}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .item{grid-template-columns:minmax(0,1fr) 64px 92px 34px;gap:6px}
-  .bar{grid-template-columns:92px minmax(0,1fr) 24px}
+  .sbar{grid-template-columns:92px minmax(0,1fr) 24px}
   .who h1{font-size:20px}
   .kpi b{font-size:23px}
 }
@@ -964,7 +964,7 @@ html[dir=rtl] .gs-bar i{--org:right}
  .tabbar .cnt{position:absolute;top:0;inset-inline-start:calc(50% + 6px);min-width:18px;height:18px;font-size:11px!important;padding:0 5px}
  .gate{grid-template-columns:minmax(0,1fr)}
  .g-main{padding:20px max(20px,env(safe-area-inset-left,0px)) 24px max(20px,env(safe-area-inset-right,0px));min-height:88dvh}
- .gcard{padding:40px 0 32px}
+ .gcard{padding:40px 0 32px;margin:auto}
  .g-side{border-inline-start:0;border-top:1px solid var(--line);padding:40px max(20px,env(safe-area-inset-left,0px)) 48px}.gs-stage{height:340px}
 }
 @media (max-width:420px){.bar .btn.pri .bt{display:none}.bar .btn.pri{min-width:40px;padding-inline:10px}}
@@ -1361,6 +1361,8 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .st-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:10px 0 14px}.st-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 14px;font:inherit;color:var(--ink-2);cursor:pointer}.st-tabs button.on{color:var(--ink);border-bottom-color:var(--btn);font-weight:600}
 .st-suph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px;flex-wrap:wrap}.st-suph h3{margin:0}.st-supt tbody tr{cursor:pointer}.st-supt td small{display:block}.st-sup .st-k small{display:block;font-size:11px;color:var(--ink-3)}
 @media (min-width:1500px){.content{max-width:1320px}}
+
+@media (max-width:700px){.pay-flt{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.pay-flt select,.pay-flt input{width:100%!important;min-width:0!important}.pay-flt #pay-q,.pay-flt .btn{grid-column:1/-1;width:100%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -1637,7 +1639,7 @@ const kB=(p,k,label,val,o={})=>`<button type="button" class="kpi kpi-btn${o.cls|
 const kfBar=(p,lbl)=>KF(p)?`<div class="kf-bar" id="kf-${p}"><span>${L('معروض','Showing')}: <b>${lbl}</b></span><button type="button" class="btn sm" data-act="kf" data-p="${p}" data-k="${KF(p)}">${L('إظهار الكل','Show all')}</button></div>`:`<span id="kf-${p}"></span>`;
 function stats(){const l=scope(),tot=l.length,pen=l.filter(r=>r.status==='pending'),late=l.filter(isLate),ap=l.filter(r=>r.status==='approved'),rj=l.filter(r=>r.status==='rejected');
  const avg=ap.length?ap.reduce((a,r)=>a+(r.closedAt-r.at),0)/ap.length:0;
- const bars=(pairs,cls)=>{const mx=Math.max(1,...pairs.map(p=>p[1]));return pairs.map(p=>`<div class="bar ${cls||''}"><span>${p[0]}</span><div class="t"><i style="width:${p[1]/mx*100}%"></i></div><b class="num">${p[1]}</b></div>`).join('')};
+ const bars=(pairs,cls)=>{const mx=Math.max(1,...pairs.map(p=>p[1]));return pairs.map(p=>`<div class="sbar ${cls||''}"><span>${p[0]}</span><div class="t"><i style="width:${p[1]/mx*100}%"></i></div><b class="num">${p[1]}</b></div>`).join('')};
  const byT=Object.keys(TYPES).map(k=>[L(TYPES[k].ar,TYPES[k].en),l.filter(r=>r.type===k).length]);
  const dm={};l.forEach(r=>{const k=dpt(emp(r.emp));dm[k]=(dm[k]||0)+1});const byD=Object.keys(dm).map(k=>[esc(k),dm[k]]).sort((a,b)=>b[1]-a[1]).slice(0,8);
  const byS=Object.keys(STAGE).map(k=>[o2(STAGE[k]),pen.filter(r=>(cur(r).alt||cur(r).key)===k).length]);
@@ -2396,8 +2398,8 @@ const pinsOf=e=>[attPinOf(e)].concat((e&&e.attAlt)||[]).map(x=>String(x).trim())
 const attDevName=sn=>sn==='manual'?L('يدوي','Manual'):((ATT.dev||[]).find(v=>v.sn===sn)||{}).name||sn;
 const attHomeOf=e=>e&&e.attDev?e.attDev:(pinsOf(e).map(p=>(ATT.home||{})[p]).find(Boolean)||'');
 function attOnDev(e,sn,ps){return !sn||(ps||[]).some(r=>r.sn===sn)||attHomeOf(e)===sn}
-function attHomeLoad(){if(ATT.homeBusy||ATT.homeAt>now()-6*36e5)return;ATT.homeBusy=true;const to=iso(now()),from=iso(now()-30*864e5);
- BE.attLoad(from,to).then(x=>{const c={};attEff(x.rows).forEach(r=>{if(!r.sn||r.sn==='manual')return;const k=r.pin;(c[k]=c[k]||{})[r.sn]=(c[k][r.sn]||0)+1});const h={};Object.keys(c).forEach(p=>{h[p]=Object.entries(c[p]).sort((a,b)=>b[1]-a[1])[0][0]});ATT.home=h;ATT.homeAt=now();ATT.homeBusy=false;if(S.tab==='att')renderApp()}).catch(e=>{console.error(e);ATT.homeBusy=false})}
+function attHomeLoad(){if(!ATT.homeAt){try{const c=JSON.parse(localStorage.getItem('uti.atthome'+(CFG.mock?'.m':''))||'null');if(c&&c.u===S.user&&c.at>now()-6*36e5){ATT.home=c.h;ATT.homeAt=c.at}}catch(e){}}if(ATT.homeBusy||ATT.homeAt>now()-6*36e5)return;ATT.homeBusy=true;const to=iso(now()),from=iso(now()-30*864e5);
+ BE.attLoad(from,to).then(x=>{const c={};attEff(x.rows).forEach(r=>{if(!r.sn||r.sn==='manual')return;const k=r.pin;(c[k]=c[k]||{})[r.sn]=(c[k][r.sn]||0)+1});const h={};Object.keys(c).forEach(p=>{h[p]=Object.entries(c[p]).sort((a,b)=>b[1]-a[1])[0][0]});ATT.home=h;ATT.homeAt=now();ATT.homeBusy=false;try{localStorage.setItem('uti.atthome'+(CFG.mock?'.m':''),JSON.stringify({u:S.user,at:ATT.homeAt,h}))}catch(e){}if(S.tab==='att')renderApp()}).catch(e=>{console.error(e);ATT.homeBusy=false})}
 const pinsPunch=(e,g,sfx)=>[].concat(...pinsOf(e).map(p=>g[p+(sfx||'')]||[]));
 const attEff=rows=>(rows||[]).filter(r=>!r.del).map(r=>r.ed?Object.assign({},r,{t:r.ed,t0:r.t}):r);
 const attCfgE=e=>{const c=attCfg();if(e&&e.attStart)c.start=e.attStart;if(e&&e.attEnd)c.end=e.attEnd;return c};
@@ -2811,7 +2813,7 @@ function payPanel(){payWatch();if(!PAY.cfg||!PAY.ready)return `<p class="note ld
   <div class="hr-acts">${S.emps[me]?`<button class="btn pri" data-act="pay-new"${ready?'':' disabled'}>${IC.plus}${L('طلب سداد جديد','New payment request')}</button>`:''}${isAdmin()?`<button class="btn" data-act="pay-cfg">${L('إعدادات السداد','Payment settings')}</button>`:''}</div></div>
  ${ready?'':`<div class="guide"><b>${L('طلبات السداد قيد الإعداد','Payment requests are being set up')}</b><span>${isAdmin()?L('حدّد المعتمد ومنفّذ التحويل من «إعدادات السداد».','Choose the approver and the transfer officer in Payment settings.'):L('ما تحدد المعتمد بعد. راجع مدير النظام.','No approver yet. Contact the system admin.')}</span></div>`}
  ${sees?`<div class="kpis">${k.map(x=>`<button type="button" class="kpi kpi-btn${f.st===x[2]?' on':''}" data-act="pay-kpi" data-st="${x[2]}" aria-pressed="${f.st===x[2]}" title="${L('اعرض هذه الطلبات','Show these requests')}"><span>${x[0]}</span><b class="num">${x[1]}</b></button>`).join('')}</div>`:''}
- <div class="hr-acts" style="margin-top:14px;align-items:center">
+ <div class="hr-acts pay-flt" style="margin-top:14px;align-items:center">
   <select id="pay-st" style="width:auto" aria-label="${L('الحالة','Status')}"><option value="">${L('كل الحالات','All statuses')}</option>${f.st==='rfpend'?`<option value="rfpend" selected>${L('استرداد بانتظار التأكيد','Refund awaiting confirmation')}</option>`:''}<option value="todo" ${f.st==='todo'?'selected':''}>${L('المطلوب مني','Needs my action')} (${payTodo()})</option>${Object.keys(PAYST).map(s=>`<option value="${s}" ${f.st===s?'selected':''}>${L(PAYST[s][0],PAYST[s][1])}</option>`).join('')}</select>
   <select id="pay-co" style="width:auto" aria-label="${L('الشركة','Company')}"><option value="">${L('كل الشركات','All companies')}</option>${PAYCO.map(x=>`<option value="${x[0]}" ${f.co===x[0]?'selected':''}>${esc(payCoName(x[0]))}</option>`).join('')}</select>
   <select id="pay-m" style="width:auto" aria-label="${L('الشهر','Month')}"><option value="">${L('كل الأشهر','All months')}</option>${months.map(m=>`<option value="${m}" ${f.m===m?'selected':''}>${m}</option>`).join('')}</select>
@@ -3047,7 +3049,7 @@ document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&
 /* --- backends --- */
 function payFbBE(){const db=firebase.firestore(),C=db.collection('payreqs'),snap=q=>{const a=[];q.forEach(x=>a.push(Object.assign({id:x.id},x.data())));return a};
  return {
-  payCfgWatch(cb){const go=()=>db.collection('config').doc('pay').onSnapshot(d=>{PAY.cfgErr='';cb(d.exists?d.data():{})},e=>{console.error(e);PAY.cfgErr=e.code||e.message||'error';if(PAY.cfg===null)PAY.cfg=null;renderApp();setTimeout(go,5000)});return go()},
+  payCfgWatch(cb){const go=()=>db.collection('config').doc('pay').onSnapshot(d=>{PAY.cfgErr='';PAY.cfgBack=0;cb(d.exists?d.data():{})},e=>{console.error(e);PAY.cfgErr=e.code||e.message||'error';if(PAY.cfg===null)PAY.cfg=null;renderApp();PAY.cfgBack=Math.min(300000,(PAY.cfgBack||2500)*2);setTimeout(go,PAY.cfgBack)});return go()},
   async payCfgSave(c){await db.collection('config').doc('pay').set(c)},
   payWatch(empKey,cb,err,fld){return (empKey?C.where(fld||'emp','==',empKey):C).onSnapshot(q=>cb(snap(q)),err)},
   async payNextRef(){const y=new Date().getFullYear(),ref=db.collection('counters').doc('pay'+y);const n=await txRetry(()=>db.runTransaction(async t=>{const d=await t.get(ref),n=(d.exists?d.data().n:0)+1;t.set(ref,{n});return n}));return 'PAY-'+y+'-'+String(n).padStart(4,'0')},
@@ -3485,16 +3487,16 @@ function gate(inner){const sc=(window.__gsI||0)%GS.length;
   <p class="gs-say" aria-live="polite">${L(GS[sc][3],GS[sc][4])}</p>
  </div></aside></div>`}
 (function(){const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,DUR=5200;let t0=performance.now(),paused=false;
- function show(i){window.__gsI=i;t0=performance.now();const st=document.querySelector('.gs-stage');if(!st)return;st.dataset.s=i;
+ function show(i,keep){window.__gsI=i;if(!keep)t0=performance.now();const st=document.querySelector('.gs-stage');if(!st)return;st.dataset.s=i;
   st.querySelectorAll('.gs-card').forEach(c=>{const on=+c.dataset.i===i;c.classList.toggle('on',on);c.setAttribute('aria-hidden',!on);if(on){c.classList.remove('play');void c.offsetWidth;c.classList.add('play')}});
   document.querySelectorAll('.gs-tabs button').forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);const bar=b.querySelector('.gs-bar i');if(bar){bar.style.transition='none';bar.style.transform='scaleX(0)'}});
   const say=document.querySelector('.gs-say');if(say){say.classList.remove('in');void say.offsetWidth;say.textContent=L(GS[i][3],GS[i][4]);say.classList.add('in')}}
  let last=performance.now();
- function loop(now){const dt=now-last;last=now;const st=document.querySelector('.gs-stage');if(st){if(!st.dataset.init){st.dataset.init=1;show(window.__gsI||0)}
+ function loop(now){const dt=now-last;last=now;const st=document.querySelector('.gs-stage');if(st){if(!st.dataset.init){st.dataset.init=1;show(window.__gsI||0,true)}
    if(paused||document.hidden)t0+=dt;const b=document.querySelector('.gs-tabs button.on .gs-bar i'),k=Math.min(1,(now-t0)/DUR);if(b&&!RM)b.style.transform=`scaleX(${k})`;
    if(!RM&&k>=1)show(((window.__gsI||0)+1)%GS.length)}else t0=now;requestAnimationFrame(loop)}
  requestAnimationFrame(loop);
- document.addEventListener('mouseover',e=>{paused=!!(e.target.closest&&e.target.closest('.gs-stage'))});
+ document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')paused=!!(e.target.closest&&e.target.closest('.gs-stage'))});document.addEventListener('pointerleave',()=>{paused=false},true);addEventListener('blur',()=>{paused=false});
  Object.assign(ACT,{gs:el=>show(+el.dataset.i)})})();
 Object.assign(ACT,{nav:()=>{S.navOpen=!S.navOpen;const s=document.querySelector('.shell');if(s)s.classList.toggle('nav-open',S.navOpen)}});
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('.s-item');if(t&&S.navOpen){S.navOpen=false;const s=document.querySelector('.shell');if(s)s.classList.remove('nav-open')}},true);
