@@ -1363,12 +1363,7 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 @media (min-width:1500px){.content{max-width:1320px}}
 
 @media (max-width:700px){.pay-flt{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.pay-flt select,.pay-flt input{width:100%!important;min-width:0!important}.pay-flt #pay-q,.pay-flt .btn{grid-column:1/-1;width:100%;justify-content:center}}
-.rtbox{margin:0 0 14px}.rtbox .l{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-.rt{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
-.rt li{display:flex;gap:8px;align-items:flex-start;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex:1 1 150px;min-width:0;position:relative}
-.rt li div{display:flex;flex-direction:column;min-width:0}.rt li b{font-size:13.5px}.rt li small{font-size:12px;color:var(--muted);line-height:1.5}
-.rt-n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
-.rt li.end{background:var(--brand-soft);border-color:transparent}.rt li.bad{border-color:var(--coral)}.rt li.bad .rt-n{background:var(--coral)}
+.rtline{margin:0 0 14px;font-size:13.5px;line-height:1.9}.rtline>span{color:var(--muted)}.rtline small{color:var(--muted)}.rtline .bad{color:var(--coral)}
 #nform .seg{width:fit-content;max-width:100%}
 </style>
 </head>
@@ -1754,9 +1749,8 @@ function newForm(m){const t=m.type,d=m.d,inv=n=>m.errs[n]?' aria-invalid="true"'
   ${t?`<div class="sh-f"><button type="button" class="btn" data-act="close">${L('إلغاء','Cancel')}</button><button type="submit" class="btn pri">${L('تقديم الطلب','Submit request')}</button></div>`:''}
  </form></div>`}
 function routeBox(t){let st=[];try{st=buildStages(t,emp(S.user))}catch(e){}
- const END={leave:['تُعتمد الإجازة وتنخصم من رصيدك، ويوصلك إيميل بالقرار.','The leave is approved and deducted from your balance; you get an email.'],custody:['تُعتمد العهدة ويصدر نموذج الاستلام لتوقيعه.','The custody is approved and the receipt form is issued.'],purchase:['يُعتمد طلب الشراء وتتولى المالية الشراء، ويوصلك إيميل بالقرار.','The purchase is approved and Finance handles it; you get an email.'],maint:['يُعتمد الطلب ويُحال للتنفيذ، ويوصلك إيميل بالقرار.','Approved and passed on for the work; you get an email.'],letter:['يصدر الخطاب جاهز وتنزّله PDF من «طلباتي».','The letter is issued; download the PDF from My requests.'],advance:['تُعتمد السلفة وتنخصم من راتبك على الأشهر اللي اخترتها.','The advance is approved and deducted from your salary over the months you chose.']};
- const step=(n,who,what,cls)=>`<li class="${cls||''}"><span class="rt-n">${n}</span><div><b>${who}</b><small>${what}</small></div></li>`;
- return `<div class="rtbox"><span class="l">${L('وش بيصير لطلبك','What happens next')}</span><ol class="rt">${step(1,L('أنت','You'),L('تقدّم الطلب','Submit the request'))}${st.map((x,i)=>step(i+2,x.by?esc(nm(emp(x.by))):L('غير محدد','Not set'),L('يعتمد أو يرفض','Approves or rejects')+' · '+o2(STAGE[x.key])+(x.alt?L(' (بالنيابة)',' (acting)'):'')+' · '+L('يوصله إيميل','gets an email'),x.by?'':'bad')).join('')}${step('✓',L('النتيجة','Result'),L(...(END[t]||['','']) ),'end')}</ol></div>`}
+ const ar=S.lang==='ar'?' ← ':' → ';
+ return `<p class="rtline"><span>${L('مسار الطلب:','Route:')}</span> ${[L('أنت','You')].concat(st.map(x=>x.by?`<b>${esc(nm(emp(x.by)))}</b> <small>(${o2(STAGE[x.key])})</small>`:`<b class="bad">${L('غير محدد','Not set')}</b>`)).join(ar)}</p>`}
 function readForm(){const m=S.modal,f=$('#nform');if(!m||m.kind!=='new'||!f||!m.type)return;const d=m.d,v=n=>{const el=f.elements.namedItem(n);return el?el.value:''};
  if(m.type==='purchase'){d.items=d.items.map((i,k)=>({name:v('iname'+k),qty:v('iqty'+k),price:v('iprice'+k)}));d.supplier=v('supplier');d.why=v('why');d.vatInc=v('vatmode')!=='ex'}
  else Object.keys(d).forEach(k=>{if(f.elements.namedItem(k))d[k]=v(k)})}
