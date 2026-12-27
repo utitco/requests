@@ -1365,6 +1365,20 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 @media (max-width:700px){.pay-flt{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.pay-flt select,.pay-flt input{width:100%!important;min-width:0!important}.pay-flt #pay-q,.pay-flt .btn{grid-column:1/-1;width:100%;justify-content:center}}
 .rtline{margin:0 0 14px;font-size:13.5px;line-height:1.9}.rtline>span{color:var(--muted)}.rtline small{color:var(--muted)}.rtline .bad{color:var(--coral)}
 #nform .seg{width:fit-content;max-width:100%}
+.ce{display:flex;flex-direction:column;gap:14px}
+.ce-bar{align-items:center}.ce-bar select,.ce-bar input{width:auto!important}.ce-bar input[type=search]{flex:1;min-width:160px}
+.ce-warn{margin:0;padding:10px 14px;border-radius:10px;background:#FDEDE8;color:#8A2E19;font-size:14px}
+.ce .card,.ce-form{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.ce-form h3,.ce-coh h3{margin:0 0 12px;font-size:16px}
+.ce-coh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.ce-coh h3{margin:0}
+.ce-t{width:100%;border-collapse:collapse;font-size:14px}.ce-t th{font-weight:600;color:var(--muted);font-size:12.5px;text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ce-t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}.ce-t tr:last-child td{border-bottom:0}
+.ce-ck{width:30px}.ce-acts>div{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.ce-b{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.ce-b.ok{background:var(--brand-soft);color:var(--brand)}.ce-b.soon{background:#FFF3D6;color:#8A5A00}.ce-b.exp{background:#FDE3DC;color:#A3321A}
+:root[data-theme=dark] .ce-b.soon{background:#4A3A12;color:#FFD983}:root[data-theme=dark] .ce-b.exp{background:#4D2219;color:#FFB4A1}:root[data-theme=dark] .ce-warn{background:#4D2219;color:#FFB4A1}
+@media (max-width:700px){.ce-bar{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.ce-bar select,.ce-bar input,.ce-bar .btn{width:100%!important;grid-column:auto}.ce-bar input[type=search],.ce-bar .btn{grid-column:1/-1}.ce-t th:nth-child(3),.ce-t td:nth-child(3){display:none}}
+@media (max-width:700px){.ce-t thead{display:none}.ce-t,.ce-t tbody{display:block}.ce-t tr{display:grid;grid-template-columns:28px 1fr auto;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}.ce-t tr:last-child{border-bottom:0}.ce-t td{border:0!important;padding:0}.ce-t td:nth-child(1){grid-row:1}.ce-t td:nth-child(2){grid-column:2/4;grid-row:1}.ce-t td:nth-child(4){grid-column:2;grid-row:2}.ce-t td:nth-child(5){grid-column:3;grid-row:2}.ce-t td.ce-acts{grid-column:1/-1;grid-row:3}.ce-acts>div{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -1605,11 +1619,12 @@ function renderApp(){(S.reqs||[]).forEach(safeRef);
  if(has||paySees())tabs.push(['pay',L('طلبات السداد','Payment requests'),(payWatch(),PAY.cfg&&PAY.ready?payTodo():0)]);
  if(typeof stSees==='function'&&stSees())tabs.push(['stock',L('المخزون','Inventory')]);
  if(typeof stSale==='function'&&stSale())tabs.push(['cat',L('الكتالوج','Catalogue')]);
+ if(typeof certsSees==='function'&&certsSees())tabs.push(['certs',L('الشهادات الرسمية','Official certificates'),typeof certsBadge==='function'?certsBadge():0]);
  if(canPurch())tabs.push(['purch',L('مشتريات المورّدين','Supplier purchasing')]);
  if(canManage())tabs.push(['emps',L('الموظفون','Employees')]);
  if(isAdmin())tabs.push(['settings',L('الإعدادات','Settings')]);
  if(audOK())tabs.push(['audit',L('المراقبة','Monitoring')]);
- if(isExec()){const keep=['queue','all','leaves','pay','purch','stock','cat','att','team','stats'],t2=tabs.filter(t=>keep.includes(t[0])&&(t[0]!=='queue'||t[2]));tabs.length=0;tabs.push(['dash',L('لوحة الإدارة','Leadership overview')],...t2);if(!S.exTab){S.exTab=1;S.tab='dash'}}
+ if(isExec()){const keep=['queue','all','leaves','pay','purch','stock','cat','certs','att','team','stats'],t2=tabs.filter(t=>keep.includes(t[0])&&(t[0]!=='queue'||t[2]));tabs.length=0;tabs.push(['dash',L('لوحة الإدارة','Leadership overview')],...t2);if(!S.exTab){S.exTab=1;S.tab='dash'}}
  if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
  const noRoute=!R.hr||!R.fin||!R.ceo,nEmps=Object.keys(S.emps).length;
  let setup='';
@@ -3406,7 +3421,7 @@ async function oxPdf(){if(!window.html2canvas||!window.jspdf){toast(L('تعذّ�
 Object.assign(ACT,{'ox-rep':el=>{S.oxRep=el.dataset.k;renderApp()},'ox-xlsx':()=>oxXlsx(),'ox-pdf':()=>oxPdf()});
 
 /* ===== App shell: sidebar + top bar (2026-12 redesign) ===== */
-const NAVI={leaves:P('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m9 15 2 2 4-4"/>'),dash:P('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
+const NAVI={certs:P('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><circle cx="12" cy="13" r="2.5"/><path d="m10.5 15.2-1 3.8 2.5-1.3 2.5 1.3-1-3.8"/>'),leaves:P('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m9 15 2 2 4-4"/>'),dash:P('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
  mine:P('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'),
  queue:P('<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>'),
  all:P('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'),
@@ -3429,9 +3444,9 @@ const NAVI={leaves:P('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="
  chev:P('<path d="M9 6l6 6-6 6"/>'),
  more:P('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'),
  menu:P('<path d="M4 6h16M4 12h16M4 18h16"/>'),out:P('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')};
-const TABSUB={dash:['نظرة شاملة على الشركة اليوم','A company-wide view of today'],mine:['طلباتك وحالتها','Your requests and their status'],queue:['طلبات تنتظر قرارك','Requests waiting for your decision'],all:['كل الطلبات في الشركة','All requests across the company'],stats:['أرقام ومؤشرات الطلبات','Request figures and indicators'],verify:['تحقق من صحة مستند صادر من النظام','Check a document issued by the system'],mytk:['المهام المسندة لك','Tasks assigned to you'],wr:['تقريرك الأسبوعي','Your weekly report'],myfile:['بياناتك ومستنداتك','Your details and documents'],team:['متابعة أداء الفريق','Team follow-up'],att:['الحضور والانصراف من أجهزة البصمة','Attendance from the fingerprint devices'],tk:['إسناد المهام ومتابعتها','Assign and track tasks'],hr:['ملفات الموظفين والمستندات','Employee files and documents'],pay:['فواتير المشتريات وطلبات سدادها','Purchase invoices and payment requests'],purch:['المورّدون وأوامر الشراء','Suppliers and purchase orders'],stock:['الأصناف والكميات والصلاحيات','Items, quantities and expiry'],cat:['عرض المنتجات وعروض الأسعار','Show products, issue quotations'],emps:['إدارة الموظفين والصلاحيات','Employees and permissions'],settings:['إعدادات النظام ومسار الاعتماد','System settings and approval routing'],audit:['سجل العمليات والمتصلون','Activity log and who is online']};
-const NAVG=[['',['dash']],['الطلبات|Requests',['mine','queue','all','leaves']],['العمل اليومي|My work',['mytk','wr','myfile']],['المالية|Finance',['pay','purch']],['المخزون|Inventory',['stock','cat']],['الموظفين|People',['team','att','tk','hr','emps']],['الإدارة|Administration',['stats','verify','settings','audit']]];
-const NAVS={dash:['اللوحة','Overview'],mine:['طلباتي','Requests'],queue:['اعتمادي','Approvals'],all:['الطلبات','All'],leaves:['الإجازات','Leaves'],stats:['الأرقام','Figures'],verify:['تحقق','Verify'],mytk:['مهامي','Tasks'],wr:['تقريري','Report'],myfile:['ملفي','My file'],team:['الفريق','Team'],att:['الحضور','Attendance'],tk:['المهام','Tasks'],hr:['الملفات','Files'],pay:['السداد','Payments'],purch:['المشتريات','Purchasing'],stock:['المخزون','Inventory'],cat:['الكتالوج','Catalogue'],emps:['الموظفون','People'],settings:['الإعدادات','Settings'],audit:['المراقبة','Activity']};
+const TABSUB={certs:['شهادات الشركات الرسمية: تنزيل ودمج في ملف واحد','Company certificates: download or merge into one file'],dash:['نظرة شاملة على الشركة اليوم','A company-wide view of today'],mine:['طلباتك وحالتها','Your requests and their status'],queue:['طلبات تنتظر قرارك','Requests waiting for your decision'],all:['كل الطلبات في الشركة','All requests across the company'],stats:['أرقام ومؤشرات الطلبات','Request figures and indicators'],verify:['تحقق من صحة مستند صادر من النظام','Check a document issued by the system'],mytk:['المهام المسندة لك','Tasks assigned to you'],wr:['تقريرك الأسبوعي','Your weekly report'],myfile:['بياناتك ومستنداتك','Your details and documents'],team:['متابعة أداء الفريق','Team follow-up'],att:['الحضور والانصراف من أجهزة البصمة','Attendance from the fingerprint devices'],tk:['إسناد المهام ومتابعتها','Assign and track tasks'],hr:['ملفات الموظفين والمستندات','Employee files and documents'],pay:['فواتير المشتريات وطلبات سدادها','Purchase invoices and payment requests'],purch:['المورّدون وأوامر الشراء','Suppliers and purchase orders'],stock:['الأصناف والكميات والصلاحيات','Items, quantities and expiry'],cat:['عرض المنتجات وعروض الأسعار','Show products, issue quotations'],emps:['إدارة الموظفين والصلاحيات','Employees and permissions'],settings:['إعدادات النظام ومسار الاعتماد','System settings and approval routing'],audit:['سجل العمليات والمتصلون','Activity log and who is online']};
+const NAVG=[['',['dash']],['الطلبات|Requests',['mine','queue','all','leaves']],['العمل اليومي|My work',['mytk','wr','myfile']],['المالية|Finance',['pay','purch']],['المخزون|Inventory',['stock','cat']],['الموظفين|People',['team','att','tk','hr','emps']],['الإدارة|Administration',['certs','stats','verify','settings','audit']]];
+const NAVS={certs:['الشهادات','Certificates'],dash:['اللوحة','Overview'],mine:['طلباتي','Requests'],queue:['اعتمادي','Approvals'],all:['الطلبات','All'],leaves:['الإجازات','Leaves'],stats:['الأرقام','Figures'],verify:['تحقق','Verify'],mytk:['مهامي','Tasks'],wr:['تقريري','Report'],myfile:['ملفي','My file'],team:['الفريق','Team'],att:['الحضور','Attendance'],tk:['المهام','Tasks'],hr:['الملفات','Files'],pay:['السداد','Payments'],purch:['المشتريات','Purchasing'],stock:['المخزون','Inventory'],cat:['الكتالوج','Catalogue'],emps:['الموظفون','People'],settings:['الإعدادات','Settings'],audit:['المراقبة','Activity']};
 function navItem(t){return `<button class="s-item" role="tab" aria-selected="${S.tab===t[0]}" data-act="tab" data-tab="${t[0]}"><i aria-hidden="true">${NAVI[t[0]]||NAVI.all}</i><span>${t[1]}</span>${t[2]?`<span class="cnt num" title="${L('بانتظارك','Waiting')}">${t[2]}</span>`:''}</button>`}
 function navGroups(tabs){const used=new Set(),out=[];NAVG.forEach(g=>{const it=g[1].map(k=>tabs.find(t=>t[0]===k)).filter(Boolean);it.forEach(t=>used.add(t[0]));if(!it.length)return;const n=g[0]?g[0].split('|'):null;out.push(`<div class="s-grp">${n&&tabs.length>5?`<h6>${L(n[0],n[1])}</h6>`:''}${it.map(navItem).join('')}</div>`)});
  const rest=tabs.filter(t=>!used.has(t[0]));if(rest.length)out.push(`<div class="s-grp">${rest.map(navItem).join('')}</div>`);return out.join('')}
@@ -3914,10 +3929,11 @@ const PERMS=[
  ['purch','المشتريات','Purchasing','أوامر الشراء والمورّدين','Purchase orders and suppliers'],
  ['stock','المخزون','Inventory','يشوف المخزون والأصناف والصلاحيات (اطلاع فقط)','Views inventory, items and expiry (view only)'],
  ['stockup','تحديث المخزون','Update inventory','يرفع ملف المخزون وصور الأصناف ويعتمد طلبات الحجز','Uploads the stock file and images, approves reservations'],
+ ['certs','الشهادات','Certificates','يضيف ويعدّل الشهادات الرسمية ويوصله تنبيه قبل انتهائها','Adds/edits official certificates and gets expiry alerts'],
  ['admin','مدير نظام','System admin','كل شيء: الإعدادات والموظفين وكل الطلبات','Everything: settings, employees, all requests']];
 const hasPerm=(k,u)=>{u=u||S.user;const e=S.emps[u]||{};return !!(e.perms&&e.perms[k])};
 function permVal(k,u){const e=S.emps[u]||{};
- if(k==='leaves'||k==='lvedit'||k==='stock'||k==='stockup'||k==='stocksale')return !!(e.perms&&e.perms[k]);
+ if(k==='leaves'||k==='lvedit'||k==='stock'||k==='stockup'||k==='stocksale'||k==='certs')return !!(e.perms&&e.perms[k]);
  if(k==='payview')return (pcfg().archive||[]).includes(u);
  if(k==='watch')return Array.isArray(R.watch)&&R.watch.includes(u);
  if(k==='purch')return e.purch===true;
@@ -3940,7 +3956,7 @@ function permBox(){const P=S.perm=S.perm||{q:'',busy:''},q=P.q.trim().toLowerCas
  </tbody></table></div></div></div></section>`}
 async function permSet(k,u,v){const P=S.perm,e=S.emps[u]||{};P.busy=u+k;renderApp();
  try{
-  if(k==='leaves'||k==='lvedit'||k==='stock'||k==='stockup'||k==='stocksale')await BE.saveEmployee(u,{perms:Object.assign({},e.perms||{},{[k]:v})});
+  if(k==='leaves'||k==='lvedit'||k==='stock'||k==='stockup'||k==='stocksale'||k==='certs')await BE.saveEmployee(u,{perms:Object.assign({},e.perms||{},{[k]:v})});
   else if(k==='purch')await BE.saveEmployee(u,{purch:v});
   else if(k==='admin'){if(!(realOwner()&&!S.as))throw {code:'permission-denied'};await BE.saveEmployee(u,{admin:v})}
   else if(k==='payview'){const c=Object.assign({},PAY.cfg||{}),a=new Set(c.archive||[]);v?a.add(u):a.delete(u);c.archive=[...a];if(!c.approver||!c.payer)throw {message:L('حدّد معتمد السداد ومنفّذ التحويل أولاً من «إعدادات السداد».','Set the payment approver and transfer officer first.')};await BE.payCfgSave(c)}
@@ -4699,6 +4715,129 @@ async function stSupXlsx(){try{toast(L('جارٍ تجهيز الملف…','Prep
  Object.keys(names).forEach(k=>{if(k==='inc'&&!R.hasPO)return;const ws=X.utils.json_to_sheet(R[k].map(base));ws['!cols']=[{wch:50},{wch:16},{wch:18},{wch:14}].concat(Array(11).fill({wch:13}));X.utils.book_append_sheet(wb,ws,names[k])});
  wb.Workbook={Views:[{RTL:true}]};const out=X.write(wb,{type:'array',bookType:'xlsx'});saveFile('لوحة-التوريد-'+iso(now())+'.xlsx',new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}catch(e){console.error(e);toast(L('تعذّر تجهيز الملف.','Could not build the file.'))}}
 Object.assign(ACT,{'st-sup':el=>{ST.sup=!!el.dataset.v;renderApp()},'st-supk':el=>{ST.supk=el.dataset.k;renderApp()},'st-supx':()=>stSupXlsx()});
+
+/* ===== Official company certificates (الشهادات الرسمية) =====
+   certs/{id}  : {co,type,title,no,issued,expires,name,mime,size,parts,by,at,upd,al:{60:true,30:true,...}}
+   certsf/{id}_{n}: {b: Blob}   (file split in ~700KB parts)
+   Everyone signed in can view and download; perms.certs (or admin) adds/edits and gets expiry alerts. */
+const CERTT=[['cr','السجل التجاري','Commercial Registration'],['zakat','شهادة الزكاة والدخل','Zakat certificate'],['vat','شهادة ضريبة القيمة المضافة','VAT certificate'],['chamber','شهادة الغرفة التجارية','Chamber of Commerce'],['gosi','شهادة التأمينات الاجتماعية','GOSI certificate'],['saudi','شهادة السعودة (نطاقات)','Saudization (Nitaqat)'],['balady','رخصة البلدية','Municipality licence'],['sfda','ترخيص هيئة الغذاء والدواء','SFDA licence'],['lc','شهادة المحتوى المحلي','Local content'],['iso','شهادة ISO','ISO certificate'],['class','شهادة التصنيف','Classification'],['other','أخرى','Other']];
+const CERT_TH=[60,30,7,0];
+const CE={list:null,un:null,err:'',f:{co:'',q:'',st:''},sel:{},form:null,busy:'',chk:false};
+const certsMgr=()=>isAdmin()||hasPerm('certs');
+const certsSees=()=>S.auth==='in'&&!!S.user&&!!S.emps[S.user]||isAdmin();
+const ceType=t=>{const x=CERTT.find(c=>c[0]===t);return x?L(x[1],x[2]):t};
+const ceName=c=>c.type==='other'||!c.type?(c.title||ceType('other')):ceType(c.type)+(c.title?' — '+c.title:'');
+const ceDays=c=>{if(!c.expires)return null;const d=new Date(c.expires+'T00:00:00').getTime();const t=new Date(iso(now())+'T00:00:00').getTime();return Math.round((d-t)/DAY)};
+const ceSt=c=>{const d=ceDays(c);return d===null?'none':d<0?'exp':d<=60?'soon':'ok'};
+function ceBE(){if(CFG.mock){const M=window.__ceM=window.__ceM||{c:{},f:{},n:0};const emit=()=>{CE.list=Object.values(M.c).map(x=>Object.assign({},x));if(S.tab==='certs')renderApp();setTimeout(ceCheck,0)};
+  return {watch(){setTimeout(emit,0);return ()=>{}},async put(id,d,u8){id=id||'c'+(++M.n);if(u8)M.f[id]=u8;M.c[id]=Object.assign({},M.c[id]||{},d,{id});emit();return id},async upd(id,p){M.c[id]=Object.assign({},M.c[id],p);emit()},async del(id){delete M.c[id];delete M.f[id];emit()},async file(id){return M.f[id]}}}
+ const db=firebase.firestore(),CH=700000;
+ return {watch(cb,er){return db.collection('certs').onSnapshot(q=>{CE.list=q.docs.map(d=>Object.assign(d.data(),{id:d.id}));cb&&cb()},e=>{CE.err=e.code||e.message;er&&er(e)})},
+  async put(id,d,u8){const ref=id?db.collection('certs').doc(id):db.collection('certs').doc();id=ref.id;
+   if(u8){const old=CE.list&&CE.list.find(x=>x.id===id),n=Math.ceil(u8.length/CH);for(let j=0;j<n;j++)await db.doc('certsf/'+id+'_'+j).set({b:firebase.firestore.Blob.fromUint8Array(u8.subarray(j*CH,(j+1)*CH))});
+    if(old&&old.parts>n)for(let j=n;j<old.parts;j++){try{await db.doc('certsf/'+id+'_'+j).delete()}catch(e){}}d.parts=n}
+   await ref.set(d,{merge:true});return id},
+  async upd(id,p){await db.collection('certs').doc(id).set(p,{merge:true})},
+  async del(id){const c=CE.list.find(x=>x.id===id);for(let j=0;j<((c&&c.parts)||0);j++){try{await db.doc('certsf/'+id+'_'+j).delete()}catch(e){}}await db.collection('certs').doc(id).delete()},
+  async file(id){const c=CE.list.find(x=>x.id===id);const out=[];let len=0;for(let j=0;j<c.parts;j++){const d=await db.doc('certsf/'+id+'_'+j).get();const u=d.data().b.toUint8Array();out.push(u);len+=u.length}const u8=new Uint8Array(len);let o=0;out.forEach(u=>{u8.set(u,o);o+=u.length});return u8}}}
+function ceWatch(){if(CE.un||!S.user||S.auth!=='in')return;CE.un=ceBE().watch(()=>{if(S.tab==='certs')renderApp();else if(certsMgr())renderApp();ceCheck()},()=>{if(S.tab==='certs')renderApp()})}
+const ceCF={};
+async function ceFile(id){if(ceCF[id])return ceCF[id];const u8=await ceBE().file(id);ceCF[id]=u8;return u8}
+const ceSafe=s=>String(s||'').replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim().slice(0,90);
+const ceExt=c=>c.mime==='application/pdf'?'.pdf':c.mime==='image/png'?'.png':'.jpg';
+async function ceDownload(id){const c=CE.list.find(x=>x.id===id);if(!c)return;CE.busy='d'+id;renderApp();
+ try{const u8=await ceFile(id);await saveFile(ceSafe(payCoName(c.co)+' - '+ceName(c))+ceExt(c),new Blob([u8],{type:c.mime}));logA('تنزيل شهادة',payCoName(c.co,'ar')+' · '+ceName(c))}catch(e){console.error(e);toast(L('تعذّر تنزيل الملف.','Could not download the file.'))}CE.busy='';renderApp()}
+async function ceMerge(ids,name){ids=ids.filter(id=>CE.list.some(c=>c.id===id));if(!ids.length){toast(L('اختر شهادة واحدة على الأقل.','Pick at least one certificate.'));return}
+ CE.busy='m';renderApp();
+ try{await loadPdfLib();const PL=window.PDFLib,out=await PL.PDFDocument.create(),W=595.28,H=841.89,skip=[];
+  const order=ids.map(id=>CE.list.find(c=>c.id===id)).sort((a,b)=>(PAYCO.findIndex(x=>x[0]===a.co)-PAYCO.findIndex(x=>x[0]===b.co))||(CERTT.findIndex(x=>x[0]===a.type)-CERTT.findIndex(x=>x[0]===b.type)));
+  for(const c of order){try{const u8=await ceFile(c.id);
+    if(c.mime==='application/pdf'){const src=await PL.PDFDocument.load(u8,{ignoreEncryption:true});const pg=await out.copyPages(src,src.getPageIndices());pg.forEach(p=>out.addPage(p))}
+    else{const img=c.mime==='image/png'?await out.embedPng(u8):await out.embedJpg(u8);const s=Math.min((W-40)/img.width,(H-40)/img.height,1),w=img.width*s,h=img.height*s;const p=out.addPage([W,H]);p.drawImage(img,{x:(W-w)/2,y:(H-h)/2,width:w,height:h})}}catch(e){console.error(e);skip.push(ceName(c))}}
+  if(!out.getPageCount())throw new Error('empty');
+  const bytes=await out.save();await saveFile(ceSafe(name)+'.pdf',new Blob([bytes],{type:'application/pdf'}));logA('دمج شهادات',ids.length+' شهادة · '+name);
+  if(skip.length)toast(L('ما قدرت أضيف: ','Could not add: ')+skip.join('، '))}catch(e){console.error(e);toast(L('تعذّر دمج الملفات.','Could not merge the files.'))}
+ CE.busy='';renderApp()}
+async function ceSave(){const f=CE.form;if(!f)return;const g=id=>{const el=document.getElementById(id);return el?el.value.trim():''};
+ Object.assign(f,{co:g('ce-co'),type:g('ce-type'),title:g('ce-title'),no:g('ce-no'),issued:g('ce-iss'),expires:g('ce-exp')});
+ const errs=[];if(!f.co)errs.push(L('اختر الشركة','Pick the company'));if(f.type==='other'&&!f.title)errs.push(L('اكتب اسم الشهادة','Enter the certificate name'));if(!f.id&&!f.u8)errs.push(L('أرفق ملف الشهادة','Attach the certificate file'));
+ if(f.expires&&f.issued&&f.expires<f.issued)errs.push(L('تاريخ الانتهاء قبل تاريخ الإصدار','The expiry date is before the issue date'));
+ f.err=errs.join(' · ');if(errs.length){renderApp();return}
+ CE.busy='s';renderApp();
+ try{const old=f.id&&CE.list.find(x=>x.id===f.id);const d={co:f.co,type:f.type,title:f.title,no:f.no,issued:f.issued,expires:f.expires,upd:now(),by:S.user};
+  if(!f.id)d.at=now();if(f.u8){Object.assign(d,{name:f.fname,mime:f.mime,size:f.u8.length})}
+  if(!old||old.expires!==f.expires)d.al={};
+  const id=await ceBE().put(f.id,d,f.u8);if(f.u8)delete ceCF[id];logA(f.id?'تعديل شهادة':'إضافة شهادة',payCoName(f.co,'ar')+' · '+ceName(f)+(f.expires?' · تنتهي '+f.expires:''));
+  CE.form=null;toast(L('تم حفظ الشهادة.','Certificate saved.'))}catch(e){console.error(e);f.err=L('تعذّر الحفظ: ','Could not save: ')+(e.code||e.message||'');}
+ CE.busy='';renderApp()}
+/* expiry alerts: run once per session by a certificates manager (or the owner); one email to the owner + every certs manager */
+async function ceCheck(){if(CE.chk||!CE.list||!(certsMgr()||S.user===CFG.owner)||S.as||CFG.mock&&!window.__ceTest)return;CE.chk=true;
+ const due=[];CE.list.forEach(c=>{const d=ceDays(c);if(d===null)return;const al=c.al||{};const th=CERT_TH.filter(t=>d<=t&&!al[t]);if(th.length)due.push({c,d,th})});
+ if(!due.length)return;
+ const to=[...new Set([CFG.owner].concat(allEmps().filter(e=>e.perms&&e.perms.certs&&e.active!==false).map(e=>e.key)))].filter(Boolean);
+ try{for(const x of due){const al=Object.assign({},x.c.al||{});CERT_TH.filter(t=>x.d<=t).forEach(t=>al[t]=true);await ceBE().upd(x.c.id,{al})}
+  const li=due.sort((a,b)=>a.d-b.d).map(x=>`<b>${esc(payCoName(x.c.co,'ar'))}</b> — ${esc(ceName(Object.assign({},x.c)))}: ${x.d<0?'انتهت منذ '+(-x.d)+' يوم':x.d===0?'تنتهي اليوم':'تنتهي بعد '+x.d+' يوم'} (${esc(x.c.expires)})`);
+  const html=mailHTML({title:'تنبيه: شهادات رسمية قاربت على الانتهاء',paras:['الشهادات التالية انتهت أو قاربت على الانتهاء، جدّدها وارفع النسخة الجديدة في النظام (تبويب «الشهادات الرسمية»):',{li}],hi:'مرحباً،'});
+  await mailSend(to.map(t=>({to:t,subject:'تنبيه انتهاء شهادات رسمية ('+due.length+')',html})));logA('تنبيه انتهاء شهادات',due.length+' شهادة → '+to.length+' مستلم')}catch(e){console.warn('[certs alert]',e)}}
+function certsBadge(){if(!CE.list||!certsMgr())return 0;return CE.list.filter(c=>{const s=ceSt(c);return s==='exp'||s==='soon'}).length}
+function certsPanel(){ceWatch();const mg=certsMgr(),F=CE.f,B=CE.busy;
+ if(CE.err&&!CE.list)return `<p class="err">${L('تعذّر تحميل الشهادات.','Could not load the certificates.')} <small>${esc(CE.err)}</small></p>`;
+ if(!CE.list)return `<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`;
+ const all=CE.list,q=F.q.toLowerCase();
+ const rows=all.filter(c=>(!F.co||c.co===F.co)&&(!F.st||ceSt(c)===F.st)&&(!q||[ceName(c),c.no,payCoName(c.co)].join(' ').toLowerCase().includes(q)));
+ const nExp=all.filter(c=>ceSt(c)==='exp').length,nSoon=all.filter(c=>ceSt(c)==='soon').length;
+ const badge=c=>{const d=ceDays(c),s=ceSt(c);return s==='none'?`<span class="ce-b">${L('بدون انتهاء','No expiry')}</span>`:`<span class="ce-b ${s}">${s==='exp'?L('منتهية','Expired'):s==='soon'?L(`باقي ${d} يوم`,`${d} days left`):L('سارية','Valid')}</span>`};
+ const form=CE.form?(()=>{const f=CE.form;return `<div class="ce-form card"><h3>${f.id?L('تعديل شهادة','Edit certificate'):L('إضافة شهادة','Add a certificate')}</h3>
+  <div class="grid2"><div class="f"><label for="ce-co">${L('الشركة','Company')}</label><select id="ce-co"><option value="">—</option>${PAYCO.map(x=>`<option value="${x[0]}"${f.co===x[0]?' selected':''}>${esc(payCoName(x[0]))}</option>`).join('')}</select></div>
+  <div class="f"><label for="ce-type">${L('نوع الشهادة','Type')}</label><select id="ce-type">${CERTT.map(x=>`<option value="${x[0]}"${f.type===x[0]?' selected':''}>${L(x[1],x[2])}</option>`).join('')}</select></div>
+  <div class="f"><label for="ce-title">${L('اسم أو وصف إضافي','Name or extra description')}${f.type==='other'?' *':` <small>(${L('اختياري','optional')})</small>`}</label><input id="ce-title" maxlength="80" value="${esc(f.title||'')}"></div>
+  <div class="f"><label for="ce-no">${L('رقم الشهادة','Certificate number')} <small>(${L('اختياري','optional')})</small></label><input id="ce-no" maxlength="40" dir="ltr" value="${esc(f.no||'')}"></div>
+  <div class="f"><label for="ce-iss">${L('تاريخ الإصدار','Issue date')} <small>(${L('اختياري','optional')})</small></label><input id="ce-iss" type="date" value="${esc(f.issued||'')}"></div>
+  <div class="f"><label for="ce-exp">${L('تاريخ الانتهاء','Expiry date')}</label><input id="ce-exp" type="date" value="${esc(f.expires||'')}"><span class="hint">${L('اتركه فارغاً إذا ما لها انتهاء. يوصلك تنبيه قبل الانتهاء بـ60 و30 و7 أيام.','Leave empty if it never expires. Alerts go out 60, 30 and 7 days before.')}</span></div>
+  <div class="f wide"><label for="ce-file">${L('ملف الشهادة (PDF أو صورة)','Certificate file (PDF or image)')}${f.id?` <small>(${L('اتركه إذا ما تبي تغيّر الملف','leave empty to keep the current file')})</small>`:''}</label><input id="ce-file" type="file" accept="application/pdf,image/png,image/jpeg">${f.fname?`<span class="hint">${esc(f.fname)} · ${fN((f.u8?f.u8.length:f.size||0)/1024,0)} KB</span>`:''}</div></div>
+  ${f.err?`<p class="err">${esc(f.err)}</p>`:''}<div class="hr-acts"><button class="btn pri" type="button" data-act="ce-save"${B==='s'?' disabled':''}>${B==='s'?L('جارٍ الحفظ…','Saving…'):L('حفظ','Save')}</button><button class="btn" type="button" data-act="ce-cancel">${L('إلغاء','Cancel')}</button></div></div>`})():'';
+ const selIds=Object.keys(CE.sel).filter(k=>CE.sel[k]&&rows.some(r=>r.id===k));
+ const groups=PAYCO.map(x=>[x[0],rows.filter(c=>c.co===x[0]).sort((a,b)=>CERTT.findIndex(t=>t[0]===a.type)-CERTT.findIndex(t=>t[0]===b.type))]).filter(g=>g[1].length);
+ return `<div class="ce">
+  ${mg&&(nExp||nSoon)?`<p class="ce-warn">${nExp?L(`<b>${nExp}</b> شهادة منتهية`,`<b>${nExp}</b> expired`):''}${nExp&&nSoon?' · ':''}${nSoon?L(`<b>${nSoon}</b> تنتهي خلال 60 يوم`,`<b>${nSoon}</b> expire within 60 days`):''}</p>`:''}
+  <div class="hr-acts ce-bar"><select id="ce-fco" aria-label="${L('الشركة','Company')}"><option value="">${L('كل الشركات','All companies')}</option>${PAYCO.map(x=>`<option value="${x[0]}"${F.co===x[0]?' selected':''}>${esc(payCoName(x[0]))}</option>`).join('')}</select>
+   <select id="ce-fst" aria-label="${L('الحالة','Status')}"><option value="">${L('كل الحالات','All statuses')}</option><option value="ok"${F.st==='ok'?' selected':''}>${L('سارية','Valid')}</option><option value="soon"${F.st==='soon'?' selected':''}>${L('تنتهي قريباً','Expiring soon')}</option><option value="exp"${F.st==='exp'?' selected':''}>${L('منتهية','Expired')}</option></select>
+   <input id="ce-q" type="search" value="${esc(F.q)}" placeholder="${L('بحث…','Search…')}">
+   ${rows.length?`<button class="btn" type="button" data-act="ce-merge"${B==='m'?' disabled':''}>${B==='m'?L('جارٍ الدمج…','Merging…'):selIds.length?L(`دمج المحدد (${selIds.length}) في ملف واحد`,`Merge selected (${selIds.length}) into one file`):L('دمج الكل في ملف واحد','Merge all into one file')}</button>`:''}
+   ${mg&&!CE.form?`<button class="btn pri" type="button" data-act="ce-add">${L('إضافة شهادة','Add a certificate')}</button>`:''}</div>
+  ${form}
+  ${!all.length?`<div class="empty">${mg?L('ما فيه شهادات بعد. اضغط «إضافة شهادة».','No certificates yet. Press “Add a certificate”.'):L('ما فيه شهادات مضافة بعد.','No certificates have been added yet.')}</div>`:!rows.length?`<div class="empty">${L('ما فيه نتائج.','No results.')}</div>`:
+  groups.map(g=>`<section class="ce-co card"><div class="ce-coh"><h3>${esc(payCoName(g[0]))}</h3><button class="btn sm" type="button" data-act="ce-mco" data-co="${g[0]}"${B==='m'?' disabled':''}>${L('تنزيل شهادات الشركة في ملف واحد','Download all as one file')}</button></div>
+   <div class="scroll-x"><table class="ce-t"><thead><tr><th class="ce-ck"></th><th>${L('الشهادة','Certificate')}</th><th>${L('الرقم','Number')}</th><th>${L('تاريخ الانتهاء','Expiry')}</th><th>${L('الحالة','Status')}</th><th></th></tr></thead><tbody>
+   ${g[1].map(c=>`<tr><td class="ce-ck"><input type="checkbox" data-cesel="${c.id}"${CE.sel[c.id]?' checked':''} aria-label="${L('تحديد','Select')}"></td><td><b>${esc(ceName(c))}</b></td><td class="num"><bdi>${esc(c.no||'—')}</bdi></td><td class="num">${c.expires?esc(c.expires.split('-').reverse().join('/')):'—'}</td><td>${badge(c)}</td>
+    <td class="ce-acts"><div><button class="btn sm" type="button" data-act="ce-dl" data-id="${c.id}"${B==='d'+c.id?' disabled':''}>${L('تنزيل','Download')}</button>${mg?`<button class="btn sm" type="button" data-act="ce-edit" data-id="${c.id}">${L('تعديل','Edit')}</button><button class="btn sm" type="button" data-act="ce-del" data-id="${c.id}">${L('حذف','Delete')}</button>`:''}</div></td></tr>`).join('')}
+   </tbody></table></div></section>`).join('')}
+ </div>`}
+Object.assign(ACT,{
+ 'ce-add'(){CE.form={type:'cr',co:CE.f.co||''};renderApp()},
+ 'ce-cancel'(){CE.form=null;renderApp()},
+ 'ce-edit'(el){const c=CE.list.find(x=>x.id===el.dataset.id);if(!c)return;CE.form={id:c.id,co:c.co,type:c.type,title:c.title,no:c.no,issued:c.issued,expires:c.expires,fname:c.name,size:c.size};renderApp();scrollTo({top:0,behavior:'smooth'})},
+ 'ce-save'(){ceSave()},
+ 'ce-dl'(el){ceDownload(el.dataset.id)},
+ async 'ce-del'(el){const c=CE.list.find(x=>x.id===el.dataset.id);if(!c)return;
+  if(CE.delAsk!==c.id){CE.delAsk=c.id;toast(L('اضغط «حذف» مرة ثانية خلال 5 ثواني للتأكيد.','Press “Delete” again within 5 seconds to confirm.'));setTimeout(()=>{if(CE.delAsk===c.id)CE.delAsk=null},5000);return}
+  CE.delAsk=null;try{await ceBE().del(c.id);delete ceCF[c.id];logA('حذف شهادة',payCoName(c.co,'ar')+' · '+ceName(c));toast(L('تم حذف الشهادة.','Certificate deleted.'))}catch(e){toast(L('تعذّر الحذف.','Could not delete.'))}},
+ 'ce-merge'(){const F=CE.f,q=F.q.toLowerCase();const vis=CE.list.filter(c=>(!F.co||c.co===F.co)&&(!F.st||ceSt(c)===F.st)&&(!q||[ceName(c),c.no,payCoName(c.co)].join(' ').toLowerCase().includes(q))).map(c=>c.id);
+  const sel=vis.filter(id=>CE.sel[id]);ceMerge(sel.length?sel:vis,(F.co?payCoName(F.co):L('الشهادات الرسمية','Official certificates'))+' - '+iso(now()))},
+ 'ce-mco'(el){const co=el.dataset.co;ceMerge(CE.list.filter(c=>c.co===co).map(c=>c.id),payCoName(co)+' - '+L('الشهادات الرسمية','Official certificates'))}
+});
+document.addEventListener('change',async ev=>{const t=ev.target;if(!t)return;
+ if(t.dataset&&t.dataset.cesel){CE.sel[t.dataset.cesel]=t.checked;renderApp();return}
+ if(t.id==='ce-fco'){CE.f.co=t.value;renderApp()}else if(t.id==='ce-fst'){CE.f.st=t.value;renderApp()}
+ else if(t.id==='ce-type'&&CE.form){CE.form.type=t.value;['co','title','no','iss','exp'].forEach(k=>{const el=document.getElementById('ce-'+k);if(el)CE.form[{iss:'issued',exp:'expires'}[k]||k]=el.value});renderApp()}
+ else if(t.id==='ce-file'&&CE.form){const f=t.files&&t.files[0];if(!f)return;const ok=['application/pdf','image/png','image/jpeg'];
+  ['co','type','title','no','iss','exp'].forEach(k=>{const el=document.getElementById('ce-'+k);if(el)CE.form[{iss:'issued',exp:'expires'}[k]||k]=el.value});
+  if(!ok.includes(f.type)){CE.form.err=L('الملف لازم يكون PDF أو صورة PNG/JPG.','The file must be a PDF or a PNG/JPG image.');renderApp();return}
+  if(f.size>15*1024*1024){CE.form.err=L('حجم الملف أكبر من 15 ميجا.','The file is larger than 15 MB.');renderApp();return}
+  CE.form.u8=new Uint8Array(await f.arrayBuffer());CE.form.fname=f.name;CE.form.mime=f.type;CE.form.err='';renderApp()}});
+{let tm;document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='ce-q'){clearTimeout(tm);const v=ev.target.value;tm=setTimeout(()=>{CE.f.q=v;renderApp();const q=document.getElementById('ce-q');if(q){q.focus();q.setSelectionRange(v.length,v.length)}},250)}})}
+{const __pn=panel;panel=function(){return S.tab==='certs'?certsPanel():__pn()}}
+{const __ra=renderApp;renderApp=function(){__ra.apply(this,arguments);if(S.auth==='in'&&S.user&&(certsMgr()||S.user===CFG.owner)&&!S.as)ceWatch()}}
 
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){audAct(el);f(el,ev)}});
 document.addEventListener('change',ev=>{const t=ev.target;
