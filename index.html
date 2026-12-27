@@ -1379,6 +1379,10 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 :root[data-theme=dark] .ce-b.soon{background:#4A3A12;color:#FFD983}:root[data-theme=dark] .ce-b.exp{background:#4D2219;color:#FFB4A1}:root[data-theme=dark] .ce-warn{background:#4D2219;color:#FFB4A1}
 @media (max-width:700px){.ce-bar{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.ce-bar select,.ce-bar input,.ce-bar .btn{width:100%!important;grid-column:auto}.ce-bar input[type=search],.ce-bar .btn{grid-column:1/-1}.ce-t th:nth-child(3),.ce-t td:nth-child(3){display:none}}
 @media (max-width:700px){.ce-t thead{display:none}.ce-t,.ce-t tbody{display:block}.ce-t tr{display:grid;grid-template-columns:28px 1fr auto;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}.ce-t tr:last-child{border-bottom:0}.ce-t td{border:0!important;padding:0}.ce-t td:nth-child(1){grid-row:1}.ce-t td:nth-child(2){grid-column:2/4;grid-row:1}.ce-t td:nth-child(4){grid-column:2;grid-row:2}.ce-t td:nth-child(5){grid-column:3;grid-row:2}.ce-t td.ce-acts{grid-column:1/-1;grid-row:3}.ce-acts>div{justify-content:flex-start}}
+.ce-cos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:4px}
+.ce-cob{display:flex;flex-direction:column;gap:4px;text-align:start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;font-weight:600;color:inherit;cursor:pointer}
+.ce-cob small{font-weight:400;color:var(--muted)}.ce-cob.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand);background:var(--brand-soft)}
+@media (max-width:700px){.ce-te tr{grid-template-columns:28px 1fr auto}.ce-te td:nth-child(3){grid-column:2;grid-row:2}.ce-te td:nth-child(4){grid-column:3;grid-row:2}}
 </style>
 </head>
 <body>
@@ -4721,7 +4725,7 @@ Object.assign(ACT,{'st-sup':el=>{ST.sup=!!el.dataset.v;renderApp()},'st-supk':el
    certsf/{id}_{n}: {b: Blob}   (file split in ~700KB parts)
    Everyone signed in can view and download; perms.certs (or admin) adds/edits and gets expiry alerts. */
 const CERTT=[['cr','السجل التجاري','Commercial Registration'],['zakat','شهادة الزكاة والدخل','Zakat certificate'],['vat','شهادة ضريبة القيمة المضافة','VAT certificate'],['chamber','شهادة الغرفة التجارية','Chamber of Commerce'],['gosi','شهادة التأمينات الاجتماعية','GOSI certificate'],['saudi','شهادة السعودة (نطاقات)','Saudization (Nitaqat)'],['balady','رخصة البلدية','Municipality licence'],['sfda','ترخيص هيئة الغذاء والدواء','SFDA licence'],['lc','شهادة المحتوى المحلي','Local content'],['sme','شهادة منشآت (المنشآت الصغيرة والمتوسطة)','SME certificate (Monsha’at)'],['sca','عضوية الهيئة السعودية للمقاولين','Saudi Contractors Authority membership'],['naddr','إثبات العنوان الوطني','National address proof'],['iso','شهادة ISO','ISO certificate'],['class','شهادة التصنيف','Classification'],['other','أخرى','Other']];
-const CERT_TH=[60,30,7,0];
+const CERT_TH=[14];
 const CECO=PAYCO.concat([['nahjc','شركة نهج التفوق للمقاولات','Nahj Altafawoq Contracting Co.']]);
 const ceCoName=(k,l)=>{const c=CECO.find(x=>x[0]===k);return c?((l||S.lang)==='ar'?c[1]:c[2]):(k||'—')};
 const CE={list:null,un:null,err:'',f:{co:'',q:'',st:''},sel:{},form:null,busy:'',chk:false};
@@ -4783,6 +4787,7 @@ async function ceCheck(){if(CE.chk||!CE.list||!(certsMgr()||S.user===CFG.owner)|
   await mailSend(to.map(t=>({to:t,subject:'تنبيه انتهاء شهادات رسمية ('+due.length+')',html})));logA('تنبيه انتهاء شهادات',due.length+' شهادة → '+to.length+' مستلم')}catch(e){console.warn('[certs alert]',e)}}
 function certsBadge(){if(!CE.list||!certsMgr())return 0;return CE.list.filter(c=>{const s=ceSt(c);return s==='exp'||s==='soon'}).length}
 function certsPanel(){ceWatch();const mg=certsMgr(),F=CE.f,B=CE.busy;
+ if(!mg&&CE.list)return certsEmpPanel();
  if(CE.err&&!CE.list)return `<p class="err">${L('تعذّر تحميل الشهادات.','Could not load the certificates.')} <small>${esc(CE.err)}</small></p>`;
  if(!CE.list)return `<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`;
  const all=CE.list,q=F.q.toLowerCase();
@@ -4795,7 +4800,7 @@ function certsPanel(){ceWatch();const mg=certsMgr(),F=CE.f,B=CE.busy;
   <div class="f"><label for="ce-title">${L('اسم أو وصف إضافي','Name or extra description')}${f.type==='other'?' *':` <small>(${L('اختياري','optional')})</small>`}</label><input id="ce-title" maxlength="80" value="${esc(f.title||'')}"></div>
   <div class="f"><label for="ce-no">${L('رقم الشهادة','Certificate number')} <small>(${L('اختياري','optional')})</small></label><input id="ce-no" maxlength="40" dir="ltr" value="${esc(f.no||'')}"></div>
   <div class="f"><label for="ce-iss">${L('تاريخ الإصدار','Issue date')} <small>(${L('اختياري','optional')})</small></label><input id="ce-iss" type="date" value="${esc(f.issued||'')}"></div>
-  <div class="f"><label for="ce-exp">${L('تاريخ الانتهاء','Expiry date')}</label><input id="ce-exp" type="date" value="${esc(f.expires||'')}"><span class="hint">${L('اتركه فارغاً إذا ما لها انتهاء. يوصلك تنبيه قبل الانتهاء بـ60 و30 و7 أيام.','Leave empty if it never expires. Alerts go out 60, 30 and 7 days before.')}</span></div>
+  <div class="f"><label for="ce-exp">${L('تاريخ الانتهاء','Expiry date')}</label><input id="ce-exp" type="date" value="${esc(f.expires||'')}"><span class="hint">${L('اتركه فارغاً إذا ما لها انتهاء. يوصل تنبيه بالإيميل قبل الانتهاء بأسبوعين.','Leave empty if it never expires. An email alert goes out two weeks before.')}</span></div>
   <div class="f wide"><label for="ce-file">${L('ملف الشهادة (PDF أو صورة)','Certificate file (PDF or image)')}${f.id?` <small>(${L('اتركه إذا ما تبي تغيّر الملف','leave empty to keep the current file')})</small>`:''}</label><input id="ce-file" type="file" accept="application/pdf,image/png,image/jpeg">${f.fname?`<span class="hint">${esc(f.fname)} · ${fN((f.u8?f.u8.length:f.size||0)/1024,0)} KB</span>`:''}</div></div>
   ${f.err?`<p class="err">${esc(f.err)}</p>`:''}<div class="hr-acts"><button class="btn pri" type="button" data-act="ce-save"${B==='s'?' disabled':''}>${B==='s'?L('جارٍ الحفظ…','Saving…'):L('حفظ','Save')}</button><button class="btn" type="button" data-act="ce-cancel">${L('إلغاء','Cancel')}</button></div></div>`})():'';
  const selIds=Object.keys(CE.sel).filter(k=>CE.sel[k]&&rows.some(r=>r.id===k));
@@ -4815,6 +4820,19 @@ function certsPanel(){ceWatch();const mg=certsMgr(),F=CE.f,B=CE.busy;
     <td class="ce-acts"><div><button class="btn sm" type="button" data-act="ce-dl" data-id="${c.id}"${B==='d'+c.id?' disabled':''}>${L('تنزيل','Download')}</button>${mg?`<button class="btn sm" type="button" data-act="ce-edit" data-id="${c.id}">${L('تعديل','Edit')}</button><button class="btn sm" type="button" data-act="ce-del" data-id="${c.id}">${L('حذف','Delete')}</button>`:''}</div></td></tr>`).join('')}
    </tbody></table></div></section>`).join('')}
  </div>`}
+
+function certsEmpPanel(){const F=CE.f,B=CE.busy,cos=CECO.filter(x=>CE.list.some(c=>c.co===x[0]));
+ if(!CE.list.length)return `<div class="empty">${L('ما فيه شهادات مضافة بعد.','No certificates have been added yet.')}</div>`;
+ const pick=`<div class="ce-cos">${cos.map(x=>`<button type="button" class="ce-cob${F.co===x[0]?' on':''}" data-act="ce-pco" data-co="${x[0]}" aria-pressed="${F.co===x[0]}">${esc(ceCoName(x[0]))}<small>${CE.list.filter(c=>c.co===x[0]).length} ${L('شهادة','certificates')}</small></button>`).join('')}</div>`;
+ if(!F.co||!cos.some(x=>x[0]===F.co))return `<p class="note">${L('اختر الشركة:','Choose the company:')}</p>${pick}`;
+ const rows=CE.list.filter(c=>c.co===F.co).sort((a,b)=>CERTT.findIndex(t=>t[0]===a.type)-CERTT.findIndex(t=>t[0]===b.type));
+ const sel=rows.filter(c=>CE.sel[c.id]).map(c=>c.id);
+ const st=c=>{const s=ceSt(c);return s==='exp'?`<span class="ce-b exp">${L('منتهية','Expired')}</span>`:`<span class="ce-b ok">${L('سارية','Valid')}</span>`};
+ return `<div class="ce">${pick}<section class="ce-co card"><div class="ce-coh"><h3>${esc(ceCoName(F.co))}</h3><button class="btn pri" type="button" data-act="ce-edl"${B==='m'?' disabled':''}>${B==='m'?L('جارٍ التجهيز…','Preparing…'):sel.length?L(`تنزيل المحدد (${sel.length}) في ملف واحد`,`Download selected (${sel.length}) as one file`):L('تنزيل كل الشهادات في ملف واحد','Download all as one file')}</button></div>
+  <p class="note" style="margin:0 0 8px">${L('حدّد شهادات معيّنة إذا تبيها بس، وإلا ينزل الكل في ملف واحد.','Tick specific certificates if you only need those; otherwise all are downloaded as one file.')}</p>
+  <div class="scroll-x"><table class="ce-t ce-te"><thead><tr><th class="ce-ck"></th><th>${L('الشهادة','Certificate')}</th><th>${L('تاريخ الانتهاء','Expiry')}</th><th>${L('الحالة','Status')}</th></tr></thead><tbody>
+  ${rows.map(c=>`<tr><td class="ce-ck"><input type="checkbox" data-cesel="${c.id}"${CE.sel[c.id]?' checked':''} aria-label="${L('تحديد','Select')}"></td><td><b>${esc(ceName(c))}</b></td><td class="num">${c.expires?esc(c.expires.split('-').reverse().join('/')):'—'}</td><td>${st(c)}</td></tr>`).join('')}
+  </tbody></table></div></section></div>`}
 Object.assign(ACT,{
  'ce-add'(){CE.form={type:'cr',co:CE.f.co||''};renderApp()},
  'ce-cancel'(){CE.form=null;renderApp()},
@@ -4826,6 +4844,8 @@ Object.assign(ACT,{
   CE.delAsk=null;try{await ceBE().del(c.id);delete ceCF[c.id];logA('حذف شهادة',ceCoName(c.co,'ar')+' · '+ceName(c));toast(L('تم حذف الشهادة.','Certificate deleted.'))}catch(e){toast(L('تعذّر الحذف.','Could not delete.'))}},
  'ce-merge'(){const F=CE.f,q=F.q.toLowerCase();const vis=CE.list.filter(c=>(!F.co||c.co===F.co)&&(!F.st||ceSt(c)===F.st)&&(!q||[ceName(c),c.no,ceCoName(c.co)].join(' ').toLowerCase().includes(q))).map(c=>c.id);
   const sel=vis.filter(id=>CE.sel[id]);ceMerge(sel.length?sel:vis,(F.co?ceCoName(F.co):L('الشهادات الرسمية','Official certificates'))+' - '+iso(now()))},
+ 'ce-pco'(el){CE.f.co=el.dataset.co;CE.sel={};renderApp()},
+ 'ce-edl'(){const co=CE.f.co,ids=CE.list.filter(c=>c.co===co).map(c=>c.id),sel=ids.filter(id=>CE.sel[id]);ceMerge(sel.length?sel:ids,ceCoName(co)+' - '+L('الشهادات الرسمية','Official certificates'))},
  'ce-mco'(el){const co=el.dataset.co;ceMerge(CE.list.filter(c=>c.co===co).map(c=>c.id),ceCoName(co)+' - '+L('الشهادات الرسمية','Official certificates'))}
 });
 document.addEventListener('change',async ev=>{const t=ev.target;if(!t)return;
