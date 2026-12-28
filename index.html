@@ -1428,6 +1428,7 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .hm-log{padding:16px}.hm-log h3{margin:0 0 10px}
 .hm-set{margin-top:14px}
 @media (max-width:860px){.hm-grid{grid-template-columns:minmax(0,1fr)}}
+.hm-req{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -5019,16 +5020,16 @@ document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.dataset)retur
    attmail/tplg : {key:{s,b}} edited general templates
    attmail/{g_...} : {emp,d,type:'g:<key>',subject,by,at} sent log */
 const HRT=[
- {k:'general',t:['إشعار عام','General notice'],f:[['subj','العنوان'],['body','النص','area']],s:'{subj}',b:'{body}'},
- {k:'welcome',t:['ترحيب بموظف جديد','Welcome'],f:[['date','تاريخ المباشرة','date'],['mgr','المدير المباشر']],s:'أهلاً بك في {company}',b:'يسعدنا انضمامكم إلى فريق {company}، ونتطلع إلى العمل معكم.\n\nتاريخ المباشرة: {date}\nالمدير المباشر: {mgr}\n\nستجدون في نظام الطلبات الداخلية كل ما تحتاجونه من طلبات الإجازات والخطابات وسجل الحضور. لأي استفسار، الموارد البشرية في خدمتكم.'},
- {k:'docs',t:['طلب استكمال مستندات','Missing documents'],f:[['items','المستندات المطلوبة','area'],['due','آخر موعد','date']],s:'طلب استكمال مستندات',b:'نرجو تزويد الموارد البشرية بالمستندات التالية:\n\n{items}\n\nوذلك في موعد أقصاه {due}، لاستكمال ملفكم الوظيفي.'},
- {k:'expiry',t:['تذكير بانتهاء وثيقة','Document expiry'],f:[['doc','الوثيقة (مثل: الإقامة، جواز السفر)'],['due','تاريخ الانتهاء','date']],s:'تذكير: قرب انتهاء {doc}',b:'نود تذكيركم بأن {doc} ينتهي بتاريخ {due}.\n\nنرجو البدء في إجراءات التجديد وتزويدنا بنسخة محدثة فور صدورها.'},
- {k:'contract',t:['انتهاء أو تجديد العقد','Contract renewal'],f:[['due','تاريخ انتهاء العقد','date']],s:'بخصوص عقد العمل',b:'نود إشعاركم بأن عقد العمل الحالي ينتهي بتاريخ {due}.\n\nسيتم التواصل معكم قبل هذا التاريخ بخصوص إجراءات التجديد.'},
- {k:'meeting',t:['دعوة لاجتماع','Meeting invite'],f:[['topic','الموضوع'],['date','التاريخ','date'],['time','الوقت','time'],['place','المكان']],s:'دعوة لاجتماع — {topic}',b:'نود دعوتكم لاجتماع بخصوص {topic}.\n\nالتاريخ: {date}\nالوقت: {time}\nالمكان: {place}\n\nنرجو تأكيد الحضور بالرد على هذا الإيميل.'},
- {k:'salary',t:['إيداع الراتب','Salary deposit'],f:[['month','الشهر']],s:'تم إيداع راتب {month}',b:'نود إشعاركم بأنه تم إيداع راتب شهر {month} في حسابكم البنكي.\n\nلأي ملاحظة على المبلغ، نرجو التواصل مع الإدارة المالية.'},
- {k:'policy',t:['تعميم إداري','Policy notice'],f:[['topic','الموضوع'],['body','التفاصيل','area'],['date','يسري من','date']],s:'تعميم: {topic}',b:'نحيطكم علماً بما يلي:\n\n{body}\n\nويسري ذلك اعتباراً من {date}. شاكرين تعاونكم.'},
- {k:'notice',t:['لفت نظر','Formal notice'],f:[['topic','الملاحظة','area']],s:'لفت نظر',b:'نود لفت نظركم إلى ما يلي:\n\n{topic}\n\nنأمل مراعاة ذلك مستقبلاً، ونثق في حرصكم على الالتزام بأنظمة العمل.'},
- {k:'thanks',t:['شكر وتقدير','Appreciation'],f:[['reason','سبب الشكر','area']],s:'شكر وتقدير',b:'نتقدم لكم بالشكر والتقدير على {reason}.\n\nجهودكم محل تقدير الإدارة، ونتمنى لكم دوام التوفيق.'}];
+ {k:'general',t:['إشعار عام','General notice'],f:[['subj','العنوان','text',1],['body','النص','area',1]],s:'{subj}',b:'{body}'},
+ {k:'welcome',t:['ترحيب بموظف جديد','Welcome'],f:[['date','تاريخ المباشرة (تلقائي من ملف الموظف)','date'],['mgr','المدير المباشر (تلقائي من ملف الموظف)']],s:'أهلاً بك في {company}',b:'يسعدنا انضمامكم إلى فريق {company}، ونتطلع إلى العمل معكم.\n\nتاريخ المباشرة: {date}\nالمدير المباشر: {mgr}\n\nستجدون في نظام الطلبات الداخلية كل ما تحتاجونه من طلبات الإجازات والخطابات وسجل الحضور. لأي استفسار، الموارد البشرية في خدمتكم.'},
+ {k:'docs',t:['طلب استكمال مستندات','Missing documents'],f:[['items','المستندات المطلوبة','area',1],['due','آخر موعد','date']],s:'طلب استكمال مستندات',b:'نرجو تزويد الموارد البشرية بالمستندات التالية:\n\n{items}\n\nوذلك في موعد أقصاه {due}، لاستكمال ملفكم الوظيفي.'},
+ {k:'expiry',t:['تذكير بانتهاء وثيقة','Document expiry'],f:[['doc','الوثيقة (مثل: الإقامة، جواز السفر)','text',1],['due','تاريخ الانتهاء','date',1]],s:'تذكير: قرب انتهاء {doc}',b:'نود تذكيركم بأن {doc} ينتهي بتاريخ {due}.\n\nنرجو البدء في إجراءات التجديد وتزويدنا بنسخة محدثة فور صدورها.'},
+ {k:'contract',t:['انتهاء أو تجديد العقد','Contract renewal'],f:[['due','تاريخ انتهاء العقد','date',1]],s:'بخصوص عقد العمل',b:'نود إشعاركم بأن عقد العمل الحالي ينتهي بتاريخ {due}.\n\nسيتم التواصل معكم قبل هذا التاريخ بخصوص إجراءات التجديد.'},
+ {k:'meeting',t:['دعوة لاجتماع','Meeting invite'],f:[['topic','الموضوع','text',1],['date','التاريخ','date',1],['time','الوقت','time'],['place','المكان']],s:'دعوة لاجتماع — {topic}',b:'نود دعوتكم لاجتماع بخصوص {topic}.\n\nالتاريخ: {date}\nالوقت: {time}\nالمكان: {place}\n\nنرجو تأكيد الحضور بالرد على هذا الإيميل.'},
+ {k:'salary',t:['إيداع الراتب','Salary deposit'],f:[['month','الشهر (مثل: ديسمبر 2026)','text',1]],s:'تم إيداع راتب {month}',b:'نود إشعاركم بأنه تم إيداع راتب شهر {month} في حسابكم البنكي.\n\nلأي ملاحظة على المبلغ، نرجو التواصل مع الإدارة المالية.'},
+ {k:'policy',t:['تعميم إداري','Policy notice'],f:[['topic','الموضوع','text',1],['body','التفاصيل','area',1],['date','يسري من','date']],s:'تعميم: {topic}',b:'نحيطكم علماً بما يلي:\n\n{body}\n\nويسري ذلك اعتباراً من {date}.\n\nشاكرين تعاونكم.'},
+ {k:'notice',t:['لفت نظر','Formal notice'],f:[['topic','الملاحظة','area',1]],s:'لفت نظر',b:'نود لفت نظركم إلى ما يلي:\n\n{topic}\n\nنأمل مراعاة ذلك مستقبلاً، ونثق في حرصكم على الالتزام بأنظمة العمل.'},
+ {k:'thanks',t:['شكر وتقدير','Appreciation'],f:[['reason','سبب الشكر','area',1]],s:'شكر وتقدير',b:'نتقدم لكم بالشكر والتقدير على {reason}.\n\nجهودكم محل تقدير الإدارة، ونتمنى لكم دوام التوفيق.'}];
 const HM={tpl:null,tplOk:false,k:'general',to:[],q:'',v:{},s:null,b:null,edit:'',sending:false,log:null,logBusy:false};
 const hmOk=()=>isAdmin()||canManage();
 function hmTplLoad(){if(HM.tplOk||HM.tplBusy)return;HM.tplBusy=true;
@@ -5040,14 +5041,18 @@ function hmLogLoad(){if(HM.log||HM.logBusy)return;HM.logBusy=true;
 const hmDef=k=>HRT.find(x=>x.k===k)||HRT[0];
 function hmT(k){const d=hmDef(k),x=(HM.tpl||{})[k]||{};return {s:x.s||d.s,b:x.b||d.b}}
 const hmCo=()=>(CO.n1Ar+' '+CO.n2Ar).trim();
-function hmVars(e){const o={name:e?nm(e,'ar'):'{name}',company:hmCo(),today:iso(now()).split('-').reverse().join('/')};hmDef(HM.k).f.forEach(([k,,ty])=>{let v=HM.v[k]||'';if(ty==='date'&&/^\d{4}-\d\d-\d\d$/.test(v))v=v.split('-').reverse().join('/');o[k]=v||'…'});return o}
-function hmMsg(e){const t=hmT(HM.k),v=hmVars(e);return {s:anFill(HM.s!=null?HM.s:t.s,v),b:anFill(HM.b!=null?HM.b:t.b,v)}}
+const HM_NONE='\u0000';
+function hmAuto(k,e){if(!e)return '';if(HM.k==='welcome'){if(k==='date'&&e.hire&&e.hire>'2001')return e.hire;if(k==='mgr'&&e.mgr&&S.emps[e.mgr])return nm(S.emps[e.mgr],'ar')}return ''}
+function hmVars(e,prev){const o={name:e?nm(e,'ar'):'{name}',company:hmCo(),today:iso(now()).split('-').reverse().join('/')};hmDef(HM.k).f.forEach(([k,,ty,req])=>{let v=(HM.v[k]||'').trim()||hmAuto(k,e);if(ty==='date'&&/^\d{4}-\d\d-\d\d$/.test(v))v=v.split('-').reverse().join('/');o[k]=v||(req?(prev?'…':''):HM_NONE)});return o}
+const hmClean=t=>t.split('\n').filter(l=>!l.includes(HM_NONE)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+function hmMsg(e,prev){const t=hmT(HM.k),v=hmVars(e,prev!==false);return {s:hmClean(anFill(HM.s!=null?HM.s:t.s,v)),b:hmClean(anFill(HM.b!=null?HM.b:t.b,v))}}
+function hmMissing(){const txt=(HM.s!=null?HM.s:hmT(HM.k).s)+(HM.b!=null?HM.b:hmT(HM.k).b);return hmDef(HM.k).f.filter(([k,,ty,req])=>req&&!(HM.v[k]||'').trim()&&txt.includes('{'+k+'}')).map(f=>f[1])}
 function hrMailPanel(){if(!hmOk())return '';hmTplLoad();hmLogLoad();if(!HM.tplOk)return `<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`;
  const d=hmDef(HM.k),t=hmT(HM.k),emps=allEmps().filter(e=>/@/.test(e.key)&&!noAcc(e.key)).sort((a,b)=>nm(a).localeCompare(nm(b)));
  const q=HM.q.trim().toLowerCase(),list=emps.filter(e=>!q||(nm(e)+' '+(e.ar||'')+' '+(e.en||'')+' '+dpt(e)).toLowerCase().includes(q));
  const first=HM.to.length?emp(HM.to[0]):null,m=hmMsg(first);
  const tplCards=`<div class="hm-tpls">${HRT.map(x=>`<button type="button" class="hm-tp${x.k===HM.k?' on':''}" data-act="hm-k" data-k="${x.k}">${L(x.t[0],x.t[1])}</button>`).join('')}</div>`;
- const fields=d.f.map(([k,lab,ty])=>`<div class="f"><label for="hm-v-${k}">${esc(lab)}</label>${ty==='area'?`<textarea id="hm-v-${k}" data-hmv="${k}" rows="3">${esc(HM.v[k]||'')}</textarea>`:`<input id="hm-v-${k}" data-hmv="${k}" type="${ty||'text'}" value="${esc(HM.v[k]||'')}">`}</div>`).join('');
+ const fields=d.f.map(([k,lab,ty,req])=>`<div class="f"><label for="hm-v-${k}">${esc(lab)}${req?' <b class="hm-req">*</b>':` <small class="mut">${L('اختياري','optional')}</small>`}</label>${ty==='area'?`<textarea id="hm-v-${k}" data-hmv="${k}" rows="3">${esc(HM.v[k]||'')}</textarea>`:`<input id="hm-v-${k}" data-hmv="${k}" type="${ty||'text'}" value="${esc(HM.v[k]||'')}">`}</div>`).join('');
  const picker=`<div class="f"><label for="hm-q">${L('المستلمون','Recipients')} <b class="num">${HM.to.length}</b></label><input id="hm-q" placeholder="${L('ابحث باسم الموظف أو القسم','Search by name or department')}" value="${esc(HM.q)}">
   ${HM.to.length?`<div class="hm-chosen">${HM.to.map(k=>`<button type="button" class="hm-chip" data-act="hm-rm" data-key="${esc(k)}">${esc(nm(emp(k)))} ✕</button>`).join('')}</div>`:''}
   <div class="hm-list">${list.slice(0,60).map(e=>`<label class="hm-row"><input type="checkbox" data-hmto="${esc(e.key)}"${HM.to.includes(e.key)?' checked':''}> <span>${esc(nm(e))}</span> <small class="mut">${esc(dpt(e))}</small></label>`).join('')||`<p class="note">${L('ما فيه نتائج.','No results.')}</p>`}</div></div>`;
@@ -5062,7 +5067,7 @@ function hrMailPanel(){if(!hmOk())return '';hmTplLoad();hmLogLoad();if(!HM.tplOk
  ${tplCards}<div class="hm-grid"><div class="card hm-side">${picker}${fields}</div><div class="card">${pv}</div></div>${logBox}`}
 async function hmSend(){if(!HM.to.length||HM.sending)return;if(MAIL.off){toast(L('الإرسال موقوف من الإعدادات.','Email is paused in settings.'));return}
  const tos=HM.to.slice(),msgs=tos.map(k=>{const e=emp(k),m=hmMsg(e);return {to:k,subject:m.s,html:mailHTML({hi:'السلام عليكم '+nm(e,'ar')+'،',title:m.s,paras:m.b.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean),foot:'الموارد البشرية — '+hmCo()})}});
- if(msgs.some(x=>/…/.test(x.subject))||hmDef(HM.k).f.some(([k])=>!(HM.v[k]||'').trim()&&((HM.s!=null?HM.s:hmT(HM.k).s)+(HM.b!=null?HM.b:hmT(HM.k).b)).includes('{'+k+'}'))){toast(L('عبّ كل الخانات قبل الإرسال.','Fill in all fields first.'));return}
+ const miss=hmMissing();if(miss.length){toast(L('ناقص: ','Missing: ')+miss.join('، '));return}
  HM.sending=true;renderApp();let ok=0,bad=0;
  try{for(let i=0;i<msgs.length;i+=10){const part=msgs.slice(i,i+10);let j={};try{j=await mailSend(part)}catch(e){j={results:part.map(p=>({to:p.to,ok:false,error:e.message}))}}
    for(let n=0;n<part.length;n++){const p=part[n],r=(j.results||[])[n]||{};mLog(p.to,p.subject,!!r.ok,r.error);if(r.ok){ok++;const rec={emp:p.to,d:iso(now()),type:'g:'+HM.k,subject:p.subject,by:S.realUser||S.user,at:now()};const id='g_'+now()+'_'+p.to.replace(/[^a-z0-9]/gi,'_');
