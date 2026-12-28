@@ -4892,7 +4892,7 @@ function myAttFull(){const e=emp(S.user),pin=attPinOf(e);if(!pin)return `<div cl
  const k=S.user+'|'+pinsOf(e).join(',');
  if(ATT.mineKey!==k&&!ATT.mineBusy){ATT.mineBusy=true;Promise.all(pinsOf(e).map(x=>BE.attMine(x))).then(a=>{ATT.mine=attEff([].concat(...a));ATT.mineKey=k;ATT.mineBusy=false;renderApp()}).catch(x=>{console.error(x);ATT.mine=[];ATT.mineKey=k;ATT.mineBusy=false;renderApp()})}
  if(ATT.mineKey!==k)return `<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`;
- const grp={};(ATT.mine||[]).forEach(r=>{(grp[r.d]=grp[r.d]||[]).push(r)});
+ const grp={};(ATT.mine||[]).forEach(r=>{if(!r.d||r.d<'2024'||r.d>iso(now()))return;(grp[r.d]=grp[r.d]||[]).push(r)});
  const cur=monthOf(iso(now())),months=[...new Set(Object.keys(grp).map(monthOf).concat([cur]))].sort().reverse();
  const ym=months.includes(MYA.ym)?MYA.ym:cur,c=attCfgE(e);
  const days=monthDays(ym).filter(d=>d<=iso(now())).reverse(),st=days.map(d=>[d,dayStat(e,d,grp[d]||[])]).filter(x=>!['pre','future'].includes(x[1].st)&&(x[1].st!=='off'||x[1].first));
