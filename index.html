@@ -1403,6 +1403,13 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .an-tpl{padding:16px;margin-bottom:14px;display:flex;flex-direction:column;gap:12px}.an-tpl .f{display:flex;flex-direction:column;gap:6px}.an-tpl textarea{line-height:1.7}
 .an-io{white-space:nowrap}
 @media (max-width:760px){.mya-ks{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mya-k{padding:10px}.mya-k b{font-size:18px}.mya-k span{font-size:12px}.an-t td:nth-child(4),.an-t th:nth-child(4){display:none}}
+.mya-t th:not(:first-child),.mya-t td:not(:first-child){text-align:center}
+.mya-t tbody tr{cursor:default}
+.mya-st{display:inline-flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.an-t td.num{text-align:right}[dir=ltr] .an-t td.num{text-align:left}
+.an-c.an-np{border-style:dashed}
+.mya-none{background:var(--surface);border:1px solid var(--line);border-inline-start:3px solid var(--wait);border-radius:8px;padding:18px 20px;max-width:640px}
+.mya-none b{font-size:16px;color:var(--ink)}.mya-none p{margin:6px 0 0;color:var(--ink-2);line-height:1.7}
 </style>
 </head>
 <body>
@@ -4887,8 +4894,8 @@ document.addEventListener('change',async ev=>{const t=ev.target;if(!t)return;
    attmail/tpl            : {late:{s,b},absent:{s,b},noin:{s,b},noout:{s,b},early:{s,b}}  (edited templates)
    attmail/{emp}_{d}_{t}  : {emp,d,type,subject,by,at}                                    (one per sent notice) */
 const MYA={ym:''};
-function myAttTab(){const e=emp(S.user);return !!(e&&attPinOf(e))}
-function myAttFull(){const e=emp(S.user),pin=attPinOf(e);if(!pin)return `<div class="empty">${L('ما لك رقم بصمة مسجّل في النظام. راجع الموارد البشرية.','You have no fingerprint ID on file. Please contact HR.')}</div>`;
+function myAttTab(){return !!(S.user&&S.emps[S.user])}
+function myAttFull(){const e=emp(S.user),pin=attPinOf(e);if(!pin)return `<div class="mya-none"><b>${L('سجل حضورك غير مفعّل بعد','Your attendance record is not active yet')}</b><p>${L('بصمتك غير مربوطة بالنظام حتى الآن. سجّل بصمتك في جهاز الحضور، وبعد ما تربطها الموارد البشرية بملفك يظهر سجلك هنا تلقائياً.','Your fingerprint is not linked yet. Register it on the attendance device; once HR links it to your profile, your record shows here.')}</p></div>`;
  const k=S.user+'|'+pinsOf(e).join(',');
  if(ATT.mineKey!==k&&!ATT.mineBusy){ATT.mineBusy=true;Promise.all(pinsOf(e).map(x=>BE.attMine(x))).then(a=>{ATT.mine=attEff([].concat(...a));ATT.mineKey=k;ATT.mineBusy=false;renderApp()}).catch(x=>{console.error(x);ATT.mine=[];ATT.mineKey=k;ATT.mineBusy=false;renderApp()})}
  if(ATT.mineKey!==k)return `<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`;
@@ -4904,8 +4911,8 @@ function myAttFull(){const e=emp(S.user),pin=attPinOf(e);if(!pin)return `<div cl
  <div class="hr-acts"><select id="mya-m" aria-label="${L('الشهر','Month')}">${months.map(m=>`<option value="${m}"${m===ym?' selected':''}>${mname(m)}</option>`).join('')}</select>
   <span class="note" style="margin:0">${L(`دوامك ${c.start}–${c.end}`,`Your hours ${c.start}–${c.end}`)}</span></div>
  <div class="mya-ks">${k4(pres,L('أيام حضور','Days present'))}${k4(cnt('late'),L('مرات تأخر','Times late')+(lateM?` <small>(${lateM} ${L('دقيقة','min')})</small>`:''),cnt('late')?'warn':'')}${k4(cnt('absent'),L('غياب','Absent'),cnt('absent')?'bad':'')}${k4(noOut,L('بدون انصراف','No check-out'),noOut?'warn':'')}${k4(cnt('leave'),L('إجازة','Leave'))}</div>
- <div class="hr-wrap"><table class="hr-t"><thead><tr><th>${L('اليوم','Day')}</th><th>${L('الدخول','In')}</th><th>${L('الخروج','Out')}</th><th>${L('ساعات العمل','Hours')}</th><th>${L('الحالة','Status')}</th></tr></thead><tbody>
- ${st.length?st.map(([d,o])=>`<tr class="nohov"><td><span class="num">${fS(d2ts(d))}</span> <small class="mut">${dname(d)}</small></td><td class="num">${o.first||'—'}</td><td class="num">${o.last||'—'}</td><td class="num">${o.mins>0?Math.floor(o.mins/60)+':'+p2(o.mins%60):'—'}</td><td>${attChip(o)}</td></tr>`).join(''):`<tr><td colspan="5" class="note">${L('ما فيه سجلات في هذا الشهر.','No records this month.')}</td></tr>`}
+ <div class="hr-wrap"><table class="hr-t mya-t"><thead><tr><th>${L('اليوم','Day')}</th><th>${L('الدخول','In')}</th><th>${L('الخروج','Out')}</th><th>${L('ساعات العمل','Hours')}</th><th>${L('الحالة','Status')}</th></tr></thead><tbody>
+ ${st.length?st.map(([d,o])=>`<tr class="nohov"><td><span class="num">${fS(d2ts(d))}</span> <small class="mut">${dname(d)}</small></td><td class="num">${o.first||'—'}</td><td class="num">${o.last||'—'}</td><td class="num">${o.mins>0?Math.floor(o.mins/60)+':'+p2(o.mins%60):'—'}</td><td><span class="mya-st">${attChip(o)}</span></td></tr>`).join(''):`<tr><td colspan="5" class="note">${L('ما فيه سجلات في هذا الشهر.','No records this month.')}</td></tr>`}
  </tbody></table></div>
  <p class="note">${L('من جهاز البصمة. إذا نسيت البصمة أو لاحظت خطأ، راجع الموارد البشرية لتصحيحه.','From the fingerprint device. If you forgot to punch or see a mistake, ask HR to correct it.')}</p></div>`}
 /* ---------- HR notices ---------- */
@@ -4958,7 +4965,9 @@ function attNotePanel(){if(!anOk())return '';if(!AN.from){[AN.from,AN.to]=anDefR
  if(AN.err)return top+tplEd+`<p class="err">${L('تعذّر تحميل الحضور.','Could not load attendance.')} <small>${esc(AN.err)}</small></p>`;
  if(!AN.rows||AN.busy)return top+tplEd+`<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`;
  const all=anIssues(),cnt={};all.forEach(x=>cnt[x.t]=(cnt[x.t]||0)+1);const list=all.filter(x=>!AN.f||x.t===AN.f);
- const chips=`<div class="an-chips"><button type="button" class="an-c${!AN.f?' on':''}" data-act="an-f" data-t="">${L('الكل','All')} <b class="num">${all.length}</b></button>${Object.keys(ANT).filter(t=>t!=='noin').map(t=>`<button type="button" class="an-c${AN.f===t?' on':''}" data-act="an-f" data-t="${t}">${L(ANT[t][0],ANT[t][1])} <b class="num">${cnt[t]||0}</b></button>`).join('')}</div>`;
+ const nopin=allEmps().filter(e=>!attPinOf(e)).sort((a,b)=>nm(a).localeCompare(nm(b)));
+ const chips=`<div class="an-chips"><button type="button" class="an-c${!AN.f?' on':''}" data-act="an-f" data-t="">${L('الكل','All')} <b class="num">${all.length}</b></button>${Object.keys(ANT).filter(t=>t!=='noin').map(t=>`<button type="button" class="an-c${AN.f===t?' on':''}" data-act="an-f" data-t="${t}">${L(ANT[t][0],ANT[t][1])} <b class="num">${cnt[t]||0}</b></button>`).join('')}<button type="button" class="an-c an-np${AN.f==='nopin'?' on':''}" data-act="an-f" data-t="nopin">${L('بدون بصمة','No fingerprint')} <b class="num">${nopin.length}</b></button></div>`;
+ if(AN.f==='nopin')return top+tplEd+chips+(nopin.length?`<div class="hr-wrap"><table class="hr-t an-t"><thead><tr><th>${L('الموظف','Employee')}</th><th>${L('القسم','Department')}</th><th>${L('الحالة','Status')}</th><th></th></tr></thead><tbody>${nopin.map(e=>`<tr class="nohov"><td><b>${esc(nm(e))}</b><br><small class="mut">${esc(ttl(e)||'')}</small></td><td>${esc(dpt(e))}</td><td><span class="hchip ${e.attFree?'mut':'warn'}">${e.attFree?L('غير مُلزَم','Exempt'):L('ما بصم بعد','Not enrolled')}</span></td><td><button class="btn sm" type="button" data-act="emp-edit" data-key="${esc(e.key)}">${L('إضافة رقم البصمة','Add fingerprint ID')}</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${L('كل الموظفين مربوطين بالبصمة.','Everyone is enrolled.')}</div>`)+`<p class="note">${L('هؤلاء ما لهم رقم بصمة في ملفهم، فما يُحسب لهم حضور. بعد ما يبصم الموظف في الجهاز، اضغط «إضافة رقم البصمة» واكتب رقمه.','These employees have no fingerprint ID, so no attendance is tracked. After they enroll on the device, press “Add fingerprint ID” and enter the number.')}</p>`;
  const row=x=>{const id=anId(x),sent=AN.sent&&AN.sent[id],dr=AN.draft[id]||{},t=dr.t||x.t,open=AN.open===id,m=open?anMsg(x,t):null,opts=x.t==='absent'?['absent','noin']:[x.t];
   return `<tr class="nohov${sent?' an-sent':''}"><td><b>${esc(nm(x.e))}</b><br><small class="mut">${esc(dpt(x.e)||'')}</small></td><td class="num">${fS(d2ts(x.d))}</td><td><span class="hchip ${x.t==='absent'?'bad':'warn'}">${L(ANT[x.t][0],ANT[x.t][1])}${x.t==='late'?` <span class="num">${x.o.late}</span> ${L('د','min')}`:''}</span></td><td class="an-io"><span class="num" dir="ltr">${x.o.first||'—'} → ${x.o.last||'—'}</span></td>
   <td>${sent?`<span class="hchip ok">${L('أُرسل','Sent')} ✓</span> <small class="mut">${esc(S.emps[sent.by]?nm(S.emps[sent.by]):'')} · ${new Date(sent.at).toLocaleString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</small>`:`<button class="btn sm" type="button" data-act="an-open" data-id="${id}">${open?L('إخفاء','Hide'):L('معاينة وإرسال','Preview & send')}</button>`}</td></tr>
