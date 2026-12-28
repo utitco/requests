@@ -1410,6 +1410,24 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .an-c.an-np{border-style:dashed}
 .mya-none{background:var(--surface);border:1px solid var(--line);border-inline-start:3px solid var(--wait);border-radius:8px;padding:18px 20px;max-width:640px}
 .mya-none b{font-size:16px;color:var(--ink)}.mya-none p{margin:6px 0 0;color:var(--ink-2);line-height:1.7}
+/* مراسلات الموظفين */
+.hm-tpls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.hm-tp{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 14px;cursor:pointer}
+.hm-tp.on{border-color:var(--brand);color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);font-weight:600}
+.hm-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px;align-items:start;margin-bottom:14px}
+.hm-grid>.card{padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.hm-grid .f{display:flex;flex-direction:column;gap:6px}.hm-grid label{font-size:13px;color:var(--ink-2)}
+.hm-list{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px}
+.hm-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:14px;color:var(--ink)!important}
+.hm-row:hover{background:var(--surface-2)}.hm-row input{width:auto;margin:0}.hm-row small{margin-inline-start:auto}
+.hm-chosen{display:flex;flex-wrap:wrap;gap:6px}
+.hm-chip{font:inherit;font-size:12px;border:0;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:4px 10px;cursor:pointer}
+.hm-pv{display:flex;flex-direction:column;gap:12px}.hm-pv textarea{line-height:1.7}
+.hm-mail{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--surface-2);line-height:1.8;font-size:14px}
+.hm-mail p{margin:6px 0}.hm-mh{font-size:12px;color:var(--ink-3);margin-bottom:6px}
+.hm-log{padding:16px}.hm-log h3{margin:0 0 10px}
+.hm-set{margin-top:14px}
+@media (max-width:860px){.hm-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -1646,6 +1664,7 @@ function renderApp(){(S.reqs||[]).forEach(safeRef);
  if(canWatch()||isAdmin())tabs.push(['team',L('متابعة الفريق','Team follow-up'),0]);
  if(canManage()||canWatch())tabs.push(['att',L('الحضور','Attendance'),ATT.dev.filter(d=>!d.allowed||now()-(d.last||0)>DAY).length]);
  if(typeof anOk==='function'&&anOk())tabs.push(['attnote',L('تنبيهات الحضور','Attendance notices')]);
+ if(typeof hmOk==='function'&&hmOk())tabs.push(['hrmail',L('مراسلات الموظفين','Employee emails')]);
  if(typeof myAttTab==='function'&&myAttTab())tabs.push(['myatt',L('حضوري','My attendance')]);
  if(canManage())tabs.push(['tk',L('المهام','Tasks'),0]);
  if(canManage())tabs.push(['hr',L('ملفات الموظفين','Employee files'),H.key===hrKey()?H.reps.filter(r=>r.status==='sent'&&!r.seenAt).length:0]);
@@ -1657,7 +1676,7 @@ function renderApp(){(S.reqs||[]).forEach(safeRef);
  if(canManage())tabs.push(['emps',L('الموظفون','Employees')]);
  if(isAdmin())tabs.push(['settings',L('الإعدادات','Settings')]);
  if(audOK())tabs.push(['audit',L('المراقبة','Monitoring')]);
- if(isExec()){const keep=['myatt','queue','all','leaves','pay','purch','stock','cat','certs','att','attnote','team','stats'],t2=tabs.filter(t=>keep.includes(t[0])&&(t[0]!=='queue'||t[2]));tabs.length=0;tabs.push(['dash',L('لوحة الإدارة','Leadership overview')],...t2);if(!S.exTab){S.exTab=1;S.tab='dash'}}
+ if(isExec()){const keep=['myatt','queue','all','leaves','pay','purch','stock','cat','certs','att','attnote','hrmail','team','stats'],t2=tabs.filter(t=>keep.includes(t[0])&&(t[0]!=='queue'||t[2]));tabs.length=0;tabs.push(['dash',L('لوحة الإدارة','Leadership overview')],...t2);if(!S.exTab){S.exTab=1;S.tab='dash'}}
  if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
  const noRoute=!R.hr||!R.fin||!R.ceo,nEmps=Object.keys(S.emps).length;
  let setup='';
@@ -3454,7 +3473,7 @@ async function oxPdf(){if(!window.html2canvas||!window.jspdf){toast(L('تعذّ�
 Object.assign(ACT,{'ox-rep':el=>{S.oxRep=el.dataset.k;renderApp()},'ox-xlsx':()=>oxXlsx(),'ox-pdf':()=>oxPdf()});
 
 /* ===== App shell: sidebar + top bar (2026-12 redesign) ===== */
-const NAVI={myatt:P('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),attnote:P('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/><circle cx="18.5" cy="6" r="2.5" fill="currentColor"/>'),certs:P('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><circle cx="12" cy="13" r="2.5"/><path d="m10.5 15.2-1 3.8 2.5-1.3 2.5 1.3-1-3.8"/>'),leaves:P('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m9 15 2 2 4-4"/>'),dash:P('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
+const NAVI={hrmail:P('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>'),myatt:P('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),attnote:P('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/><circle cx="18.5" cy="6" r="2.5" fill="currentColor"/>'),certs:P('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><circle cx="12" cy="13" r="2.5"/><path d="m10.5 15.2-1 3.8 2.5-1.3 2.5 1.3-1-3.8"/>'),leaves:P('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m9 15 2 2 4-4"/>'),dash:P('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
  mine:P('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'),
  queue:P('<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>'),
  all:P('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'),
@@ -3477,9 +3496,9 @@ const NAVI={myatt:P('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
  chev:P('<path d="M9 6l6 6-6 6"/>'),
  more:P('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'),
  menu:P('<path d="M4 6h16M4 12h16M4 18h16"/>'),out:P('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')};
-const TABSUB={myatt:['سجل حضورك وانصرافك من جهاز البصمة','Your check-in and check-out history'],attnote:['التأخير والغياب وعدم البصمة، وإرسال تنبيه للموظف بإيميل','Lateness, absence and missed punches, with one-click email notices'],certs:['شهادات الشركات الرسمية: تنزيل ودمج في ملف واحد','Company certificates: download or merge into one file'],dash:['نظرة شاملة على الشركة اليوم','A company-wide view of today'],mine:['طلباتك وحالتها','Your requests and their status'],queue:['طلبات تنتظر قرارك','Requests waiting for your decision'],all:['كل الطلبات في الشركة','All requests across the company'],stats:['أرقام ومؤشرات الطلبات','Request figures and indicators'],verify:['تحقق من صحة مستند صادر من النظام','Check a document issued by the system'],mytk:['المهام المسندة لك','Tasks assigned to you'],wr:['تقريرك الأسبوعي','Your weekly report'],myfile:['بياناتك ومستنداتك','Your details and documents'],team:['متابعة أداء الفريق','Team follow-up'],att:['الحضور والانصراف من أجهزة البصمة','Attendance from the fingerprint devices'],tk:['إسناد المهام ومتابعتها','Assign and track tasks'],hr:['ملفات الموظفين والمستندات','Employee files and documents'],pay:['فواتير المشتريات وطلبات سدادها','Purchase invoices and payment requests'],purch:['المورّدون وأوامر الشراء','Suppliers and purchase orders'],stock:['الأصناف والكميات والصلاحيات','Items, quantities and expiry'],cat:['عرض المنتجات وعروض الأسعار','Show products, issue quotations'],emps:['إدارة الموظفين والصلاحيات','Employees and permissions'],settings:['إعدادات النظام ومسار الاعتماد','System settings and approval routing'],audit:['سجل العمليات والمتصلون','Activity log and who is online']};
-const NAVG=[['',['dash']],['الطلبات|Requests',['mine','queue','all','leaves']],['العمل اليومي|My work',['myatt','mytk','wr','myfile']],['المالية|Finance',['pay','purch']],['المخزون|Inventory',['stock','cat']],['الموظفين|People',['team','att','attnote','tk','hr','emps']],['الإدارة|Administration',['certs','stats','verify','settings','audit']]];
-const NAVS={myatt:['حضوري','My attendance'],attnote:['التنبيهات','Notices'],certs:['الشهادات','Certificates'],dash:['اللوحة','Overview'],mine:['طلباتي','Requests'],queue:['اعتمادي','Approvals'],all:['الطلبات','All'],leaves:['الإجازات','Leaves'],stats:['الأرقام','Figures'],verify:['تحقق','Verify'],mytk:['مهامي','Tasks'],wr:['تقريري','Report'],myfile:['ملفي','My file'],team:['الفريق','Team'],att:['الحضور','Attendance'],tk:['المهام','Tasks'],hr:['الملفات','Files'],pay:['السداد','Payments'],purch:['المشتريات','Purchasing'],stock:['المخزون','Inventory'],cat:['الكتالوج','Catalogue'],emps:['الموظفون','People'],settings:['الإعدادات','Settings'],audit:['المراقبة','Activity']};
+const TABSUB={hrmail:['قوالب جاهزة لمراسلة الموظفين بالإيميل','Ready templates to email employees'],myatt:['سجل حضورك وانصرافك من جهاز البصمة','Your check-in and check-out history'],attnote:['التأخير والغياب وعدم البصمة، وإرسال تنبيه للموظف بإيميل','Lateness, absence and missed punches, with one-click email notices'],certs:['شهادات الشركات الرسمية: تنزيل ودمج في ملف واحد','Company certificates: download or merge into one file'],dash:['نظرة شاملة على الشركة اليوم','A company-wide view of today'],mine:['طلباتك وحالتها','Your requests and their status'],queue:['طلبات تنتظر قرارك','Requests waiting for your decision'],all:['كل الطلبات في الشركة','All requests across the company'],stats:['أرقام ومؤشرات الطلبات','Request figures and indicators'],verify:['تحقق من صحة مستند صادر من النظام','Check a document issued by the system'],mytk:['المهام المسندة لك','Tasks assigned to you'],wr:['تقريرك الأسبوعي','Your weekly report'],myfile:['بياناتك ومستنداتك','Your details and documents'],team:['متابعة أداء الفريق','Team follow-up'],att:['الحضور والانصراف من أجهزة البصمة','Attendance from the fingerprint devices'],tk:['إسناد المهام ومتابعتها','Assign and track tasks'],hr:['ملفات الموظفين والمستندات','Employee files and documents'],pay:['فواتير المشتريات وطلبات سدادها','Purchase invoices and payment requests'],purch:['المورّدون وأوامر الشراء','Suppliers and purchase orders'],stock:['الأصناف والكميات والصلاحيات','Items, quantities and expiry'],cat:['عرض المنتجات وعروض الأسعار','Show products, issue quotations'],emps:['إدارة الموظفين والصلاحيات','Employees and permissions'],settings:['إعدادات النظام ومسار الاعتماد','System settings and approval routing'],audit:['سجل العمليات والمتصلون','Activity log and who is online']};
+const NAVG=[['',['dash']],['الطلبات|Requests',['mine','queue','all','leaves']],['العمل اليومي|My work',['myatt','mytk','wr','myfile']],['المالية|Finance',['pay','purch']],['المخزون|Inventory',['stock','cat']],['الموظفين|People',['team','att','attnote','hrmail','tk','hr','emps']],['الإدارة|Administration',['certs','stats','verify','settings','audit']]];
+const NAVS={hrmail:['المراسلات','Emails'],myatt:['حضوري','My attendance'],attnote:['التنبيهات','Notices'],certs:['الشهادات','Certificates'],dash:['اللوحة','Overview'],mine:['طلباتي','Requests'],queue:['اعتمادي','Approvals'],all:['الطلبات','All'],leaves:['الإجازات','Leaves'],stats:['الأرقام','Figures'],verify:['تحقق','Verify'],mytk:['مهامي','Tasks'],wr:['تقريري','Report'],myfile:['ملفي','My file'],team:['الفريق','Team'],att:['الحضور','Attendance'],tk:['المهام','Tasks'],hr:['الملفات','Files'],pay:['السداد','Payments'],purch:['المشتريات','Purchasing'],stock:['المخزون','Inventory'],cat:['الكتالوج','Catalogue'],emps:['الموظفون','People'],settings:['الإعدادات','Settings'],audit:['المراقبة','Activity']};
 function navItem(t){return `<button class="s-item" role="tab" aria-selected="${S.tab===t[0]}" data-act="tab" data-tab="${t[0]}"><i aria-hidden="true">${NAVI[t[0]]||NAVI.all}</i><span>${t[1]}</span>${t[2]?`<span class="cnt num" title="${L('بانتظارك','Waiting')}">${t[2]}</span>`:''}</button>`}
 function navGroups(tabs){const used=new Set(),out=[];NAVG.forEach(g=>{const it=g[1].map(k=>tabs.find(t=>t[0]===k)).filter(Boolean);it.forEach(t=>used.add(t[0]));if(!it.length)return;const n=g[0]?g[0].split('|'):null;out.push(`<div class="s-grp">${n&&tabs.length>5?`<h6>${L(n[0],n[1])}</h6>`:''}${it.map(navItem).join('')}</div>`)});
  const rest=tabs.filter(t=>!used.has(t[0]));if(rest.length)out.push(`<div class="s-grp">${rest.map(navItem).join('')}</div>`);return out.join('')}
@@ -4947,7 +4966,9 @@ async function anSend(id){const x=anIssues().find(y=>anId(y)===id);if(!x)return;
  if(!/@/.test(x.e.key)){toast(L('هذا الموظف ما له إيميل في النظام.','This employee has no email.'));return}
  AN.sending=id;renderApp();
  try{const paras=m.b.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
-  await mailSend([{to:x.e.key,subject:m.s,html:mailHTML({hi:'السلام عليكم '+nm(x.e,'ar')+'،',title:ANT[t][0],paras,foot:'الموارد البشرية — '+CO.n1Ar+' '+CO.n2Ar})}]);
+  if(MAIL.off)throw new Error(L('الإرسال موقوف من الإعدادات','email is paused in settings'));
+  const j=await mailSend([{to:x.e.key,subject:m.s,html:mailHTML({hi:'السلام عليكم '+nm(x.e,'ar')+'،',title:ANT[t][0],paras,foot:'الموارد البشرية — '+CO.n1Ar+' '+CO.n2Ar})}]);
+  const r0=(j&&j.results||[])[0]||{};mLog(x.e.key,m.s,!!r0.ok,r0.error);if(!r0.ok)throw new Error(r0.error||'failed');
   const rec={emp:x.e.key,d:x.d,type:t,subject:m.s,by:S.realUser||S.user,at:now()};
   if(CFG.mock)window.__anM.sent[id]=rec;else await firebase.firestore().doc('attmail/'+id).set(rec);
   AN.sent[id]=rec;delete AN.draft[id];AN.open='';logA('تنبيه حضور',nm(x.e,'ar')+' · '+ANT[t][0]+' · '+x.d);toast(L('أُرسل التنبيه.','Notice sent.'))}
@@ -4993,6 +5014,81 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;
  else if(t.dataset&&t.dataset.ant){const id=t.dataset.ant;AN.draft[id]={t:t.value};renderApp()}});
 document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.dataset)return;const id=t.dataset.ans||t.dataset.anb;if(!id)return;AN.draft[id]=AN.draft[id]||{};AN.draft[id][t.dataset.ans?'s':'b']=t.value});
 {const __pn=panel;panel=function(){return S.tab==='myatt'?myAttFull():S.tab==='attnote'?attNotePanel():__pn()}}
+
+/* ===== مراسلات الموظفين: general HR email templates (admin + HR) =====
+   attmail/tplg : {key:{s,b}} edited general templates
+   attmail/{g_...} : {emp,d,type:'g:<key>',subject,by,at} sent log */
+const HRT=[
+ {k:'general',t:['إشعار عام','General notice'],f:[['subj','العنوان'],['body','النص','area']],s:'{subj}',b:'{body}'},
+ {k:'welcome',t:['ترحيب بموظف جديد','Welcome'],f:[['date','تاريخ المباشرة','date'],['mgr','المدير المباشر']],s:'أهلاً بك في {company}',b:'يسعدنا انضمامكم إلى فريق {company}، ونتطلع إلى العمل معكم.\n\nتاريخ المباشرة: {date}\nالمدير المباشر: {mgr}\n\nستجدون في نظام الطلبات الداخلية كل ما تحتاجونه من طلبات الإجازات والخطابات وسجل الحضور. لأي استفسار، الموارد البشرية في خدمتكم.'},
+ {k:'docs',t:['طلب استكمال مستندات','Missing documents'],f:[['items','المستندات المطلوبة','area'],['due','آخر موعد','date']],s:'طلب استكمال مستندات',b:'نرجو تزويد الموارد البشرية بالمستندات التالية:\n\n{items}\n\nوذلك في موعد أقصاه {due}، لاستكمال ملفكم الوظيفي.'},
+ {k:'expiry',t:['تذكير بانتهاء وثيقة','Document expiry'],f:[['doc','الوثيقة (مثل: الإقامة، جواز السفر)'],['due','تاريخ الانتهاء','date']],s:'تذكير: قرب انتهاء {doc}',b:'نود تذكيركم بأن {doc} ينتهي بتاريخ {due}.\n\nنرجو البدء في إجراءات التجديد وتزويدنا بنسخة محدثة فور صدورها.'},
+ {k:'contract',t:['انتهاء أو تجديد العقد','Contract renewal'],f:[['due','تاريخ انتهاء العقد','date']],s:'بخصوص عقد العمل',b:'نود إشعاركم بأن عقد العمل الحالي ينتهي بتاريخ {due}.\n\nسيتم التواصل معكم قبل هذا التاريخ بخصوص إجراءات التجديد.'},
+ {k:'meeting',t:['دعوة لاجتماع','Meeting invite'],f:[['topic','الموضوع'],['date','التاريخ','date'],['time','الوقت','time'],['place','المكان']],s:'دعوة لاجتماع — {topic}',b:'نود دعوتكم لاجتماع بخصوص {topic}.\n\nالتاريخ: {date}\nالوقت: {time}\nالمكان: {place}\n\nنرجو تأكيد الحضور بالرد على هذا الإيميل.'},
+ {k:'salary',t:['إيداع الراتب','Salary deposit'],f:[['month','الشهر']],s:'تم إيداع راتب {month}',b:'نود إشعاركم بأنه تم إيداع راتب شهر {month} في حسابكم البنكي.\n\nلأي ملاحظة على المبلغ، نرجو التواصل مع الإدارة المالية.'},
+ {k:'policy',t:['تعميم إداري','Policy notice'],f:[['topic','الموضوع'],['body','التفاصيل','area'],['date','يسري من','date']],s:'تعميم: {topic}',b:'نحيطكم علماً بما يلي:\n\n{body}\n\nويسري ذلك اعتباراً من {date}. شاكرين تعاونكم.'},
+ {k:'notice',t:['لفت نظر','Formal notice'],f:[['topic','الملاحظة','area']],s:'لفت نظر',b:'نود لفت نظركم إلى ما يلي:\n\n{topic}\n\nنأمل مراعاة ذلك مستقبلاً، ونثق في حرصكم على الالتزام بأنظمة العمل.'},
+ {k:'thanks',t:['شكر وتقدير','Appreciation'],f:[['reason','سبب الشكر','area']],s:'شكر وتقدير',b:'نتقدم لكم بالشكر والتقدير على {reason}.\n\nجهودكم محل تقدير الإدارة، ونتمنى لكم دوام التوفيق.'}];
+const HM={tpl:null,tplOk:false,k:'general',to:[],q:'',v:{},s:null,b:null,edit:'',sending:false,log:null,logBusy:false};
+const hmOk=()=>isAdmin()||canManage();
+function hmTplLoad(){if(HM.tplOk||HM.tplBusy)return;HM.tplBusy=true;
+ (CFG.mock?Promise.resolve((window.__anM||(window.__anM={sent:{},tpl:null})).tplg||null):firebase.firestore().doc('attmail/tplg').get().then(d=>d.exists?d.data():null))
+ .then(x=>{HM.tpl=x||{};HM.tplOk=true;HM.tplBusy=false;renderApp()}).catch(e=>{console.error(e);HM.tpl={};HM.tplOk=true;HM.tplBusy=false;renderApp()})}
+function hmLogLoad(){if(HM.log||HM.logBusy)return;HM.logBusy=true;
+ (CFG.mock?Promise.resolve(Object.values((window.__anM||{}).sent||{})):firebase.firestore().collection('attmail').orderBy('at','desc').limit(150).get().then(q=>q.docs.map(d=>d.data())))
+ .then(r=>{HM.log=r.filter(x=>x&&x.emp).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,80);HM.logBusy=false;renderApp()}).catch(e=>{console.error(e);HM.log=[];HM.logBusy=false;renderApp()})}
+const hmDef=k=>HRT.find(x=>x.k===k)||HRT[0];
+function hmT(k){const d=hmDef(k),x=(HM.tpl||{})[k]||{};return {s:x.s||d.s,b:x.b||d.b}}
+const hmCo=()=>(CO.n1Ar+' '+CO.n2Ar).trim();
+function hmVars(e){const o={name:e?nm(e,'ar'):'{name}',company:hmCo(),today:iso(now()).split('-').reverse().join('/')};hmDef(HM.k).f.forEach(([k,,ty])=>{let v=HM.v[k]||'';if(ty==='date'&&/^\d{4}-\d\d-\d\d$/.test(v))v=v.split('-').reverse().join('/');o[k]=v||'…'});return o}
+function hmMsg(e){const t=hmT(HM.k),v=hmVars(e);return {s:anFill(HM.s!=null?HM.s:t.s,v),b:anFill(HM.b!=null?HM.b:t.b,v)}}
+function hrMailPanel(){if(!hmOk())return '';hmTplLoad();hmLogLoad();if(!HM.tplOk)return `<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`;
+ const d=hmDef(HM.k),t=hmT(HM.k),emps=allEmps().filter(e=>/@/.test(e.key)&&!noAcc(e.key)).sort((a,b)=>nm(a).localeCompare(nm(b)));
+ const q=HM.q.trim().toLowerCase(),list=emps.filter(e=>!q||(nm(e)+' '+(e.ar||'')+' '+(e.en||'')+' '+dpt(e)).toLowerCase().includes(q));
+ const first=HM.to.length?emp(HM.to[0]):null,m=hmMsg(first);
+ const tplCards=`<div class="hm-tpls">${HRT.map(x=>`<button type="button" class="hm-tp${x.k===HM.k?' on':''}" data-act="hm-k" data-k="${x.k}">${L(x.t[0],x.t[1])}</button>`).join('')}</div>`;
+ const fields=d.f.map(([k,lab,ty])=>`<div class="f"><label for="hm-v-${k}">${esc(lab)}</label>${ty==='area'?`<textarea id="hm-v-${k}" data-hmv="${k}" rows="3">${esc(HM.v[k]||'')}</textarea>`:`<input id="hm-v-${k}" data-hmv="${k}" type="${ty||'text'}" value="${esc(HM.v[k]||'')}">`}</div>`).join('');
+ const picker=`<div class="f"><label for="hm-q">${L('المستلمون','Recipients')} <b class="num">${HM.to.length}</b></label><input id="hm-q" placeholder="${L('ابحث باسم الموظف أو القسم','Search by name or department')}" value="${esc(HM.q)}">
+  ${HM.to.length?`<div class="hm-chosen">${HM.to.map(k=>`<button type="button" class="hm-chip" data-act="hm-rm" data-key="${esc(k)}">${esc(nm(emp(k)))} ✕</button>`).join('')}</div>`:''}
+  <div class="hm-list">${list.slice(0,60).map(e=>`<label class="hm-row"><input type="checkbox" data-hmto="${esc(e.key)}"${HM.to.includes(e.key)?' checked':''}> <span>${esc(nm(e))}</span> <small class="mut">${esc(dpt(e))}</small></label>`).join('')||`<p class="note">${L('ما فيه نتائج.','No results.')}</p>`}</div></div>`;
+ const pv=`<div class="hm-pv"><div class="f"><label for="hm-s">${L('العنوان','Subject')}</label><input id="hm-s" value="${esc(HM.s!=null?HM.s:t.s)}"></div>
+  <div class="f"><label for="hm-b">${L('النص','Message')} <small class="mut">— ${L('{name} يُستبدل باسم كل موظف','{name} becomes each recipient’s name')}</small></label><textarea id="hm-b" rows="9">${esc(HM.b!=null?HM.b:t.b)}</textarea></div>
+  <div class="hm-mail"><div class="hm-mh">${L('معاينة','Preview')}${first?` — ${esc(nm(first))}`:''}</div><b>${esc(m.s)}</b><p>السلام عليكم ${esc(first?nm(first,'ar'):'…')}،</p>${m.b.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('')}<p class="mut">الموارد البشرية — ${esc(hmCo())}</p></div>
+  <div class="hr-acts"><button class="btn pri" type="button" data-act="hm-send"${HM.sending||!HM.to.length?' disabled':''}>${HM.sending?L('جارٍ الإرسال…','Sending…'):L(`إرسال إلى ${HM.to.length||''} موظف`,`Send to ${HM.to.length||''}`)}</button>
+  <button class="btn" type="button" data-act="hm-save">${L('حفظ كقالب دائم','Save as template')}</button>${HM.s!=null||HM.b!=null||(HM.tpl||{})[HM.k]?`<button class="btn" type="button" data-act="hm-reset">${L('رجوع للنص الأصلي','Restore default')}</button>`:''}</div></div>`;
+ const log=HM.log?HM.log.slice(0,30):null;
+ const logBox=`<div class="card hm-log"><h3>${L('آخر المراسلات','Recent messages')}</h3>${log===null?`<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`:log.length?`<div class="hr-wrap"><table class="hr-t an-t"><thead><tr><th>${L('الموظف','Employee')}</th><th>${L('العنوان','Subject')}</th><th>${L('أرسله','By')}</th><th>${L('الوقت','When')}</th></tr></thead><tbody>${log.map(r=>`<tr class="nohov"><td>${esc(nm(emp(r.emp)))}</td><td>${esc(r.subject||'')}</td><td>${esc(nm(emp(r.by)))}</td><td class="num">${new Date(r.at).toLocaleString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</td></tr>`).join('')}</tbody></table></div>`:`<p class="note">${L('ما فيه مراسلات بعد.','Nothing sent yet.')}</p>`}</div>`;
+ return `<p class="note">${L('اختر القالب، ثم الموظفين، واكتب التفاصيل. يوصل الإيميل لكل موظف باسمه من بريد النظام، بتوقيع الموارد البشرية. تنبيهات التأخير والغياب في صفحة «تنبيهات الحضور».','Pick a template, the employees, and fill in the details. Each employee gets a personal email from the system mailbox, signed by HR. Lateness and absence notices are under “Attendance notices”.')}</p>
+ ${tplCards}<div class="hm-grid"><div class="card hm-side">${picker}${fields}</div><div class="card">${pv}</div></div>${logBox}`}
+async function hmSend(){if(!HM.to.length||HM.sending)return;if(MAIL.off){toast(L('الإرسال موقوف من الإعدادات.','Email is paused in settings.'));return}
+ const tos=HM.to.slice(),msgs=tos.map(k=>{const e=emp(k),m=hmMsg(e);return {to:k,subject:m.s,html:mailHTML({hi:'السلام عليكم '+nm(e,'ar')+'،',title:m.s,paras:m.b.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean),foot:'الموارد البشرية — '+hmCo()})}});
+ if(msgs.some(x=>/…/.test(x.subject))||hmDef(HM.k).f.some(([k])=>!(HM.v[k]||'').trim()&&((HM.s!=null?HM.s:hmT(HM.k).s)+(HM.b!=null?HM.b:hmT(HM.k).b)).includes('{'+k+'}'))){toast(L('عبّ كل الخانات قبل الإرسال.','Fill in all fields first.'));return}
+ HM.sending=true;renderApp();let ok=0,bad=0;
+ try{for(let i=0;i<msgs.length;i+=10){const part=msgs.slice(i,i+10);let j={};try{j=await mailSend(part)}catch(e){j={results:part.map(p=>({to:p.to,ok:false,error:e.message}))}}
+   for(let n=0;n<part.length;n++){const p=part[n],r=(j.results||[])[n]||{};mLog(p.to,p.subject,!!r.ok,r.error);if(r.ok){ok++;const rec={emp:p.to,d:iso(now()),type:'g:'+HM.k,subject:p.subject,by:S.realUser||S.user,at:now()};const id='g_'+now()+'_'+p.to.replace(/[^a-z0-9]/gi,'_');
+     try{if(CFG.mock){window.__anM=window.__anM||{sent:{},tpl:null};window.__anM.sent[id]=rec}else await firebase.firestore().doc('attmail/'+id).set(rec)}catch(e){console.error(e)}(HM.log=HM.log||[]).unshift(rec)}else bad++}}
+  logA('مراسلة موظفين',hmDef(HM.k).t[0]+' · '+ok+' موظف');
+  toast(bad?L(`وصل ${ok}، وفشل ${bad}. التفاصيل في «سجل الإرسال».`,`${ok} sent, ${bad} failed.`):L(`أُرسل إلى ${ok} موظف.`,`Sent to ${ok}.`));if(!bad){HM.to=[]}}
+ finally{HM.sending=false;renderApp()}}
+async function hmSave(){const s=document.getElementById('hm-s'),b=document.getElementById('hm-b');const o=Object.assign({},HM.tpl||{});o[HM.k]={s:s.value.trim(),b:b.value.trim()};
+ try{if(CFG.mock){window.__anM=window.__anM||{sent:{},tpl:null};window.__anM.tplg=o}else await firebase.firestore().doc('attmail/tplg').set(Object.assign({},o,{by:S.user,at:now()}));HM.tpl=o;HM.s=HM.b=null;logA('تعديل قالب مراسلات',hmDef(HM.k).t[0]);toast(L('حُفظ القالب.','Template saved.'))}catch(e){toast(L('تعذّر الحفظ.','Could not save.'))}renderApp()}
+async function hmReset(){const o=Object.assign({},HM.tpl||{});const had=!!o[HM.k];delete o[HM.k];HM.s=HM.b=null;
+ if(had){try{if(CFG.mock)window.__anM.tplg=o;else await firebase.firestore().doc('attmail/tplg').set(Object.assign({},o,{by:S.user,at:now()}));HM.tpl=o}catch(e){toast(L('تعذّر الحفظ.','Could not save.'))}}renderApp()}
+Object.assign(ACT,{
+ 'hm-k'(el){HM.k=el.dataset.k;HM.v={};HM.s=HM.b=null;renderApp()},
+ 'hm-rm'(el){HM.to=HM.to.filter(k=>k!==el.dataset.key);renderApp()},
+ 'hm-send'(){hmSend()},'hm-save'(){hmSave()},'hm-reset'(){hmReset()},
+ 'hm-go'(){S.tab='hrmail';renderApp()}});
+document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.dataset)return;if(t.dataset.hmto){const k=t.dataset.hmto;HM.to=t.checked?HM.to.concat(HM.to.includes(k)?[]:[k]):HM.to.filter(x=>x!==k);renderApp()}});
+document.addEventListener('input',ev=>{const t=ev.target;if(!t)return;
+ if(t.dataset&&t.dataset.hmv){HM.v[t.dataset.hmv]=t.value;hmLive()}
+ else if(t.id==='hm-s'){HM.s=t.value;hmLive()}else if(t.id==='hm-b'){HM.b=t.value;hmLive()}
+ else if(t.id==='hm-q'){HM.q=t.value;const p=t.selectionStart;renderApp();const n=document.getElementById('hm-q');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}}});
+function hmLive(){const box=document.querySelector('.hm-mail');if(!box)return;const first=HM.to.length?emp(HM.to[0]):null,m=hmMsg(first);
+ box.innerHTML=`<div class="hm-mh">${L('معاينة','Preview')}${first?` — ${esc(nm(first))}`:''}</div><b>${esc(m.s)}</b><p>السلام عليكم ${esc(first?nm(first,'ar'):'…')}،</p>${m.b.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('')}<p class="mut">الموارد البشرية — ${esc(hmCo())}</p>`}
+{const __pn=panel;panel=function(){if(S.tab==='hrmail')return hrMailPanel();const h=__pn();
+ if(S.tab==='settings'&&hmOk())return h+`<div class="tl-card hm-set"><div class="tl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></div><div class="tl-b"><h3>${L('قوالب مراسلات الموظفين','Employee email templates')}</h3><p>${L(`${HRT.length} قوالب جاهزة: ترحيب، طلب مستندات، انتهاء وثيقة، عقد، اجتماع، راتب، تعميم، لفت نظر، شكر، وإشعار عام. تقدر تعدّلها وترسلها لموظف أو أكثر.`,`${HRT.length} ready templates you can edit and send.`)}</p><div class="hr-acts"><button class="btn pri" type="button" data-act="hm-go">${L('فتح المراسلات','Open')}</button><button class="btn" type="button" data-act="tab" data-tab="attnote">${L('تنبيهات الحضور','Attendance notices')}</button></div></div></div>`;
+ return h}}
 
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){audAct(el);f(el,ev)}});
 document.addEventListener('change',ev=>{const t=ev.target;
