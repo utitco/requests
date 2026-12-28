@@ -1383,6 +1383,26 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .ce-cob{display:flex;flex-direction:column;gap:4px;text-align:start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;font-weight:600;color:inherit;cursor:pointer}
 .ce-cob small{font-weight:400;color:var(--muted)}.ce-cob.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand);background:var(--brand-soft)}
 @media (max-width:700px){.ce-te tr{grid-template-columns:28px 1fr auto}.ce-te td:nth-child(3){grid-column:2;grid-row:2}.ce-te td:nth-child(4){grid-column:3;grid-row:2}}
+/* حضوري + تنبيهات الحضور */
+.mya .hr-acts,.an-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:14px}
+.mya #mya-m{width:auto;min-width:170px}
+.mya-ks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.mya-k{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.mya-k b{font-size:22px;font-weight:700;color:var(--ink)}.mya-k span{font-size:13px;color:var(--ink-2)}.mya-k small{color:var(--ink-3)}
+.mya-k.warn{box-shadow:inset -3px 0 0 var(--wait)}.mya-k.bad{box-shadow:inset -3px 0 0 var(--bad)}
+.an-bar label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2)}
+.an-bar input[type=date]{width:auto}
+.an-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.an-c{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:5px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.an-c b{font-weight:700;color:var(--ink)}.an-c.on{border-color:var(--brand);color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.an-t tr.an-sent td{opacity:.75}
+.an-pv td{background:var(--surface-2)!important}
+.an-box{display:flex;flex-direction:column;gap:10px;max-width:760px;padding:4px 0}
+.an-box .f{display:flex;flex-direction:column;gap:6px}.an-box label{font-size:13px;color:var(--ink-2)}
+.an-box textarea{min-height:140px;line-height:1.7}.an-box .hr-acts{display:flex;gap:8px}
+.an-tpl{padding:16px;margin-bottom:14px;display:flex;flex-direction:column;gap:12px}.an-tpl .f{display:flex;flex-direction:column;gap:6px}.an-tpl textarea{line-height:1.7}
+.an-io{white-space:nowrap}
+@media (max-width:760px){.mya-ks{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mya-k{padding:10px}.mya-k b{font-size:18px}.mya-k span{font-size:12px}.an-t td:nth-child(4),.an-t th:nth-child(4){display:none}}
 </style>
 </head>
 <body>
@@ -1618,6 +1638,8 @@ function renderApp(){(S.reqs||[]).forEach(safeRef);
  {const hm=hrMine();if(hm&&hm.wr)tabs.push(['wr',L('تقريري الأسبوعي','My weekly report')]);if((hm||attPinOf(emp(S.user)))&&!canManage())tabs.push(['myfile',L('ملفي','My file')])}
  if(canWatch()||isAdmin())tabs.push(['team',L('متابعة الفريق','Team follow-up'),0]);
  if(canManage()||canWatch())tabs.push(['att',L('الحضور','Attendance'),ATT.dev.filter(d=>!d.allowed||now()-(d.last||0)>DAY).length]);
+ if(typeof anOk==='function'&&anOk())tabs.push(['attnote',L('تنبيهات الحضور','Attendance notices')]);
+ if(typeof myAttTab==='function'&&myAttTab())tabs.push(['myatt',L('حضوري','My attendance')]);
  if(canManage())tabs.push(['tk',L('المهام','Tasks'),0]);
  if(canManage())tabs.push(['hr',L('ملفات الموظفين','Employee files'),H.key===hrKey()?H.reps.filter(r=>r.status==='sent'&&!r.seenAt).length:0]);
  if(has||paySees())tabs.push(['pay',L('طلبات السداد','Payment requests'),(payWatch(),PAY.cfg&&PAY.ready?payTodo():0)]);
@@ -1628,7 +1650,7 @@ function renderApp(){(S.reqs||[]).forEach(safeRef);
  if(canManage())tabs.push(['emps',L('الموظفون','Employees')]);
  if(isAdmin())tabs.push(['settings',L('الإعدادات','Settings')]);
  if(audOK())tabs.push(['audit',L('المراقبة','Monitoring')]);
- if(isExec()){const keep=['queue','all','leaves','pay','purch','stock','cat','certs','att','team','stats'],t2=tabs.filter(t=>keep.includes(t[0])&&(t[0]!=='queue'||t[2]));tabs.length=0;tabs.push(['dash',L('لوحة الإدارة','Leadership overview')],...t2);if(!S.exTab){S.exTab=1;S.tab='dash'}}
+ if(isExec()){const keep=['myatt','queue','all','leaves','pay','purch','stock','cat','certs','att','attnote','team','stats'],t2=tabs.filter(t=>keep.includes(t[0])&&(t[0]!=='queue'||t[2]));tabs.length=0;tabs.push(['dash',L('لوحة الإدارة','Leadership overview')],...t2);if(!S.exTab){S.exTab=1;S.tab='dash'}}
  if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
  const noRoute=!R.hr||!R.fin||!R.ceo,nEmps=Object.keys(S.emps).length;
  let setup='';
@@ -3425,7 +3447,7 @@ async function oxPdf(){if(!window.html2canvas||!window.jspdf){toast(L('تعذّ�
 Object.assign(ACT,{'ox-rep':el=>{S.oxRep=el.dataset.k;renderApp()},'ox-xlsx':()=>oxXlsx(),'ox-pdf':()=>oxPdf()});
 
 /* ===== App shell: sidebar + top bar (2026-12 redesign) ===== */
-const NAVI={certs:P('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><circle cx="12" cy="13" r="2.5"/><path d="m10.5 15.2-1 3.8 2.5-1.3 2.5 1.3-1-3.8"/>'),leaves:P('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m9 15 2 2 4-4"/>'),dash:P('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
+const NAVI={myatt:P('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),attnote:P('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/><circle cx="18.5" cy="6" r="2.5" fill="currentColor"/>'),certs:P('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><circle cx="12" cy="13" r="2.5"/><path d="m10.5 15.2-1 3.8 2.5-1.3 2.5 1.3-1-3.8"/>'),leaves:P('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m9 15 2 2 4-4"/>'),dash:P('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
  mine:P('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'),
  queue:P('<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>'),
  all:P('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'),
@@ -3448,9 +3470,9 @@ const NAVI={certs:P('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><circle cx
  chev:P('<path d="M9 6l6 6-6 6"/>'),
  more:P('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'),
  menu:P('<path d="M4 6h16M4 12h16M4 18h16"/>'),out:P('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')};
-const TABSUB={certs:['شهادات الشركات الرسمية: تنزيل ودمج في ملف واحد','Company certificates: download or merge into one file'],dash:['نظرة شاملة على الشركة اليوم','A company-wide view of today'],mine:['طلباتك وحالتها','Your requests and their status'],queue:['طلبات تنتظر قرارك','Requests waiting for your decision'],all:['كل الطلبات في الشركة','All requests across the company'],stats:['أرقام ومؤشرات الطلبات','Request figures and indicators'],verify:['تحقق من صحة مستند صادر من النظام','Check a document issued by the system'],mytk:['المهام المسندة لك','Tasks assigned to you'],wr:['تقريرك الأسبوعي','Your weekly report'],myfile:['بياناتك ومستنداتك','Your details and documents'],team:['متابعة أداء الفريق','Team follow-up'],att:['الحضور والانصراف من أجهزة البصمة','Attendance from the fingerprint devices'],tk:['إسناد المهام ومتابعتها','Assign and track tasks'],hr:['ملفات الموظفين والمستندات','Employee files and documents'],pay:['فواتير المشتريات وطلبات سدادها','Purchase invoices and payment requests'],purch:['المورّدون وأوامر الشراء','Suppliers and purchase orders'],stock:['الأصناف والكميات والصلاحيات','Items, quantities and expiry'],cat:['عرض المنتجات وعروض الأسعار','Show products, issue quotations'],emps:['إدارة الموظفين والصلاحيات','Employees and permissions'],settings:['إعدادات النظام ومسار الاعتماد','System settings and approval routing'],audit:['سجل العمليات والمتصلون','Activity log and who is online']};
-const NAVG=[['',['dash']],['الطلبات|Requests',['mine','queue','all','leaves']],['العمل اليومي|My work',['mytk','wr','myfile']],['المالية|Finance',['pay','purch']],['المخزون|Inventory',['stock','cat']],['الموظفين|People',['team','att','tk','hr','emps']],['الإدارة|Administration',['certs','stats','verify','settings','audit']]];
-const NAVS={certs:['الشهادات','Certificates'],dash:['اللوحة','Overview'],mine:['طلباتي','Requests'],queue:['اعتمادي','Approvals'],all:['الطلبات','All'],leaves:['الإجازات','Leaves'],stats:['الأرقام','Figures'],verify:['تحقق','Verify'],mytk:['مهامي','Tasks'],wr:['تقريري','Report'],myfile:['ملفي','My file'],team:['الفريق','Team'],att:['الحضور','Attendance'],tk:['المهام','Tasks'],hr:['الملفات','Files'],pay:['السداد','Payments'],purch:['المشتريات','Purchasing'],stock:['المخزون','Inventory'],cat:['الكتالوج','Catalogue'],emps:['الموظفون','People'],settings:['الإعدادات','Settings'],audit:['المراقبة','Activity']};
+const TABSUB={myatt:['سجل حضورك وانصرافك من جهاز البصمة','Your check-in and check-out history'],attnote:['التأخير والغياب وعدم البصمة، وإرسال تنبيه للموظف بإيميل','Lateness, absence and missed punches, with one-click email notices'],certs:['شهادات الشركات الرسمية: تنزيل ودمج في ملف واحد','Company certificates: download or merge into one file'],dash:['نظرة شاملة على الشركة اليوم','A company-wide view of today'],mine:['طلباتك وحالتها','Your requests and their status'],queue:['طلبات تنتظر قرارك','Requests waiting for your decision'],all:['كل الطلبات في الشركة','All requests across the company'],stats:['أرقام ومؤشرات الطلبات','Request figures and indicators'],verify:['تحقق من صحة مستند صادر من النظام','Check a document issued by the system'],mytk:['المهام المسندة لك','Tasks assigned to you'],wr:['تقريرك الأسبوعي','Your weekly report'],myfile:['بياناتك ومستنداتك','Your details and documents'],team:['متابعة أداء الفريق','Team follow-up'],att:['الحضور والانصراف من أجهزة البصمة','Attendance from the fingerprint devices'],tk:['إسناد المهام ومتابعتها','Assign and track tasks'],hr:['ملفات الموظفين والمستندات','Employee files and documents'],pay:['فواتير المشتريات وطلبات سدادها','Purchase invoices and payment requests'],purch:['المورّدون وأوامر الشراء','Suppliers and purchase orders'],stock:['الأصناف والكميات والصلاحيات','Items, quantities and expiry'],cat:['عرض المنتجات وعروض الأسعار','Show products, issue quotations'],emps:['إدارة الموظفين والصلاحيات','Employees and permissions'],settings:['إعدادات النظام ومسار الاعتماد','System settings and approval routing'],audit:['سجل العمليات والمتصلون','Activity log and who is online']};
+const NAVG=[['',['dash']],['الطلبات|Requests',['mine','queue','all','leaves']],['العمل اليومي|My work',['myatt','mytk','wr','myfile']],['المالية|Finance',['pay','purch']],['المخزون|Inventory',['stock','cat']],['الموظفين|People',['team','att','attnote','tk','hr','emps']],['الإدارة|Administration',['certs','stats','verify','settings','audit']]];
+const NAVS={myatt:['حضوري','My attendance'],attnote:['التنبيهات','Notices'],certs:['الشهادات','Certificates'],dash:['اللوحة','Overview'],mine:['طلباتي','Requests'],queue:['اعتمادي','Approvals'],all:['الطلبات','All'],leaves:['الإجازات','Leaves'],stats:['الأرقام','Figures'],verify:['تحقق','Verify'],mytk:['مهامي','Tasks'],wr:['تقريري','Report'],myfile:['ملفي','My file'],team:['الفريق','Team'],att:['الحضور','Attendance'],tk:['المهام','Tasks'],hr:['الملفات','Files'],pay:['السداد','Payments'],purch:['المشتريات','Purchasing'],stock:['المخزون','Inventory'],cat:['الكتالوج','Catalogue'],emps:['الموظفون','People'],settings:['الإعدادات','Settings'],audit:['المراقبة','Activity']};
 function navItem(t){return `<button class="s-item" role="tab" aria-selected="${S.tab===t[0]}" data-act="tab" data-tab="${t[0]}"><i aria-hidden="true">${NAVI[t[0]]||NAVI.all}</i><span>${t[1]}</span>${t[2]?`<span class="cnt num" title="${L('بانتظارك','Waiting')}">${t[2]}</span>`:''}</button>`}
 function navGroups(tabs){const used=new Set(),out=[];NAVG.forEach(g=>{const it=g[1].map(k=>tabs.find(t=>t[0]===k)).filter(Boolean);it.forEach(t=>used.add(t[0]));if(!it.length)return;const n=g[0]?g[0].split('|'):null;out.push(`<div class="s-grp">${n&&tabs.length>5?`<h6>${L(n[0],n[1])}</h6>`:''}${it.map(navItem).join('')}</div>`)});
  const rest=tabs.filter(t=>!used.has(t[0]));if(rest.length)out.push(`<div class="s-grp">${rest.map(navItem).join('')}</div>`);return out.join('')}
@@ -4860,6 +4882,107 @@ document.addEventListener('change',async ev=>{const t=ev.target;if(!t)return;
 {let tm;document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='ce-q'){clearTimeout(tm);const v=ev.target.value;tm=setTimeout(()=>{CE.f.q=v;renderApp();const q=document.getElementById('ce-q');if(q){q.focus();q.setSelectionRange(v.length,v.length)}},250)}})}
 {const __pn=panel;panel=function(){return S.tab==='certs'?certsPanel():__pn()}}
 {const __ra=renderApp;renderApp=function(){__ra.apply(this,arguments);if(S.auth==='in'&&S.user&&(certsMgr()||S.user===CFG.owner)&&!S.as)ceWatch()}}
+
+/* ===== «حضوري» (every employee) + HR attendance notices (admin + HR) =====
+   attmail/tpl            : {late:{s,b},absent:{s,b},noin:{s,b},noout:{s,b},early:{s,b}}  (edited templates)
+   attmail/{emp}_{d}_{t}  : {emp,d,type,subject,by,at}                                    (one per sent notice) */
+const MYA={ym:''};
+function myAttTab(){const e=emp(S.user);return !!(e&&attPinOf(e))}
+function myAttFull(){const e=emp(S.user),pin=attPinOf(e);if(!pin)return `<div class="empty">${L('ما لك رقم بصمة مسجّل في النظام. راجع الموارد البشرية.','You have no fingerprint ID on file. Please contact HR.')}</div>`;
+ const k=S.user+'|'+pinsOf(e).join(',');
+ if(ATT.mineKey!==k&&!ATT.mineBusy){ATT.mineBusy=true;Promise.all(pinsOf(e).map(x=>BE.attMine(x))).then(a=>{ATT.mine=attEff([].concat(...a));ATT.mineKey=k;ATT.mineBusy=false;renderApp()}).catch(x=>{console.error(x);ATT.mine=[];ATT.mineKey=k;ATT.mineBusy=false;renderApp()})}
+ if(ATT.mineKey!==k)return `<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`;
+ const grp={};(ATT.mine||[]).forEach(r=>{(grp[r.d]=grp[r.d]||[]).push(r)});
+ const cur=monthOf(iso(now())),months=[...new Set(Object.keys(grp).map(monthOf).concat([cur]))].sort().reverse();
+ const ym=months.includes(MYA.ym)?MYA.ym:cur,c=attCfgE(e);
+ const days=monthDays(ym).filter(d=>d<=iso(now())).reverse(),st=days.map(d=>[d,dayStat(e,d,grp[d]||[])]).filter(x=>!['pre','future'].includes(x[1].st)&&(x[1].st!=='off'||x[1].first));
+ const cnt=t=>st.filter(x=>x[1].st===t).length,lateM=st.reduce((a,x)=>a+(x[1].st==='late'?x[1].late:0),0),noOut=st.filter(x=>x[1].noOut).length,pres=st.filter(x=>x[1].first).length;
+ const mname=m=>new Date(m+'-01T12:00:00').toLocaleDateString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{month:'long',year:'numeric'});
+ const dname=d=>new Date(d+'T12:00:00').toLocaleDateString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{weekday:'long'});
+ const k4=(n,l,cls)=>`<div class="mya-k${cls?' '+cls:''}"><b class="num">${n}</b><span>${l}</span></div>`;
+ return `<div class="mya">
+ <div class="hr-acts"><select id="mya-m" aria-label="${L('الشهر','Month')}">${months.map(m=>`<option value="${m}"${m===ym?' selected':''}>${mname(m)}</option>`).join('')}</select>
+  <span class="note" style="margin:0">${L(`دوامك ${c.start}–${c.end}`,`Your hours ${c.start}–${c.end}`)}</span></div>
+ <div class="mya-ks">${k4(pres,L('أيام حضور','Days present'))}${k4(cnt('late'),L('مرات تأخر','Times late')+(lateM?` <small>(${lateM} ${L('دقيقة','min')})</small>`:''),cnt('late')?'warn':'')}${k4(cnt('absent'),L('غياب','Absent'),cnt('absent')?'bad':'')}${k4(noOut,L('بدون انصراف','No check-out'),noOut?'warn':'')}${k4(cnt('leave'),L('إجازة','Leave'))}</div>
+ <div class="hr-wrap"><table class="hr-t"><thead><tr><th>${L('اليوم','Day')}</th><th>${L('الدخول','In')}</th><th>${L('الخروج','Out')}</th><th>${L('ساعات العمل','Hours')}</th><th>${L('الحالة','Status')}</th></tr></thead><tbody>
+ ${st.length?st.map(([d,o])=>`<tr class="nohov"><td><span class="num">${fS(d2ts(d))}</span> <small class="mut">${dname(d)}</small></td><td class="num">${o.first||'—'}</td><td class="num">${o.last||'—'}</td><td class="num">${o.mins>0?Math.floor(o.mins/60)+':'+p2(o.mins%60):'—'}</td><td>${attChip(o)}</td></tr>`).join(''):`<tr><td colspan="5" class="note">${L('ما فيه سجلات في هذا الشهر.','No records this month.')}</td></tr>`}
+ </tbody></table></div>
+ <p class="note">${L('من جهاز البصمة. إذا نسيت البصمة أو لاحظت خطأ، راجع الموارد البشرية لتصحيحه.','From the fingerprint device. If you forgot to punch or see a mistake, ask HR to correct it.')}</p></div>`}
+/* ---------- HR notices ---------- */
+const ANT={late:['تأخر عن الدوام','Late arrival'],absent:['غياب','Absence'],noin:['عدم تسجيل حضور','No check-in'],noout:['عدم تسجيل انصراف','No check-out'],early:['انصراف مبكر','Early leave']};
+const ANT_DEF={
+ late:{s:'تنبيه: تأخر عن موعد الدوام — {date}',b:'نفيدكم بأنه تم رصد تأخركم عن موعد بداية الدوام يوم {day} {date}، حيث سُجّل حضوركم الساعة {in}، بينما يبدأ الدوام الساعة {start} (تأخر {min} دقيقة).\n\nنأمل منكم الالتزام بمواعيد الدوام الرسمية، وفي حال وجود عذر يُرجى التواصل مع الموارد البشرية.'},
+ absent:{s:'تنبيه: غياب عن العمل — {date}',b:'نفيدكم بأنه تم رصد غيابكم عن العمل يوم {day} {date}، دون تسجيل حضور أو إجازة معتمدة في النظام.\n\nيُرجى تقديم ما يبرر الغياب للموارد البشرية خلال يومي عمل، علماً بأن الغياب بدون عذر مقبول يُعامل وفق نظام العمل ولائحة الشركة.'},
+ noin:{s:'تنبيه: عدم تسجيل الحضور — {date}',b:'نفيدكم بأنه لم يُسجَّل لكم حضور في جهاز البصمة يوم {day} {date}.\n\nإذا كنتم على رأس العمل في ذلك اليوم، يُرجى التواصل مع الموارد البشرية لتصحيح السجل، والحرص على تسجيل البصمة عند الحضور.'},
+ noout:{s:'تنبيه: عدم تسجيل الانصراف — {date}',b:'نفيدكم بأنه سُجّل حضوركم يوم {day} {date} الساعة {in}، ولم يُسجَّل لكم انصراف في جهاز البصمة.\n\nنأمل الحرص على تسجيل البصمة عند الانصراف، وإبلاغ الموارد البشرية بوقت انصرافكم لتصحيح السجل.'},
+ early:{s:'تنبيه: انصراف قبل نهاية الدوام — {date}',b:'نفيدكم بأنه تم رصد انصرافكم يوم {day} {date} الساعة {out}، قبل موعد نهاية الدوام الساعة {end}.\n\nنأمل الالتزام بمواعيد الدوام، وفي حال وجود عذر أو إذن مسبق يُرجى إبلاغ الموارد البشرية.'}};
+const AN={from:'',to:'',key:'',busy:false,rows:null,err:'',sent:null,tpl:null,f:'',open:'',edit:false,draft:{},sending:''};
+const anOk=()=>isAdmin()||canManage();
+function anTpl(t){const x=(AN.tpl&&AN.tpl[t])||{};return {s:x.s||ANT_DEF[t].s,b:x.b||ANT_DEF[t].b}}
+function anFill(str,v){return String(str||'').replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m)}
+function anDefRange(){const t=iso(now());let y=new Date(d2ts(t)-DAY);return [iso(+y),t]}
+function anLoad(force){const db=CFG.mock?null:firebase.firestore();const k=AN.from+'|'+AN.to;if(AN.busy||(!force&&AN.key===k))return;AN.busy=true;AN.err='';
+ Promise.all([BE.attLoad(AN.from,AN.to),CFG.mock?Promise.resolve(window.__anM||(window.__anM={sent:{},tpl:null})):Promise.all([db.collection('attmail').where('d','>=',AN.from).where('d','<=',AN.to).get(),db.doc('attmail/tpl').get()])])
+ .then(([x,m])=>{AN.rows=attEff(x.rows||[]);S.attCfg=x.cfg||S.attCfg;if(CFG.mock){AN.sent=m.sent;AN.tpl=m.tpl}else{AN.sent={};m[0].forEach(d=>{AN.sent[d.id]=d.data()});AN.tpl=m[1].exists?m[1].data():null}AN.key=k;AN.busy=false;renderApp()})
+ .catch(e=>{console.error(e);AN.err=e.code||e.message||'';AN.busy=false;AN.key=k;renderApp()})}
+function anIssues(){const grp={};(AN.rows||[]).forEach(r=>{(grp[r.pin+'|'+r.d]=grp[r.pin+'|'+r.d]||[]).push(r)});const out=[];const today=iso(now());
+ const days=[];for(let t=d2ts(AN.from);iso(t)<=AN.to;t+=DAY)days.push(iso(t));
+ allEmps().filter(e=>e.active!==false&&attPinOf(e)&&!e.attFree).forEach(e=>{const c=attCfgE(e);days.forEach(d=>{const ps=[].concat(...pinsOf(e).map(p=>grp[p+'|'+d]||[]));const o=dayStat(e,d,ps);
+  const base={e,d,o,c};if(o.st==='late')out.push(Object.assign({t:'late'},base));
+  if(o.st==='absent')out.push(Object.assign({t:'absent'},base));
+  if(o.noOut&&(d<today))out.push(Object.assign({t:'noout'},base));
+  if(o.last&&!['off','extra'].includes(o.st)&&hm(o.last)<hm(c.end)-15)out.push(Object.assign({t:'early'},base))})});
+ return out.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:nm(a.e).localeCompare(nm(b.e)))}
+const anId=x=>(x.e.key+'_'+x.d+'_'+x.t).replace(/[\/]/g,'_');
+function anVars(x,t){const dn=new Date(x.d+'T12:00:00').toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long'});return {name:nm(x.e,'ar'),date:x.d.split('-').reverse().join('/'),day:dn,in:x.o.first||'—',out:x.o.last||'—',start:x.c.start,end:x.c.end,min:x.o.late||(x.o.last?Math.max(0,hm(x.c.end)-hm(x.o.last)):0)}}
+function anMsg(x,t){const tp=anTpl(t),v=anVars(x,t),dr=AN.draft[anId(x)];return {s:dr&&dr.s!=null?dr.s:anFill(tp.s,v),b:dr&&dr.b!=null?dr.b:anFill(tp.b,v)}}
+async function anSend(id){const x=anIssues().find(y=>anId(y)===id);if(!x)return;const t=(AN.draft[id]&&AN.draft[id].t)||x.t,m=anMsg(x,t);
+ if(!/@/.test(x.e.key)){toast(L('هذا الموظف ما له إيميل في النظام.','This employee has no email.'));return}
+ AN.sending=id;renderApp();
+ try{const paras=m.b.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+  await mailSend([{to:x.e.key,subject:m.s,html:mailHTML({hi:'السلام عليكم '+nm(x.e,'ar')+'،',title:ANT[t][0],paras,foot:'الموارد البشرية — '+CO.n1Ar+' '+CO.n2Ar})}]);
+  const rec={emp:x.e.key,d:x.d,type:t,subject:m.s,by:S.realUser||S.user,at:now()};
+  if(CFG.mock)window.__anM.sent[id]=rec;else await firebase.firestore().doc('attmail/'+id).set(rec);
+  AN.sent[id]=rec;delete AN.draft[id];AN.open='';logA('تنبيه حضور',nm(x.e,'ar')+' · '+ANT[t][0]+' · '+x.d);toast(L('أُرسل التنبيه.','Notice sent.'))}
+ catch(e){console.error(e);toast(L('تعذّر الإرسال: ','Could not send: ')+(e.code||e.message||''))}
+ AN.sending='';renderApp()}
+async function anSaveTpl(){const o={};Object.keys(ANT).forEach(t=>{const s=document.getElementById('ant-s-'+t),b=document.getElementById('ant-b-'+t);o[t]={s:s?s.value.trim():ANT_DEF[t].s,b:b?b.value.trim():ANT_DEF[t].b}});
+ try{if(CFG.mock)window.__anM.tpl=o;else await firebase.firestore().doc('attmail/tpl').set(Object.assign({},o,{by:S.user,at:now()}));AN.tpl=o;AN.edit=false;logA('تعديل قوالب تنبيهات الحضور','');toast(L('حُفظت القوالب.','Templates saved.'))}catch(e){toast(L('تعذّر الحفظ.','Could not save.'))}renderApp()}
+function attNotePanel(){if(!anOk())return '';if(!AN.from){[AN.from,AN.to]=anDefRange()}anLoad();
+ const top=`<div class="hr-acts an-bar"><label>${L('من','From')} <input type="date" id="an-from" value="${AN.from}" max="${iso(now())}"></label><label>${L('إلى','To')} <input type="date" id="an-to" value="${AN.to}" max="${iso(now())}"></label>
+  <button class="btn sm" type="button" data-act="an-rng" data-n="1">${L('أمس واليوم','Yesterday & today')}</button><button class="btn sm" type="button" data-act="an-rng" data-n="7">${L('آخر 7 أيام','Last 7 days')}</button>
+  <button class="btn sm" type="button" data-act="an-tpl">${AN.edit?L('إغلاق القوالب','Close templates'):L('تعديل القوالب','Edit templates')}</button></div>`;
+ const tplEd=AN.edit?`<div class="card an-tpl"><h3>${L('قوالب التنبيهات','Notice templates')}</h3><p class="note">${L('المتغيرات اللي تنعبّى تلقائياً: {name} الاسم، {day} اليوم، {date} التاريخ، {in} وقت الحضور، {out} وقت الانصراف، {start} بداية الدوام، {end} نهايته، {min} الدقائق. اترك سطر فاضي بين الفقرات.','Auto-filled: {name}, {day}, {date}, {in}, {out}, {start}, {end}, {min}. Leave a blank line between paragraphs.')}</p>
+  ${Object.keys(ANT).map(t=>{const x=anTpl(t);return `<div class="f"><label for="ant-s-${t}"><b>${L(ANT[t][0],ANT[t][1])}</b> — ${L('العنوان','Subject')}</label><input id="ant-s-${t}" value="${esc(x.s)}"><textarea id="ant-b-${t}" rows="5" style="margin-top:6px">${esc(x.b)}</textarea></div>`}).join('')}
+  <div class="hr-acts"><button class="btn pri" type="button" data-act="an-tsave">${L('حفظ القوالب','Save templates')}</button><button class="btn" type="button" data-act="an-treset">${L('رجوع للقوالب الأصلية','Restore defaults')}</button></div></div>`:'';
+ if(AN.err)return top+tplEd+`<p class="err">${L('تعذّر تحميل الحضور.','Could not load attendance.')} <small>${esc(AN.err)}</small></p>`;
+ if(!AN.rows||AN.busy)return top+tplEd+`<p class="note ld">${L('جارٍ التحميل…','Loading…')}</p>`;
+ const all=anIssues(),cnt={};all.forEach(x=>cnt[x.t]=(cnt[x.t]||0)+1);const list=all.filter(x=>!AN.f||x.t===AN.f);
+ const chips=`<div class="an-chips"><button type="button" class="an-c${!AN.f?' on':''}" data-act="an-f" data-t="">${L('الكل','All')} <b class="num">${all.length}</b></button>${Object.keys(ANT).filter(t=>t!=='noin').map(t=>`<button type="button" class="an-c${AN.f===t?' on':''}" data-act="an-f" data-t="${t}">${L(ANT[t][0],ANT[t][1])} <b class="num">${cnt[t]||0}</b></button>`).join('')}</div>`;
+ const row=x=>{const id=anId(x),sent=AN.sent&&AN.sent[id],dr=AN.draft[id]||{},t=dr.t||x.t,open=AN.open===id,m=open?anMsg(x,t):null,opts=x.t==='absent'?['absent','noin']:[x.t];
+  return `<tr class="nohov${sent?' an-sent':''}"><td><b>${esc(nm(x.e))}</b><br><small class="mut">${esc(dpt(x.e)||'')}</small></td><td class="num">${fS(d2ts(x.d))}</td><td><span class="hchip ${x.t==='absent'?'bad':'warn'}">${L(ANT[x.t][0],ANT[x.t][1])}${x.t==='late'?` <span class="num">${x.o.late}</span> ${L('د','min')}`:''}</span></td><td class="an-io"><span class="num" dir="ltr">${x.o.first||'—'} → ${x.o.last||'—'}</span></td>
+  <td>${sent?`<span class="hchip ok">${L('أُرسل','Sent')} ✓</span> <small class="mut">${esc(S.emps[sent.by]?nm(S.emps[sent.by]):'')} · ${new Date(sent.at).toLocaleString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</small>`:`<button class="btn sm" type="button" data-act="an-open" data-id="${id}">${open?L('إخفاء','Hide'):L('معاينة وإرسال','Preview & send')}</button>`}</td></tr>
+  ${open&&!sent?`<tr class="nohov an-pv"><td colspan="5"><div class="an-box">${opts.length>1?`<div class="f"><label for="an-t-${id}">${L('نوع التنبيه','Notice type')}</label><select id="an-t-${id}" data-ant="${id}">${opts.map(o=>`<option value="${o}"${o===t?' selected':''}>${L(ANT[o][0],ANT[o][1])}</option>`).join('')}</select></div>`:''}
+   <div class="f"><label for="an-s-${id}">${L('إلى','To')}: <bdi>${esc(x.e.key)}</bdi> — ${L('العنوان','Subject')}</label><input id="an-s-${id}" data-ans="${id}" value="${esc(m.s)}"></div>
+   <div class="f"><label for="an-b-${id}">${L('نص الرسالة (تقدر تعدّله قبل الإرسال)','Message (you can edit it before sending)')}</label><textarea id="an-b-${id}" data-anb="${id}" rows="6">${esc(m.b)}</textarea></div>
+   <div class="hr-acts"><button class="btn pri" type="button" data-act="an-send" data-id="${id}"${AN.sending?' disabled':''}>${AN.sending===id?L('جارٍ الإرسال…','Sending…'):L('إرسال الإيميل','Send email')}</button><button class="btn" type="button" data-act="an-open" data-id="${id}">${L('إلغاء','Cancel')}</button></div></div></td></tr>`:''}`};
+ return top+tplEd+chips+(list.length?`<div class="hr-wrap"><table class="hr-t an-t"><thead><tr><th>${L('الموظف','Employee')}</th><th>${L('التاريخ','Date')}</th><th>${L('الملاحظة','Issue')}</th><th>${L('دخول / خروج','In / out')}</th><th></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>`:`<div class="empty">${L('ما فيه ملاحظات في هذي الفترة.','No issues in this period.')}</div>`)+
+  `<p class="note">${L('الإيميل يوصل للموظف من بريد النظام باسم الموارد البشرية، ويتسجّل هنا مين أرسله ومتى، فما ينرسل نفس التنبيه مرتين.','The email goes to the employee from the system mailbox on behalf of HR; who sent it and when is recorded here, so the same notice is not sent twice.')}</p>`}
+Object.assign(ACT,{
+ 'an-rng'(el){const n=+el.dataset.n,t=iso(now());AN.to=t;AN.from=iso(d2ts(t)-n*DAY);renderApp()},
+ 'an-f'(el){AN.f=el.dataset.t;renderApp()},
+ 'an-open'(el){AN.open=AN.open===el.dataset.id?'':el.dataset.id;renderApp()},
+ 'an-send'(el){const id=el.dataset.id,s=document.getElementById('an-s-'+id),b=document.getElementById('an-b-'+id);AN.draft[id]=Object.assign(AN.draft[id]||{},{s:s?s.value:undefined,b:b?b.value:undefined});anSend(id)},
+ 'an-tpl'(){AN.edit=!AN.edit;renderApp()},
+ 'an-tsave'(){anSaveTpl()},
+ 'an-treset'(){Object.keys(ANT).forEach(t=>{const s=document.getElementById('ant-s-'+t),b=document.getElementById('ant-b-'+t);if(s)s.value=ANT_DEF[t].s;if(b)b.value=ANT_DEF[t].b});toast(L('رجعت القوالب الأصلية في الخانات. اضغط «حفظ القوالب» لاعتمادها.','Defaults restored in the fields. Press “Save templates” to keep them.'))}
+});
+document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;
+ if(t.id==='mya-m'){MYA.ym=t.value;renderApp()}
+ else if(t.id==='an-from'||t.id==='an-to'){const v=t.value;if(!v)return;if(t.id==='an-from')AN.from=v;else AN.to=v;if(AN.from>AN.to){const x=AN.from;AN.from=AN.to;AN.to=x}if(d2ts(AN.to)-d2ts(AN.from)>31*DAY)AN.from=iso(d2ts(AN.to)-31*DAY);renderApp()}
+ else if(t.dataset&&t.dataset.ant){const id=t.dataset.ant;AN.draft[id]={t:t.value};renderApp()}});
+document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.dataset)return;const id=t.dataset.ans||t.dataset.anb;if(!id)return;AN.draft[id]=AN.draft[id]||{};AN.draft[id][t.dataset.ans?'s':'b']=t.value});
+{const __pn=panel;panel=function(){return S.tab==='myatt'?myAttFull():S.tab==='attnote'?attNotePanel():__pn()}}
 
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){audAct(el);f(el,ev)}});
 document.addEventListener('change',ev=>{const t=ev.target;
