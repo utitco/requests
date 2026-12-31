@@ -1521,6 +1521,8 @@ const IC={
  maint:P('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
  letter:P('<path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11z"/><path d="M14 2.5v6h6M8 13h8M8 17h6"/>'),
  advance:P('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>'),
+ visa:P('<rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="10" r="3.2"/><path d="M8.8 10h6.4M12 6.8c-1 1-1.4 2-1.4 3.2s.4 2.2 1.4 3.2c1-1 1.4-2 1.4-3.2s-.4-2.2-1.4-3.2M9 17h6"/>'),
+ ticket:P('<path d="M2.5 19.5h19"/><path d="M3.8 13.6l2.2-.6 2.8 2.2 3.4-.9-3.1-6.4 2.4-.7 5.2 5.4 3.8-1c.9-.25 1.8.3 2 1.2.2.8-.3 1.6-1.1 1.8L5.6 18.4z"/>'),
  x:P('<path d="M6 6l12 12M18 6L6 18"/>'), plus:P('<path d="M12 5v14M5 12h14"/>'),
  sun:P('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
  moon:P('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
@@ -1533,10 +1535,14 @@ const TYPES={
  purchase:{ar:'مشتريات',en:'Purchase',dAr:'طلب شراء',dEn:'Purchase Requisition',file:'Purchase-Requisition',route:['mgr','fin']},
  maint:{off:1,ar:'صيانة',en:'Maintenance',dAr:'طلب صيانة',dEn:'Maintenance Work Order',file:'Maintenance-Order',route:['mgr']},
  letter:{ar:'خطاب تعريف',en:'Employment letter',dAr:'شهادة تعريف',dEn:'Employment Certificate',file:'Employment-Certificate',route:['hr']},
- advance:{ar:'سلفة',en:'Salary advance',dAr:'نموذج طلب سلفة',dEn:'Salary Advance Form',file:'Salary-Advance',route:['mgr','hr','fin']}
+ advance:{ar:'سلفة',en:'Salary advance',dAr:'نموذج طلب سلفة',dEn:'Salary Advance Form',file:'Salary-Advance',route:['mgr','hr','fin']},
+ visa:{ar:'تأشيرة خروج وعودة',en:'Exit & re-entry visa',dAr:'نموذج طلب تأشيرة خروج وعودة',dEn:'Exit & Re-entry Visa Request',file:'Exit-Reentry-Visa',route:['hr']},
+ ticket:{ar:'تذاكر السفر السنوية',en:'Annual air tickets',dAr:'نموذج طلب بدل تذاكر السفر السنوية',dEn:'Annual Air Ticket Allowance',file:'Ticket-Allowance',route:['mgr','hr','fin']}
 };
+const TICKET_AMT=2000;
 const STAGE={mgr:['المدير المباشر','Line manager'],hr:['الموارد البشرية','Human Resources'],fin:['المالية','Finance'],ceo:['الإدارة العليا','Executive management']};
 const OPT={
+ vkind:{single:['مفردة','Single'],multiple:['متعددة','Multiple']},
  leave:{annual:['سنوية','Annual'],sick:['مرضية','Sick'],emergency:['اضطرارية','Emergency'],unpaid:['بدون راتب','Unpaid']},
  item:{laptop:['لابتوب','Laptop'],mobile:['جوال','Mobile phone'],car:['سيارة','Vehicle']},
  model:{laptop:['Dell Latitude 5450','Lenovo ThinkPad T14','MacBook Air 13'],mobile:['iPhone 15','Samsung Galaxy S24'],car:['Toyota Camry 2025','Hyundai Elantra 2025']},
@@ -1608,7 +1614,9 @@ function summary(r,l){const d=r.d;l=l||S.lang;const A=l==='ar';switch(r.type){
  case 'purchase':return (A?(d.items.length===1?'صنف واحد':d.items.length===2?'صنفان':d.items.length+' أصناف'):d.items.length+(d.items.length===1?' item':' items'))+' · '+fN(pTotals(d).total,2)+(A?' ر.س':' SAR');
  case 'maint':return o2(OPT.prio[d.prio],l)+' · '+d.loc;
  case 'letter':return (A?'إلى: ':'To: ')+(d.to||(A?'من يهمه الأمر':'Whom it may concern'))+' · '+(d.lang==='ar'?(A?'عربي':'Arabic'):(A?'إنجليزي':'English'))+(d.salary?(A?' · مع الراتب':' · with salary'):'');
- case 'advance':return fMoney(d.amount)+(A?' ر.س':' SAR')+' · '+monWord(d.months,l)}}
+ case 'advance':return fMoney(d.amount)+(A?' ر.س':' SAR')+' · '+monWord(d.months,l);
+ case 'visa':return o2(OPT.vkind[d.kind]||OPT.vkind.single,l)+' · '+(d.dest||'')+' · '+'\u2066'+fS(d2ts(d.from))+' – '+fS(d2ts(d.to))+'\u2069';
+ case 'ticket':return fN(d.amount)+(A?' ر.س':' SAR')+' · '+(A?'سنة ':'Year ')+d.year+(d.dest?' · '+d.dest:'')}}
 
 
 /* ---------- lists ---------- */
@@ -1752,7 +1760,9 @@ function detailBody(r,l){const d=r.d,A=(l||S.lang)==='ar',kv=p=>`<dl class="kv">
  case 'purchase':{const t=pTotals(d);return `<div class="scroll-x"><table class="mini"><thead><tr><th>${L('الصنف','Item')}</th><th>${L('الكمية','Qty')}</th><th>${d.vatInc?L('سعر الوحدة (شامل الضريبة)','Unit price (incl. VAT)'):L('سعر الوحدة','Unit price')}</th><th>${L('الإجمالي','Total')}</th></tr></thead><tbody>${d.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="num">${i.qty}</td><td class="num">${fN(i.price,2)}</td><td class="num">${fN(i.qty*i.price,2)}</td></tr>`).join('')}</tbody></table></div>`+kv([[L('قبل الضريبة','Before VAT'),sar(t.sub)],[L('ضريبة القيمة المضافة 15%','VAT 15%'),sar(t.vat)],[L('الإجمالي','Grand total'),`<b>${sar(t.total)}</b>`],d.supplier?[L('المورّد المقترح','Suggested supplier'),esc(d.supplier)]:null,[L('المبرر','Justification'),esc(d.why)]])}
  case 'maint':return kv([[L('الموقع','Location'),esc(d.loc)],[L('التصنيف','Category'),o2(OPT.cat[d.cat])],[L('الأولوية','Priority'),o2(OPT.prio[d.prio])],[L('الوصف','Description'),esc(d.desc)]]);
  case 'letter':return kv([[L('الجهة الموجّه لها','Addressed to'),esc(d.to)||L('إلى من يهمه الأمر','To whom it may concern')],[L('إظهار الراتب','Show salary'),d.salary?L('نعم','Yes'):L('لا','No')],[L('لغة الخطاب','Letter language'),d.lang==='ar'?L('العربية','Arabic'):L('الإنجليزية','English')]]);
- case 'advance':{const s=schedule(r);return kv([[L('المبلغ','Amount'),sar(d.amount)],[L('مدة السداد','Repayment'),monWord(d.months)],[L('القسط الشهري','Monthly instalment'),sar(s[0].a)],[L('أول استقطاع','First deduction'),fM(s[0].ts)],[L('السبب','Reason'),esc(d.reason)]])}}}
+ case 'advance':{const s=schedule(r);return kv([[L('المبلغ','Amount'),sar(d.amount)],[L('مدة السداد','Repayment'),monWord(d.months)],[L('القسط الشهري','Monthly instalment'),sar(s[0].a)],[L('أول استقطاع','First deduction'),fM(s[0].ts)],[L('السبب','Reason'),esc(d.reason)]])}
+ case 'visa':return kv([[L('نوع التأشيرة','Visa type'),o2(OPT.vkind[d.kind]||OPT.vkind.single)],[L('الوجهة','Destination'),esc(d.dest)],[L('تاريخ السفر','Departure'),dt(d.from)],[L('تاريخ العودة المتوقع','Expected return'),dt(d.to)],[L('مدة التأشيرة','Visa duration'),dayWord(Math.round((d2ts(d.to)-d2ts(d.from))/DAY)+1)],[L('المرافقون','Dependants'),d.deps?`<span class="num">${d.deps}</span>`:L('لا يوجد','None')],d.reason?[L('ملاحظات','Notes'),esc(d.reason)]:null]);
+ case 'ticket':return kv([[L('المبلغ','Amount'),sar(d.amount)],[L('عن سنة','For year'),`<span class="num">${d.year}</span>`],[L('الوجهة','Destination'),esc(d.dest||'—')],d.when?[L('موعد السفر المتوقع','Planned travel'),dt(d.when)]:null,d.reason?[L('ملاحظات','Notes'),esc(d.reason)]:null])}}
 function detail(m){const r=S.reqs.find(x=>x.id===m.id);if(!r){S.modal=null;return ''}const e=emp(r.emp),c=cur(r),mineTurn=c&&c.by===S.user;let dead=false;
  const tl=[`<li><span class="dot approved">✓</span><div><b>${L('قُدّم الطلب','Request submitted')}</b> — ${esc(nm(e))}<div class="when">${fG(r.at)} · ${fH(r.at)} · <span class="num">${fT(r.at)}</span></div>${r.via?`<div class="via">${L('نُفّذ من حساب مدير النظام للتجربة','Done from the system admin account for testing')}</div>`:''}</div></li>`]
  .concat(r.stages.map((s,i)=>{const a=emp(s.by),prev=i?r.stages[i-1].at:r.at;let cls='',mark=i+1,st='';
@@ -1762,8 +1772,9 @@ function detail(m){const r=S.reqs.find(x=>x.id===m.id);if(!r){S.modal=null;retur
    ${s.via&&s.decision?`<div class="via">${L('نُفّذ من حساب مدير النظام للتجربة','Done from the system admin account for testing')}</div>`:''}${s.note?`<q>${esc(s.note)}</q>`:''}</div></li>`}));
  if(r.status==='approved')tl.push(`<li><span class="dot approved">✓</span><div><b>${L('اكتمل الاعتماد','Fully approved')}</b><div class="when">${L('المدة الكلية','Total time')}: ${fDur(r.closedAt-r.at)}</div></div></li>`);
  let act='';
+ const canFwd=mineTurn&&r.type==='visa'&&S.user===R.hr&&R.ceo&&R.ceo!==S.user&&r.stages.length===1;
  if(mineTurn)act=`<div class="act"><div class="f"><label for="note">${L('ملاحظتك (اختيارية عند الاعتماد، مطلوبة عند الرفض)','Your note (optional to approve, required to reject)')}</label><textarea id="note" ${m.err?'aria-invalid="true"':''}>${esc(m.note||'')}</textarea>${m.err?`<span class="err">${L('اكتب سبب الرفض ليصل إلى مقدّم الطلب.','Write the reason so the requester can see it.')}</span>`:''}</div>
-  <div class="bts"><button class="btn pri" data-act="approve">${L('اعتماد','Approve')}</button><button class="btn no" data-act="reject">${L('رفض','Reject')}</button></div></div>`;
+  <div class="bts"><button class="btn pri" data-act="approve">${L('اعتماد','Approve')}</button>${canFwd?`<button class="btn" data-act="visa-fwd">${L(`تحويل لـ ${nm(emp(R.ceo))} للموافقة`,`Forward to ${nm(emp(R.ceo))}`)}</button>`:''}<button class="btn no" data-act="reject">${L('رفض','Reject')}</button></div></div>`;
  else if(c)act=`<div class="act"><span>${L('الطلب بانتظار اعتماد','Waiting for approval by')} <b>${esc(nm(emp(c.by)))}</b> (${stLbl(c)}).</span></div>`;
  return `<div class="ov side" data-act="close-bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${r.ref}">
   <div class="sh-h"><h2><span class="num">${r.ref}</span> · ${L(TYPES[r.type].ar,TYPES[r.type].en)}</h2><span class="pills">${pill(r)}</span><button class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button></div>
@@ -1777,18 +1788,25 @@ function detail(m){const r=S.reqs.find(x=>x.id===m.id);if(!r){S.modal=null;retur
  </div></div>`}
 
 /* ---------- new request ---------- */
-function blank(t){const today=iso(now());return {leave:{kind:'annual',from:iso(now()+7*DAY),to:iso(now()+9*DAY),sub:'',reason:''},custody:{asset:'',model:'',qty:'1',purpose:''},purchase:{items:[{name:'',qty:1,price:''}],supplier:'',why:''},maint:{loc:'',cat:'ac',prio:'normal',desc:''},letter:{to:'',salary:'no',lang:S.lang},advance:{amount:'',months:'3',reason:''}}[t]}
+function blank(t){const today=iso(now());return {leave:{kind:'annual',from:iso(now()+7*DAY),to:iso(now()+9*DAY),sub:'',reason:''},custody:{asset:'',model:'',qty:'1',purpose:''},purchase:{items:[{name:'',qty:1,price:''}],supplier:'',why:''},maint:{loc:'',cat:'ac',prio:'normal',desc:''},letter:{to:'',salary:'no',lang:S.lang},advance:{amount:'',months:'3',reason:''},visa:{kind:'single',dest:'',from:iso(now()+14*DAY),to:iso(now()+44*DAY),deps:'0',reason:''},ticket:{dest:'',when:'',reason:''}}[t]}
+const TKT={nat:null,busy:false,k:''};
+function tktNat(){if(TKT.k===S.user||TKT.busy)return;TKT.busy=true;const done=f=>{const n=String((f||{}).nat||'');TKT.nat=n?(/سعود|saudi/i.test(n)&&!/غير|non/i.test(n)):null;TKT.k=S.user;TKT.busy=false};
+ (CFG.mock?Promise.resolve(((typeof MH==='function'?MH():{}).files||{})[S.user]):firebase.firestore().collection('hrfiles').doc(S.user).get().then(x=>x.exists?x.data():null)).then(done).catch(()=>done(null))}
 function validate(t,d){const e={},mySal=S.sal[S.user],req=L('هذا الحقل مطلوب','This field is required');
  if(t==='leave'){if(!d.from)e.from=req;if(!d.to)e.to=req;if(d.from&&d.to){if(d2ts(d.to)<d2ts(d.from))e.to=L('تاريخ النهاية قبل تاريخ البداية','The end date is before the start date');else{const n=lDays(d);if(d.kind==='annual'&&n>balance(S.user))e.to=L(`عدد الأيام (${n}) يتجاوز رصيدك المتاح (${balance(S.user)} يوم)`,`${n} days is more than your balance (${balance(S.user)} days)`);if(n>60)e.to=L('الحد الأقصى للطلب الواحد 60 يوماً','A single request can cover at most 60 days')}}if((d.kind==='emergency'||d.kind==='unpaid')&&!d.reason.trim())e.reason=L('اكتب سبب الإجازة لهذا النوع','Give a reason for this leave type')}
  if(t==='custody'){if(!d.asset.trim())e.asset=req;const q=+d.qty;if(!(Number.isInteger(q)&&q>=1&&q<=999))e.qty=L('اكتب عدداً صحيحاً من 1 إلى 999.','Enter a whole number from 1 to 999.');if(!d.purpose.trim())e.purpose=req}
  if(t==='purchase'){d.items.forEach((i,k)=>{if(!String(i.name).trim()||!(+i.qty>=1)||!(+i.price>0))e['item'+k]=L('أكمل اسم الصنف والكمية وسعر الوحدة','Fill in the item name, quantity and unit price')});if(!d.why.trim())e.why=req}
  if(t==='maint'){if(!d.loc.trim())e.loc=req;if(!d.desc.trim())e.desc=req}
  if(t==='advance'){const a=+d.amount,mx=Infinity;if(!(a>0))e.amount=L('أدخل مبلغاً أكبر من صفر','Enter an amount above zero');else if(a>mx)e.amount=L(`الحد الأعلى للسلفة راتبان (${fN(mx)} ر.س)`,`The limit is two salaries (SAR ${fN(mx)})`);if(!d.reason.trim())e.reason=req}
+ if(t==='visa'){if(!d.dest.trim())e.dest=req;if(!d.from)e.from=req;if(!d.to)e.to=req;if(d.from&&d.to&&d2ts(d.to)<=d2ts(d.from))e.to=L('تاريخ العودة لازم يكون بعد تاريخ السفر','Return must be after departure');const dp=+d.deps;if(!(Number.isInteger(dp)&&dp>=0&&dp<=15))e.deps=L('اكتب عدداً من 0 إلى 15','Enter 0 to 15')}
+ if(t==='ticket'){const y=new Date(now()).getFullYear(),dup=S.reqs.find(r=>r.type==='ticket'&&r.emp===S.user&&r.d&&+r.d.year===y&&['pending','approved'].includes(r.status));if(dup)e.dest=L(`سبق تقديم طلب تذاكر لهذي السنة (${dup.ref}).`,`A ticket request already exists for this year (${dup.ref}).`);else if(TKT.nat===true)e.dest=L('بدل التذاكر السنوية مخصص للموظفين غير السعوديين حسب سياسة الشركة.','The annual ticket allowance is for non-Saudi employees under company policy.')}
  if(false)e.salary=L('لا يوجد راتب مسجّل لك في النظام. اختر «لا» أو راجع الموارد البشرية.','No salary is on file for you. Choose “No” or contact HR.');
  return e}
 function liveBox(t,d){const mySal=S.sal[S.user];
  if(t==='leave'){if(!d.from||!d.to||d2ts(d.to)<d2ts(d.from))return '';const n=lDays(d),b=balance(S.user);return `<span>${L('عدد الأيام','Days')}: <b>${dayWord(n)}</b></span><span>${L('المباشرة','Back at work')}: <b>${fG(resume(d.to))}</b></span><span>${fH(d2ts(d.from))} ← ${fH(d2ts(d.to))}</span>${d.kind==='annual'?`<span>${L('الرصيد بعد الاعتماد','Balance after approval')}: <b class="num">${b-n}</b> ${L('يوم','days')}</span>`:`<span>${L('لا يُخصم من الرصيد السنوي','Not deducted from annual balance')}</span>`}`}
  if(t==='purchase'){const its=d.items.map(i=>({qty:+i.qty||0,price:+i.price||0})),x=pTotals({items:its,vatInc:d.vatInc!==false});return `<span>${L(x.inc?'قبل الضريبة':'المجموع',x.inc?'Before VAT':'Subtotal')}: <b>${sar(x.sub)}</b></span><span>${L('الضريبة 15%','VAT 15%')}: <b>${sar(x.vat)}</b></span><span>${L('الإجمالي','Grand total')}: <b>${sar(x.total)}</b></span>`}
+ if(t==='visa'){if(!d.from||!d.to||d2ts(d.to)<=d2ts(d.from))return '';const n=Math.round((d2ts(d.to)-d2ts(d.from))/DAY)+1;return `<span>${L('مدة التأشيرة','Visa duration')}: <b>${dayWord(n)}</b></span><span>${fH(d2ts(d.from))} ← ${fH(d2ts(d.to))}</span>`}
+ if(t==='ticket')return `<span>${L('المبلغ','Amount')}: <b>${sar(TICKET_AMT,null,0)}</b></span><span>${L('عن سنة','For year')} <b class="num">${new Date(now()).getFullYear()}</b></span><span>${L('مرة واحدة في السنة','Once per year')}</span>`;
  if(t==='advance'){const a=+d.amount||0,n=+d.months;return `<span>${L('القسط الشهري','Monthly instalment')}: <b>${sar(a/n)}</b></span>${a>0?`<span>${S.lang==='ar'?tafqeet(a):enAmt(a)}</span>`:''}`}
  return ''}
 function fld(m,name,label,inner,wide,hint){const er=m.errs[name];return `<div class="f${wide?' wide':''}"><label for="f-${name}">${label}</label>${inner}${hint?`<span class="hint">${hint}</span>`:''}${er?`<span class="err">${er}</span>`:''}</div>`}
@@ -1807,6 +1825,8 @@ function newForm(m){const t=m.type,d=m.d,inv=n=>m.errs[n]?' aria-invalid="true"'
  if(t==='letter'){const rad=(n,opts,v)=>`<div class="seg" role="radiogroup">${opts.map(o=>`<label><input type="radio" name="${n}" id="f-${n}-${o[0]}" value="${o[0]}"${v===o[0]?' checked':''}>${o[1]}</label>`).join('')}</div>`;
   body=`<div class="grid2">${fld(m,'to',L('الجهة الموجّه لها الخطاب','Addressed to'),inp('to','text',d.to,`placeholder="${L('مثال: البنك الأهلي السعودي','e.g. Saudi National Bank')}"`),true,L('اتركه فارغاً ليصدر الخطاب «إلى من يهمه الأمر».','Leave empty to address it “To whom it may concern”.'))}<div class="f"><span class="l">${L('لغة الخطاب','Letter language')}</span>${rad('lang',[['ar','العربية'],['en','English']],d.lang)}</div></div>`}
  if(t==='advance')body=`<div class="grid2">${fld(m,'amount',L('المبلغ (ريال)','Amount (SAR)'),inp('amount','number',d.amount,'min="1" step="1" placeholder="0"'))}${fld(m,'months',L('مدة السداد','Repayment period'),sel('months',[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>[n,monWord(n)]),d.months))}${fld(m,'reason',L('سبب السلفة','Reason'),ta('reason',d.reason),true)}</div>`;
+ if(t==='visa')body=`<div class="grid2">${fld(m,'kind',L('نوع التأشيرة','Visa type'),sel('kind',optL(OPT.vkind),d.kind))}${fld(m,'dest',L('الوجهة (الدولة)','Destination (country)'),inp('dest','text',d.dest,`placeholder="${L('مثال: الأردن','e.g. Jordan')}"`))}${fld(m,'from',L('تاريخ السفر','Departure date'),inp('from','date',d.from))}${fld(m,'to',L('تاريخ العودة المتوقع','Expected return'),inp('to','date',d.to))}${fld(m,'deps',L('عدد المرافقين (عائلة)','Dependants travelling'),inp('deps','number',d.deps,'min="0" max="15" step="1"'))}${fld(m,'reason',L('ملاحظات (اختياري)','Notes (optional)'),ta('reason',d.reason),true,L('تصدرها الموارد البشرية بعد الاعتماد. إذا عندك إجازة مرتبطة بالسفر، قدّم طلب الإجازة بشكل منفصل.','HR issues the visa after approval. If you need leave for the trip, submit a leave request separately.'))}</div>`;
+ if(t==='ticket'){tktNat();body=`<p class="note">${L(`بدل نقدي <b>${fN(TICKET_AMT)} ريال</b> مرة واحدة في السنة للموظفين غير السعوديين. يُصرف بعد اعتماد المدير والموارد البشرية والمالية.`,`A cash allowance of <b>SAR ${fN(TICKET_AMT)}</b> once a year for non-Saudi employees, paid after manager, HR and finance approval.`)}</p><div class="grid2">${fld(m,'dest',L('وجهة السفر (اختياري)','Destination (optional)'),inp('dest','text',d.dest,`placeholder="${L('مثال: القاهرة','e.g. Cairo')}"`))}${fld(m,'when',L('موعد السفر المتوقع (اختياري)','Planned travel (optional)'),inp('when','date',d.when))}${fld(m,'reason',L('ملاحظات (اختياري)','Notes (optional)'),ta('reason',d.reason),true)}</div>`}
  const lv=t?liveBox(t,d):'';
  return `<div class="ov mid" data-act="close-bg"><form class="sheet" id="nform" role="dialog" aria-modal="true" aria-label="${L('طلب جديد','New request')}" novalidate>
   <div class="sh-h"><h2>${L('طلب جديد','New request')}</h2><button type="button" class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button></div>
@@ -1830,6 +1850,8 @@ async function submit(){readForm();const m=S.modal,t=m.type,d=m.d;m.errs=validat
  if(t==='maint')data={loc:d.loc.trim(),cat:d.cat,prio:d.prio,desc:d.desc.trim()};
  if(t==='letter'){data={to:d.to.trim(),salary:false,lang:d.lang}}
  if(t==='advance')data={amount:Math.round(+d.amount),months:+d.months,reason:d.reason.trim()};
+ if(t==='visa')data={kind:d.kind,dest:d.dest.trim(),from:d.from,to:d.to,deps:Math.round(+d.deps)||0,reason:d.reason.trim()};
+ if(t==='ticket')data={amount:TICKET_AMT,year:new Date(now()).getFullYear(),dest:d.dest.trim(),when:d.when||'',reason:d.reason.trim()};
  const stages=buildStages(t,meE);
  if(stages.some(s=>!s.by)){toast(L('لم يُحدَّد معتمد لإحدى مراحل هذا الطلب. راجع مدير النظام.','An approver is not set for one stage of this request. Contact the system admin.'));return}
  if(m.busy)return;m.busy=true;
@@ -2035,6 +2057,13 @@ function docHTML(r,dl,lvl){
   +words(d.amount)
   +sec(D('جدول الاستقطاع الشهري','Monthly deduction schedule')+(est?D(' (تقديري حتى الاعتماد)',' (estimated until approval)'):''),(()=>{const tb=rows=>`<table class="dc-t"><colgroup><col style="width:10%"><col style="width:36%"><col style="width:27%"><col style="width:27%"></colgroup><thead><tr><th class="c">${D('م','#')}</th><th>${D('شهر الاستقطاع','Deduction month')}</th><th class="n">${D('القسط','Instalment')}</th><th class="n">${D('المتبقي','Remaining')}</th></tr></thead><tbody>${rows.map(x=>`<tr><td class="c">${x.i}</td><td>${fM(x.ts,dl)}</td><td class="n">${money(x.a)}</td><td class="n">${money(x.left)}</td></tr>`).join('')}</tbody></table>`;return sc.length>3?`<div class="dc-cols">${tb(sc.slice(0,3))}${tb(sc.slice(3))}</div>`:tb(sc)})())
   +sec(D('إقرار الموظف','Employee declaration'),pledge(D('أقرّ أنا الموقّع أدناه بطلبي السلفة الموضحة أعلاه، وأفوّض الشركة بخصم أقساطها من راتبي الشهري وفق جدول الاستقطاع، وفي حال انتهاء خدمتي لأي سبب قبل اكتمال السداد يحق للشركة خصم كامل الرصيد المتبقي من مستحقاتي النهائية.','I, the undersigned, confirm my request for the advance above and authorise the company to deduct its instalments from my monthly salary as scheduled. If my service ends for any reason before full repayment, the company may deduct the whole remaining balance from my final settlement.')))}
+ if(r.type==='visa'){const n=Math.round((d2ts(d.to)-d2ts(d.from))/DAY)+1;
+  body=empT+sec(D('بيانات التأشيرة','Visa details'),kv([[D('نوع التأشيرة','Visa type'),o2(OPT.vkind[d.kind]||OPT.vkind.single,dl)],[D('الوجهة','Destination'),esc(d.dest)],[D('تاريخ السفر','Departure'),g(d2ts(d.from))+'<br>'+h(d2ts(d.from))],[D('تاريخ العودة المتوقع','Expected return'),g(d2ts(d.to))+'<br>'+h(d2ts(d.to))],[D('مدة التأشيرة','Duration'),dayWord(n,dl)],[D('عدد المرافقين','Dependants'),`<span class="ltr">${d.deps||0}</span>`],d.reason?[D('ملاحظات','Notes'),esc(d.reason),1]:null]))
+  +sec(D('تعهد الموظف','Employee undertaking'),pledge(D(`أتعهد أنا الموقّع أدناه بالعودة إلى المملكة ومباشرة عملي في موعد أقصاه ${g(d2ts(d.to))}، وبالالتزام بمدة التأشيرة الممنوحة، وأتحمل أي غرامات أو تبعات نظامية تترتب على تجاوزها.`,`I, the undersigned, undertake to return to the Kingdom and resume work no later than ${g(d2ts(d.to))}, to respect the visa period granted, and to bear any fines or legal consequences of exceeding it.`)))}
+ if(r.type==='ticket'){
+  body=empT+sec(D('بيانات بدل التذاكر','Ticket allowance details'),kv([[D('المبلغ','Amount'),`<b>${money(d.amount)}</b> ${D('ريال سعودي','SAR')}`],[D('عن سنة','For year'),`<span class="ltr">${d.year}</span>`],[D('وجهة السفر','Destination'),esc(d.dest||'—')],[D('موعد السفر المتوقع','Planned travel'),d.when?g(d2ts(d.when)):'—'],d.reason?[D('ملاحظات','Notes'),esc(d.reason),1]:null]))
+  +words(d.amount)
+  +sec(D('إقرار الموظف','Employee declaration'),pledge(D(`أقرّ أنا الموقّع أدناه باستلام بدل تذاكر السفر السنوية عن سنة ${d.year}، وأن هذا البدل يغطي استحقاقي من التذاكر لهذه السنة كاملة.`,`I, the undersigned, acknowledge receiving the annual air ticket allowance for ${d.year}, which covers my full ticket entitlement for that year.`)))}
  if(r.type==='custody'){
   body=empT+sec(D('بيان العهدة','Asset details'),`<table class="dc-t"><colgroup><col style="width:7%"><col style="width:22%"><col style="width:27%"><col style="width:9%"><col style="width:20%"><col style="width:15%"></colgroup><thead><tr><th class="c">${D('م','#')}</th><th>${D('الصنف','Item')}</th><th>${D('الوصف أو الموديل','Description or model')}</th><th class="c">${D('العدد','Qty')}</th><th>${D('الرقم التسلسلي','Serial no.')}</th><th>${D('الحالة','Condition')}</th></tr></thead><tbody><tr><td class="c">1</td><td>${esc(custName(d,dl))}</td><td>${esc(d.model||'—')}</td><td class="c">${d.qty||1}</td><td>${r.serial?`<span class="ltr">${esc(r.serial)}</span>`:''}</td><td>${r.serial?D('جديد','New'):''}</td></tr></tbody></table><p class="dc-hint">${D('الرقم التسلسلي والحالة يُكتبان بخط اليد عند التسليم.','Serial number and condition are written by hand at handover.')}</p>`)
   +kv([[D('الغرض من العهدة','Purpose'),esc(d.purpose),1]])
@@ -2753,6 +2782,9 @@ const ACT={
  open(el){S.modal={kind:'detail',id:el.dataset.id};renderOv()},
  close(){const m=S.modal;S.modal=m&&m.kind==='doc'&&m.back?m.back:null;renderOv()},
  'close-bg'(el,ev){if(ev.target===el)ACT.close()},
+ async 'visa-fwd'(){const m=S.modal,r=S.reqs.find(x=>x.id===m.id);if(!r||m.busy||r.stages.length!==1||!R.ceo)return;const n=(($('#note')||{}).value||'').trim();m.busy=true;
+  try{const at=now(),st=[Object.assign({},r.stages[0],{decision:'approved',at,note:n||L('حُوّل للموافقة','Forwarded for approval')}),{key:'ceo',by:R.ceo,decision:null,at:null,note:''}];if(S.as)st[0].via='admin';const p={stages:st,pendingWith:R.ceo,approvers:r.approvers.concat([R.ceo])};
+   await BE.updateRequest(r.id,p);Object.assign(r,p);try{mNewReq(r,R.ceo,S.user)}catch(e){}S.modal={kind:'detail',id:r.id};toast(L(`حُوّل الطلب إلى ${nm(emp(R.ceo))}`,`Forwarded to ${nm(emp(R.ceo))}`))}catch(e){m.busy=false;console.error(e);toast(saveErr(e))}render()},
  async approve(){const m=S.modal,r=S.reqs.find(x=>x.id===m.id);if(!r||m.busy)return;const n=(($('#note')||{}).value||'').trim();m.busy=true;
   try{const res=await decide(r,true,n);S.modal={kind:'detail',id:r.id};const c=res&&res.next;toast(c?L(`اعتمدت الطلب، وانتقل إلى ${nm(emp(c.by))} (${stLbl(c)})`,`Approved. Now with ${nm(emp(c.by))} (${stLbl(c)})`):L('اكتمل اعتماد الطلب، والمستند الرسمي جاهز بالختم.','Fully approved. The stamped form is ready.'))}catch(e){m.busy=false;console.error(e);toast(saveErr(e))}render()},
  async reject(){const m=S.modal,r=S.reqs.find(x=>x.id===m.id);if(!r||m.busy)return;const n=(($('#note')||{}).value||'').trim();if(!n){m.err=true;m.note='';renderOv();const t=$('#note');if(t)t.focus();return}m.busy=true;
