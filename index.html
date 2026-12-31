@@ -1429,6 +1429,9 @@ html[dir=rtl] .pm-sw input:checked+span::after{transform:translateX(-16px)}html[
 .hm-set{margin-top:14px}
 @media (max-width:860px){.hm-grid{grid-template-columns:minmax(0,1fr)}}
 .hm-req{color:var(--bad)}
+.act.chase{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.act.chase.late{box-shadow:inset -3px 0 0 var(--wait)}
+.act.chase .bts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 </style>
 </head>
 <body>
@@ -1763,6 +1766,13 @@ function detailBody(r,l){const d=r.d,A=(l||S.lang)==='ar',kv=p=>`<dl class="kv">
  case 'advance':{const s=schedule(r);return kv([[L('المبلغ','Amount'),sar(d.amount)],[L('مدة السداد','Repayment'),monWord(d.months)],[L('القسط الشهري','Monthly instalment'),sar(s[0].a)],[L('أول استقطاع','First deduction'),fM(s[0].ts)],[L('السبب','Reason'),esc(d.reason)]])}
  case 'visa':return kv([[L('نوع التأشيرة','Visa type'),o2(OPT.vkind[d.kind]||OPT.vkind.single)],[L('الوجهة','Destination'),esc(d.dest)],[L('تاريخ السفر','Departure'),dt(d.from)],[L('تاريخ العودة المتوقع','Expected return'),dt(d.to)],[L('مدة التأشيرة','Visa duration'),dayWord(Math.round((d2ts(d.to)-d2ts(d.from))/DAY)+1)],[L('المرافقون','Dependants'),d.deps?`<span class="num">${d.deps}</span>`:L('لا يوجد','None')],d.reason?[L('ملاحظات','Notes'),esc(d.reason)]:null]);
  case 'ticket':return kv([[L('المبلغ','Amount'),sar(d.amount)],[L('عن سنة','For year'),`<span class="num">${d.year}</span>`],[L('الوجهة','Destination'),esc(d.dest||'—')],d.when?[L('موعد السفر المتوقع','Planned travel'),dt(d.when)]:null,d.reason?[L('ملاحظات','Notes'),esc(d.reason)]:null])}}
+const NUDGE_H=24,ESC_H=48;
+function waitFrom(r,s){const i=r.stages.indexOf(s);return i>0?(r.stages[i-1].at||r.at):r.at}
+function chaseBox(r,c){if(!c||r.emp!==S.user||S.as)return '';const w=now()-waitFrom(r,c),h=w/3600000,canN=h>=NUDGE_H&&(!r.nudgeAt||now()-r.nudgeAt>=20*3600000),canE=h>=ESC_H&&R.ceo&&c.by!==R.ceo&&r.emp!==R.ceo;
+ const late=h>=NUDGE_H;
+ return `<div class="act chase${late?' late':''}"><span>${L('الطلب بانتظار','Waiting for')} <b>${esc(nm(emp(c.by)))}</b> (${stLbl(c)}) ${L('منذ','for')} <b>${fDur(w)}</b>.</span>
+  ${late?`<div class="bts">${canN?`<button class="btn" data-act="req-nudge">${L('إرسال تذكير','Send a reminder')}</button>`:r.nudgeAt?`<small class="mut">${L('أُرسل تذكير','Reminder sent')} ${fDur(now()-r.nudgeAt)} ${L('مضت','ago')}</small>`:''}${canE?`<button class="btn" data-act="req-esc">${L(`تصعيد لـ ${nm(emp(R.ceo))}`,`Escalate to ${nm(emp(R.ceo))}`)}</button>`:''}</div>
+  <small class="mut">${canE?L('التصعيد ينقل الطلب من المعتمد الحالي إلى الإدارة العليا لتعتمده بدلاً منه.','Escalating moves the request from the current approver to executive management to decide instead.'):h<ESC_H&&R.ceo&&c.by!==R.ceo?L(`يتاح التصعيد بعد ${ESC_H} ساعة انتظار.`,`Escalation is available after ${ESC_H} hours.`):''}</small>`:`<small class="mut">${L(`إذا تأخر الرد أكثر من ${NUDGE_H} ساعة، يظهر لك هنا زر تذكير، وبعد ${ESC_H} ساعة زر تصعيد.`,`If there is no reply in ${NUDGE_H} hours you can send a reminder here, and escalate after ${ESC_H} hours.`)}</small>`}</div>`}
 function detail(m){const r=S.reqs.find(x=>x.id===m.id);if(!r){S.modal=null;return ''}const e=emp(r.emp),c=cur(r),mineTurn=c&&c.by===S.user;let dead=false;
  const tl=[`<li><span class="dot approved">✓</span><div><b>${L('قُدّم الطلب','Request submitted')}</b> — ${esc(nm(e))}<div class="when">${fG(r.at)} · ${fH(r.at)} · <span class="num">${fT(r.at)}</span></div>${r.via?`<div class="via">${L('نُفّذ من حساب مدير النظام للتجربة','Done from the system admin account for testing')}</div>`:''}</div></li>`]
  .concat(r.stages.map((s,i)=>{const a=emp(s.by),prev=i?r.stages[i-1].at:r.at;let cls='',mark=i+1,st='';
@@ -1775,7 +1785,8 @@ function detail(m){const r=S.reqs.find(x=>x.id===m.id);if(!r){S.modal=null;retur
  const canFwd=mineTurn&&r.type==='visa'&&S.user===R.hr&&R.ceo&&R.ceo!==S.user&&r.stages.length===1;
  if(mineTurn)act=`<div class="act"><div class="f"><label for="note">${L('ملاحظتك (اختيارية عند الاعتماد، مطلوبة عند الرفض)','Your note (optional to approve, required to reject)')}</label><textarea id="note" ${m.err?'aria-invalid="true"':''}>${esc(m.note||'')}</textarea>${m.err?`<span class="err">${L('اكتب سبب الرفض ليصل إلى مقدّم الطلب.','Write the reason so the requester can see it.')}</span>`:''}</div>
   <div class="bts"><button class="btn pri" data-act="approve">${L('اعتماد','Approve')}</button>${canFwd?`<button class="btn" data-act="visa-fwd">${L(`تحويل لـ ${nm(emp(R.ceo))} للموافقة`,`Forward to ${nm(emp(R.ceo))}`)}</button>`:''}<button class="btn no" data-act="reject">${L('رفض','Reject')}</button></div></div>`;
- else if(c)act=`<div class="act"><span>${L('الطلب بانتظار اعتماد','Waiting for approval by')} <b>${esc(nm(emp(c.by)))}</b> (${stLbl(c)}).</span></div>`;
+ else if(c&&r.emp===S.user&&!S.as)act=chaseBox(r,c);
+ else if(c)act=`<div class="act"><span>${L('الطلب بانتظار اعتماد','Waiting for approval by')} <b>${esc(nm(emp(c.by)))}</b> (${stLbl(c)}).</span>${r.escAt?` <small class="mut">${L('صُعّد من مقدّم الطلب.','Escalated by the requester.')}</small>`:''}</div>`;
  return `<div class="ov side" data-act="close-bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${r.ref}">
   <div class="sh-h"><h2><span class="num">${r.ref}</span> · ${L(TYPES[r.type].ar,TYPES[r.type].en)}</h2><span class="pills">${pill(r)}</span><button class="x" data-act="close" aria-label="${L('إغلاق','Close')}">${IC.x}</button></div>
   <div class="sh-b">
@@ -2782,6 +2793,12 @@ const ACT={
  open(el){S.modal={kind:'detail',id:el.dataset.id};renderOv()},
  close(){const m=S.modal;S.modal=m&&m.kind==='doc'&&m.back?m.back:null;renderOv()},
  'close-bg'(el,ev){if(ev.target===el)ACT.close()},
+ async 'req-nudge'(){const m=S.modal,r=S.reqs.find(x=>x.id===m.id),c=r&&cur(r);if(!c||m.busy)return;m.busy=true;
+  try{const t=now();await BE.reqOwnPatch(r.id,{nudgeAt:t});r.nudgeAt=t;try{mNudge(r,c)}catch(e){}logA('تذكير معتمد',r.ref+' · '+nm(emp(c.by),'ar'));toast(L(`أُرسل تذكير إلى ${nm(emp(c.by))}`,`Reminder sent to ${nm(emp(c.by))}`))}catch(e){console.error(e);toast(saveErr(e))}m.busy=false;render()},
+ async 'req-esc'(){const m=S.modal,r=S.reqs.find(x=>x.id===m.id),c=r&&cur(r);if(!c||m.busy||!R.ceo)return;
+  if(S.ask!=='esc'+r.id){S.ask='esc'+r.id;toast(L(`اضغط «تصعيد» مرة ثانية للتأكيد: الطلب بينتقل من ${nm(emp(c.by))} إلى ${nm(emp(R.ceo))}.`,`Press Escalate again to confirm.`));setTimeout(()=>{if(S.ask==='esc'+r.id)S.ask=''},6000);return}S.ask='';m.busy=true;
+  try{const t=now(),i=r.stages.indexOf(c),old=c.by,st=r.stages.map(x=>Object.assign({},x));st[i]=Object.assign({},c,{by:R.ceo,alt:'ceo',escFrom:old,escAt:t});const p={stages:st,pendingWith:R.ceo,approvers:r.approvers.includes(R.ceo)?r.approvers.slice():r.approvers.concat([R.ceo]),escAt:t};
+   await BE.reqOwnPatch(r.id,p);Object.assign(r,p);try{mEscalate(r,old)}catch(e){}logA('تصعيد طلب',r.ref+' · من '+nm(emp(old),'ar'));toast(L(`صُعّد الطلب إلى ${nm(emp(R.ceo))}`,`Escalated to ${nm(emp(R.ceo))}`))}catch(e){console.error(e);toast(saveErr(e))}m.busy=false;render()},
  async 'visa-fwd'(){const m=S.modal,r=S.reqs.find(x=>x.id===m.id);if(!r||m.busy||r.stages.length!==1||!R.ceo)return;const n=(($('#note')||{}).value||'').trim();m.busy=true;
   try{const at=now(),st=[Object.assign({},r.stages[0],{decision:'approved',at,note:n||L('حُوّل للموافقة','Forwarded for approval')}),{key:'ceo',by:R.ceo,decision:null,at:null,note:''}];if(S.as)st[0].via='admin';const p={stages:st,pendingWith:R.ceo,approvers:r.approvers.concat([R.ceo])};
    await BE.updateRequest(r.id,p);Object.assign(r,p);try{mNewReq(r,R.ceo,S.user)}catch(e){}S.modal={kind:'detail',id:r.id};toast(L(`حُوّل الطلب إلى ${nm(emp(R.ceo))}`,`Forwarded to ${nm(emp(R.ceo))}`))}catch(e){m.busy=false;console.error(e);toast(saveErr(e))}render()},
@@ -3877,6 +3894,9 @@ function mLogBox(){const R=MLOG.rows,fmt=t=>t?new Date(t).toLocaleString(S.lang=
 const mType=r=>TYPES[r.type]?TYPES[r.type].ar:'طلب';
 function mReqRows(r,extra){return [['رقم الطلب',r.ref],['مقدّم الطلب',mNm(r.emp)],['النوع',mType(r)],['التفاصيل',(()=>{try{return summary(r,'ar')}catch(e){return ''}})()],['تاريخ الطلب',mDate(r.at)]].concat(extra||[])}
 function mNewReq(r,to,prev){notify(to,`طلب ${mType(r)} بانتظار موافقتك — ${r.ref}`,{title:'طلب جديد بانتظار موافقتك',paras:[prev?`اعتمده ${esc(mNm(prev))}، ووصل لك للمرحلة التالية.`:`رفع ${esc(mNm(r.emp))} طلب ${esc(mType(r))}، وهو الآن عندك للمراجعة.`],rows:mReqRows(r),btn:'راجع الطلب'})}
+function mNudge(r,s){notify(s.by,`تذكير: طلب ${mType(r)} بانتظار موافقتك — ${r.ref}`,{title:'تذكير بطلب بانتظار موافقتك',paras:[`يذكّرك ${esc(mNm(r.emp))} بطلبه اللي ينتظر موافقتك من ${esc(fDur(now()-waitFrom(r,s)))}.`],rows:mReqRows(r),btn:'راجع الطلب'})}
+function mEscalate(r,old){notify(R.ceo,`طلب متأخر صُعّد لك — ${r.ref}`,{title:'طلب صُعّد لك لاتخاذ القرار',paras:[`صعّد ${esc(mNm(r.emp))} طلبه إليك لأنه بقي بدون رد عند ${esc(mNm(old))} أكثر من يومين.`,'تقدر تعتمده أو ترفضه بدلاً منه.'],rows:mReqRows(r),btn:'راجع الطلب'});
+ notify(old,`انتقل الطلب ${r.ref} للإدارة العليا`,{title:'انتقل طلب من عندك',paras:[`صعّد ${esc(mNm(r.emp))} طلبه إلى ${esc(mNm(R.ceo))} لأنه بقي بانتظار ردك أكثر من يومين. ما يحتاج منك أي إجراء.`],rows:mReqRows(r)})}
 function mPayRows(r,extra){return [['رقم الطلب',r.ref],['مقدّم الطلب',mNm(r.emp)],['المورد',r.supName],['المبلغ',mAmt(r.amount,r.cur)],['الشركة',payCoName(r.co,'ar')],['رقم الفاتورة',r.invNo],['الاستحقاق',r.due?mDate(new Date(r.due).getTime()):''],['الغرض',r.reason]].concat(extra||[])}
 function mailWrap(){if(!BE||BE.__mail)return;BE.__mail=1;
  if(typeof BE.addRequest==='function'){const o=BE.addRequest;BE.addRequest=async function(r){const id=await o.apply(BE,arguments);try{if(r&&r.pendingWith)mNewReq(r,r.pendingWith)}catch(e){}return id}}
@@ -5240,6 +5260,7 @@ function fbBE(){
   async nextRef(){const y=new Date().getFullYear(),ref=db.collection('counters').doc(String(y));const n=await txRetry(()=>db.runTransaction(async t=>{const d=await t.get(ref),n=(d.exists?d.data().n:0)+1;if(d.exists)t.update(ref,{n});else t.set(ref,{n});return n}));return 'UTI-'+y+'-'+String(n).padStart(4,'0')},
   async addRequest(r){const d=RQ.doc(),data=Object.assign({},r);delete data.id;await d.set(data);return d.id},
   updateRequest(id,p){return RQ.doc(id).update(p)},
+  reqOwnPatch(id,p){return RQ.doc(id).update(p)},
   saveEmployee(key,data,sal){const b=db.batch();b.set(E.doc(key),data,{merge:true});if(sal===null)b.delete(SAL.doc(key));else if(sal!==undefined)b.set(SAL.doc(key),{sal});return b.commit()},
   async importEmployees(items){for(let i=0;i<items.length;i+=200){const b=db.batch();items.slice(i,i+200).forEach(x=>{b.set(E.doc(x.key),x.data,{merge:true});if(x.sal!==undefined)b.set(SAL.doc(x.key),{sal:x.sal})});await b.commit()}},
   async savePurch(col,id,data){const ref=id?db.collection(col).doc(id):db.collection(col).doc();await ref.set(data);return ref.id},
@@ -5305,6 +5326,7 @@ function mockBE(){const K='uti.mock.v1',UK='uti.mock.user';let M=null;try{M=JSON
   async nextRef(){M.n++;persist();return 'UTI-'+new Date().getFullYear()+'-'+String(M.n).padStart(4,'0')},
   async addRequest(r){const d=cl(r);d.id='m'+now().toString(36)+M.reqs.length;M.reqs.push(d);persist();sync();return d.id},
   async updateRequest(id,p){const r=M.reqs.find(x=>x.id===id);if(!r||(r.pendingWith!==S.user&&!(r.type==='leave'&&typeof canLvEdit==='function'&&canLvEdit())))throw {code:'permission-denied'};Object.assign(r,cl(p));persist();sync()},
+  async reqOwnPatch(id,p){const r=M.reqs.find(x=>x.id===id);if(!r||r.emp!==S.user||r.status!=='pending')throw {code:'permission-denied'};Object.assign(r,cl(p));persist();sync()},
   async saveEmployee(key,data,sal){if(!canManage()&&!(typeof canLvEdit==='function'&&canLvEdit()&&Object.keys(data).every(k=>['used','lvAdd','lvNote','lvBy','lvAt'].includes(k))))throw {code:'permission-denied'};M.emps[key]=Object.assign({},M.emps[key],data);if(sal===null)delete M.sal[key];else if(sal!==undefined)M.sal[key]=sal;persist();sync()},
   async importEmployees(items){if(!canManage())throw {code:'permission-denied'};items.forEach(x=>{M.emps[x.key]=Object.assign({},M.emps[x.key],x.data);if(x.sal!==undefined)M.sal[x.key]=x.sal});persist();sync()},
   async savePurch(col,id,data){if(!canPurch())throw {code:'permission-denied'};M.sups=M.sups||{};M.pos=M.pos||[];const nid=id||'p'+now().toString(36)+Math.round(Math.random()*999);if(col==='suppliers')M.sups[nid]=cl(data);else{const i=M.pos.findIndex(o=>o.id===nid),d=Object.assign(cl(data),{id:nid});if(i>=0)M.pos[i]=d;else M.pos.push(d)}persist();sync();return nid},
